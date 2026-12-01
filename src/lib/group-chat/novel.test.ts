@@ -2,13 +2,13 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { createClient } from "@libsql/client";
 import { Mastra } from "@mastra/core/mastra";
+import { novelRequest } from "@/app/agent/worlds/_components/novel/model";
+import { createNovelQuotaStore } from "@/lib/novel-quota/store";
 import {
-  novelRequest,
   rewriteInstructions,
   summaryInstructions,
   writerInstructions,
-} from "@/app/agent/worlds/_components/novel/model";
-import { createNovelQuotaStore } from "@/lib/novel-quota/store";
+} from "~/mastra-server/agents/novel-instructions";
 import { worldAgents } from "~/mastra-server/agents/world-agents";
 import { WorldError, type WorldRoom } from "./model";
 import { createNovelHandlers } from "./novel";
@@ -97,29 +97,37 @@ function fixture(t: import("node:test").TestContext, now?: () => number) {
   };
 }
 
-const mastra = new Mastra({ agents: { writer: worldAgents.writer } });
+const mastra = new Mastra({ agents: worldAgents });
 
-test("novel writing, summaries and rewrites stream through DeepSeek with server-owned instructions and tool policy", async (t) => {
+test("novel tasks select the right agent and replay ordered conversation turns", async (t) => {
   const saved = room();
   const ctx = fixture(t);
   const bodies: Array<{
-    messages: Array<{ content: string }>;
+    messages: Array<{ role: string; content: string }>;
     tool_choice?: unknown;
     tools?: unknown;
   }> = [];
+  const sessions: Array<string | null> = [];
+  const local = process.env.NODE_ENV === "development";
   t.mock.method(
     globalThis,
     "fetch",
     async (url: string, init?: RequestInit) => {
-      assert.match(
-        String(url),
-        /^https:\/\/api\.deepseek\.com\/.*chat\/completions/,
-      );
+      if (local)
+        assert.equal(
+          String(url),
+          `${process.env.GROUP_CHAT_BASE_URL || "http://127.0.0.1:3425/v1"}/chat/completions`,
+        );
+      else
+        assert.match(
+          String(url),
+          /^https:\/\/api\.deepseek\.com\/.*chat\/completions/,
+        );
       const headers = new Headers(init?.headers);
       assert.match(headers.get("authorization") ?? "", /^Bearer\s+/);
-      assert.equal(headers.get("X-Magpie-Session"), null);
+      sessions.push(headers.get("X-Magpie-Session"));
       const body = JSON.parse(String(init?.body));
-      assert.equal(body.model, "deepseek-chat");
+      assert.equal(body.model, local ? "cursor/auto" : "deepseek-chat");
       bodies.push(body);
       const chunk = (delta: unknown, finish_reason: string | null = null) =>
         `data: ${JSON.stringify({ id: "test", created: 1, model: body.model, choices: [{ index: 0, delta, finish_reason }] })}\n\n`;
@@ -143,13 +151,43 @@ test("novel writing, summaries and rewrites stream through DeepSeek with server-
     mastra,
     ...ctx,
   });
+  const firstChapter = {
+    title: "第一章",
+    text: "已确认的正文",
+    brief: "让船长登场",
+  };
+  const currentTask = { requirements: "收紧船长的对白" };
   const cases = [
-    ["chapter", writerInstructions],
-    ["summary", summaryInstructions],
-    ["rewrite", rewriteInstructions],
+    [
+      "chapter",
+      writerInstructions,
+      { completedChapters: [firstChapter], task: currentTask },
+      firstChapter.text,
+    ],
+    [
+      "summary",
+      summaryInstructions,
+      {
+        archivedChapters: { throughChapter: 1, summary: "上一轮剧情档案" },
+        completedChapters: [firstChapter],
+        task: currentTask,
+      },
+      "上一轮剧情档案",
+    ],
+    [
+      "rewrite",
+      rewriteInstructions,
+      {
+        targetChapter: { text: "已保存正文" },
+        previousRewrite: { requirements: "减少说明", text: "当前待确认草稿" },
+        task: currentTask,
+      },
+      "当前待确认草稿",
+    ],
+    ["chapter", writerInstructions, { task: currentTask }, undefined],
   ] as const;
-  for (const [task, instructions] of cases) {
-    const run = runRequest(saved.id, "完整小说上下文", task);
+  for (const [task, instructions, prompt, priorText] of cases) {
+    const run = runRequest(saved.id, JSON.stringify(prompt), task);
     const page = new AbortController();
     const response = await handle(
       request(
@@ -185,10 +223,20 @@ test("novel writing, summaries and rewrites stream through DeepSeek with server-
     });
     const body = bodies.at(-1);
     const messages = body?.messages;
+    assert.ok(messages);
+    assert.equal(messages[0]?.content, instructions);
     assert.deepEqual(
-      messages?.map((message) => message.content),
-      [instructions, "完整小说上下文"],
+      JSON.parse(messages.at(-1)?.content ?? "").task,
+      currentTask,
     );
+    assert.deepEqual(
+      messages.map(({ role }) => role),
+      priorText ? ["system", "user", "assistant", "user"] : ["system", "user"],
+    );
+    if (priorText) {
+      assert.equal(messages[2]?.content, priorText);
+      assert.ok(!messages.at(-1)?.content.includes(priorText));
+    }
     if (task === "summary") {
       // DeepSeek 直连时无工具可不带 tool_choice；有工具时才显式 auto。
       assert.ok(
@@ -198,6 +246,14 @@ test("novel writing, summaries and rewrites stream through DeepSeek with server-
     } else {
       assert.ok(Array.isArray(body?.tools) && body.tools.length > 0);
     }
+  }
+  if (local) {
+    assert.match(sessions[0] ?? "", /^world-writer-/);
+    assert.match(sessions[1] ?? "", /^world-archivist-/);
+    assert.match(sessions[2] ?? "", /^world-editor-/);
+    assert.equal(sessions[3], sessions[0]);
+  } else {
+    assert.ok(sessions.every((session) => session === null));
   }
 });
 

@@ -115,7 +115,10 @@ export function ChapterEditor({
   onDiscardRewrite: () => void;
   onHistoryBlockedChange: (blocked: boolean) => void;
   onRequestComposer: () => void;
-  onBeginChapterRewrite: (range?: ChapterTextRange) => boolean;
+  onBeginChapterRewrite: (
+    range?: ChapterTextRange,
+    draftText?: string,
+  ) => boolean;
 }) {
   const [draft, setDraft] = useState(() =>
     initialText === undefined ? base : { ...base, text: initialText },
@@ -228,8 +231,7 @@ export function ChapterEditor({
     ((generatingDraft || isNewChapter) && !draftText.trim());
   const isPassage = Boolean(target || rewriteRange);
   const polishLabel = isPassage ? "润色选段" : "润色本章";
-  const polishAvailable =
-    !showDiff && (!generation || (isRewrite && editorBusy));
+  const polishAvailable = !showDiff && (!generation || isRewrite);
   const polishNeedsSave = !generatingDraft && (dirty || isNewChapter);
   useUnsavedNavigation(
     !canReturnWhileGenerating &&
@@ -241,7 +243,8 @@ export function ChapterEditor({
         : "草稿未能保存到本机，确定离开吗？",
   );
   useRegisterPromptReuse((text) => {
-    if (editorBusy || ended || saving || showDiff || isRewrite) return false;
+    if (editorBusy || ended || saving || showDiff || !polishAvailable)
+      return false;
     onRewriteRequirementsChange(text);
     if (polishAvailable) onRequestComposer();
     return true;
@@ -486,7 +489,7 @@ export function ChapterEditor({
 
   function submitPolish() {
     if (
-      generation ||
+      (generation && !isRewrite) ||
       saving ||
       ended ||
       editorBusy ||
@@ -494,10 +497,17 @@ export function ChapterEditor({
       polishNeedsSave
     )
       return;
-    const range = target ?? undefined;
-    if (!(range ? base.text.slice(range.start, range.end) : draftText).trim())
+    const range = isRewrite ? rewriteRange : (target ?? undefined);
+    if (
+      !(
+        range && !isRewrite
+          ? base.text.slice(range.start, range.end)
+          : draftText
+      ).trim()
+    )
       return;
-    if (!onBeginChapterRewrite(range)) return;
+    if (!onBeginChapterRewrite(range, isRewrite ? draftText : undefined))
+      return;
     clearTimeout(pendingSelection.current);
     generatedScrollTop.current = range
       ? (editor.current?.scrollTop ?? 0)
@@ -574,11 +584,13 @@ export function ChapterEditor({
         submitLabel={
           rewriteThinking
             ? "思考中…"
-            : isRewrite
+            : editorBusy
               ? "正在润色…"
-              : polishNeedsSave
-                ? "保存章节后可润色"
-                : polishLabel
+              : isRewrite
+                ? "继续润色草稿"
+                : polishNeedsSave
+                  ? "保存章节后可润色"
+                  : polishLabel
         }
         onGenerate={submitPolish}
         onDelete={target ? deleteSelection : undefined}

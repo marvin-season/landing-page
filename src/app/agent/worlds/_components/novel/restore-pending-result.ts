@@ -18,6 +18,7 @@ export type RestoredPendingRun =
       novel: Novel;
       version: number;
       range?: ChapterTextRange;
+      requirements?: string;
     }
   | {
       task: "rewrite" | "chapter";
@@ -65,6 +66,7 @@ export function restorePendingResult(
         novel,
         version: pending.version,
         range: pending.range,
+        requirements: pending.historyCommit?.question,
       },
       task: "rewrite",
       preview: pending.preview,

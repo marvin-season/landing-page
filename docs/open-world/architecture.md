@@ -24,11 +24,11 @@
 | 页面与表单 | `src/app/agent/worlds/` | 首页、我的作品和预设模板共用 `(lobby)` 常驻顶栏，登录后可退出。切换时内容区从顶部显示并短暂淡入；作品详情、编辑器、剧本对话组件 `world-room/`、小说组件 `novel/` |
 | 房间读取与剧本运行 | [`use-world-room.ts`](../../src/app/agent/worlds/_components/use-world-room.ts) | 读取与轮询房间、剧本自动开场、发起 / 暂停 / 重试运行、加载更早消息 |
 | 小说状态 | [`novel/use-novel.ts`](../../src/app/agent/worlds/_components/novel/use-novel.ts)、[`novel/use-novel-storage.ts`](../../src/app/agent/worlds/_components/novel/use-novel-storage.ts) | 前者负责 Writer 请求、流式草稿、完成判定、上下文压缩归档和 Fork；后者负责 IndexedDB 读写、草稿恢复和存档同步 |
-| 小说纯函数 | `novel/model.ts`、`plot-edit.ts`、`context-compression.ts`、`import-novel.ts`、`chapter-*.ts` | 数据结构、Writer 指令与上下文、续写摘要归档、导入导出、章节文本与差异 |
+| 小说纯函数 | `novel/model.ts`、`plot-edit.ts`、`context-compression.ts`、`import-novel.ts`、`chapter-*.ts` | 数据结构、小说任务上下文、续写摘要归档、导入导出、章节文本与差异 |
 | 浏览器客户端 | [`client.ts`](../../src/lib/group-chat/client.ts) | `worldRequest`、`worldStream`（单批 SSE）、`worldStoryStream`（自动接续多批）、`downloadText` |
 | Route Handlers | [`api/group-chat/[[...path]]`](../../src/app/api/group-chat/[[...path]]/route.ts)、[`api/novel`](../../src/app/api/novel/route.ts) | 登录、同源校验、房间所有权、请求解析 |
 | 领域与服务 | `src/lib/group-chat/` | `model.ts` 数据契约、`http.ts` 路由分发、`store.ts` 存档、`engine.ts` 运行、`schedule.ts` 选人、`context.ts` 上下文、`provider.ts` 模型调用、`session.ts` 会话标识、`novel.ts` Writer 接口、`world-template-model.ts` 模板类型与纯函数、`world-templates.ts` 模板读写（Node fs）、`extract-world-template.ts` 从小说提取模板 |
-| Agent | [`mastra-server/agents/world-agents.ts`](../../mastra-server/agents/world-agents.ts) | `world-actor`、`world-narrator`、`world-summary`、`world-writer` |
+| Agent | [`mastra-server/agents/world-agents.ts`](../../mastra-server/agents/world-agents.ts) | 剧本的 NPC、旁白和摘要 Agent，以及小说的 Writer、Editor、Archivist 和设定提取 Agent |
 
 剧本的 SSE 用 `useChatStreamCore` 和 `worldStoryStream`。小说的 AI SDK 流由服务端消费，浏览器读取可重连任务的正文快照。
 
@@ -86,24 +86,27 @@
 | `POST rooms/:id/runs` | 剧本运行：写入输入，返回 SSE 事件流；仅保存不运行时返回 JSON |
 | `POST rooms/:id/stop` | 暂停运行并封锁对应请求 |
 
-`/api/novel` 由 [`createNovelHandlers`](../../src/lib/group-chat/novel.ts) 处理。Next.js 在返回受理响应后运行 Writer，浏览器可继续读取快照或主动取消。参见[小说模式 · Writer 接口](./novel-mode.md#5-writer-接口)。
+`/api/novel` 由 [`createNovelHandlers`](../../src/lib/group-chat/novel.ts) 处理。Next.js 在返回受理响应后运行对应的 Agent，浏览器可继续读取快照或主动取消。参见[小说模式 · Writer 接口](./novel-mode.md#5-writer-接口)。
 
 ## 6. Agent 与模型代理
 
-四个世界 Agent 由同一个工厂创建：
+世界 Agent 由同一个工厂创建：
 
 | Agent | 用途 | 调用方 |
 | --- | --- | --- |
 | `world-actor` | NPC 对白，所有 NPC 共用一个实例 | `engine.ts` → `provider.ts` |
 | `world-narrator` | 旁白 | 同上 |
 | `world-summary` | 剧本公开历史摘要 | 同上 |
-| `world-writer` | 小说写章、润色、剧情整理、背景总结 | `novel.ts` → `handleChatStream` |
+| `world-writer` | 续写、插章 | `novel.ts` → `handleChatStream` |
+| `world-editor` | 整章与选段润色、剧情粘合、合并、拆分 | 同上 |
+| `world-archivist` | 续写上下文压缩、背景总结 | 同上 |
+| `world-setting-extractor` | 从正文提取世界模板 | `extract-world-template.ts` → `provider.ts` |
 
 - 开发环境（`NODE_ENV=development`）通过 Magpie 代理（`GROUP_CHAT_BASE_URL`、`GROUP_CHAT_API_KEY`）使用 `RequestContext` 提供的模型。缺省模型和当前的 `deepseek/deepseek-chat` 默认值都映射到旧版的 `cursor/auto`。生产环境仍由 Mastra 直连 `deepseek/deepseek-chat`（`DEEPSEEK_API_KEY`）。
-- 剧本路径不注册工具；收到工具流时报错。小说 Writer 可在调用时挂载写作技法 toolset。不启用自动 Memory。
-- 每次调用的 system 指令由 `context.ts`（剧本）或小说 `model.ts`（小说）提供，Agent 自身只有一句通用指令。选人逻辑属于 `schedule.ts`，与 Agent 无关。
+- 剧本路径不注册工具；收到工具流时报错。小说 Writer 与 Editor 可在调用时挂载写作技法 toolset。不启用自动 Memory。
+- 剧本通过 `context.ts` 提供角色指令，由 `schedule.ts` 选人。小说 Agent 在 `novel-instructions.ts` 内置各自的职责和输出规则。服务端按任务选 Agent，并从请求组装多轮消息。
 
-**会话标识**：[`worldSessionId`](../../src/lib/group-chat/session.ts) 对 `[ownerId, roomId, purpose, characterId, model, config]` 做 SHA-256，生成 `world-<purpose>-<hash>`，供调用侧关联同一上下文。同一房间、同一角色、同一配置下标识不变；修改配置或复制 / Fork 时会换新标识。开发环境通过 `X-Magpie-Session` 请求头将标识传给代理。
+**会话标识**：[`worldSessionId`](../../src/lib/group-chat/session.ts) 对 `[ownerId, roomId, purpose, characterId, model, config]` 做 SHA-256，生成 `world-<purpose>-<hash>`，供调用侧关联同一上下文。同一账号、房间、Agent、模型和配置下标识稳定。剧本角色另按角色 ID 区分；修改配置或复制 / Fork 时会换新标识。开发环境通过 `X-Magpie-Session` 请求头将标识传给代理。
 
 ## 7. 模板、预设与复制
 

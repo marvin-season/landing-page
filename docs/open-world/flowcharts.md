@@ -129,20 +129,20 @@ flowchart TD
   Hook --> Core[useChatStreamCore + aiSdkChatStreamAdapter]
   Hook -->|文件菜单 Fork：复制小说房间| GroupAPI
   Core --> API["POST /api/novel：登录、同源、所有权、kind = novel"]
-  API --> Writer[world-writer：按 task 选择指令]
-  Writer --> LLM[开放世界代理与第一个启用角色的模型]
+  API --> Agents[Writer / Editor / Archivist]
+  Agents --> LLM[开发环境走 Magpie，生产环境直连 DeepSeek]
 ```
 
 ## 小说任务时序
 
-续写、润色、剧情整理和总结都走同一条链路，差别在于完成后的处理方式。
+续写、润色、剧情整理和总结都通过小说 API 提交，由服务端选择对应的 Agent。
 
 ```mermaid
 sequenceDiagram
   actor User as 用户
   participant UI as NovelPanel / 编辑器 / 对话框
   participant Hook as useNovel
-  participant API as /api/novel + Writer
+  participant API as /api/novel + 任务 Agent
   participant DB as IndexedDB
   User->>UI: 触发任务
   UI->>Hook: generate / rewrite / editPlot / compressContext

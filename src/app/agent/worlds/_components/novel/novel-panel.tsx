@@ -528,12 +528,17 @@ export function NovelPanel({
       setDiscardingDraft(false);
     }
   }
-  function beginChapterRewrite(chapterId: string, range?: ChapterTextRange) {
+  function beginChapterRewrite(
+    chapterId: string,
+    range?: ChapterTextRange,
+    draftText?: string,
+  ) {
     if (
       !writer.rewrite(chapterId, rewriteRequirements, {
         compactContext: Boolean(range) || compactContext,
         minimalContext: Boolean(range) && minimalContext,
         range,
+        draftText,
       })
     )
       return false;
@@ -734,7 +739,9 @@ export function NovelPanel({
         onSkillsChange={updateWritingSkills}
         composerRequest={polishComposerRequest}
         onRequestComposer={() => setPolishComposerRequest((count) => count + 1)}
-        onBeginChapterRewrite={(range) => beginChapterRewrite(base.id, range)}
+        onBeginChapterRewrite={(range, draftText) =>
+          beginChapterRewrite(base.id, range, draftText)
+        }
         onDiscardRewrite={() => {
           writer.discardRewrite();
           setEditingChapter({ chapter: base, mode: "manual" });

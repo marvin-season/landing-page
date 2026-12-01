@@ -187,15 +187,51 @@ export function createNovelChapterActions({
       range,
       compactContext = false,
       minimalContext = false,
+      draftText,
     }: {
       range?: ChapterTextRange;
       compactContext?: boolean;
       minimalContext?: boolean;
+      draftText?: string;
     } = {},
   ) {
     if (!ready || generating.current || room.status === "ended") return false;
     const current = latest.current;
     try {
+      let previousRewrite: Extract<
+        NovelRun,
+        { chapterId: string }
+      >["previousRewrite"];
+      if (draftText !== undefined) {
+        const prior = input.current;
+        if (
+          prior?.task !== "rewrite" ||
+          "plot" in prior ||
+          prior.chapterId !== chapterId ||
+          prior.novel.chapters !== current.chapters ||
+          prior.version !== room.version
+        )
+          throw new Error("原章节或世界设定已变更，请先保存当前草稿。");
+        range = prior.range;
+        const base = current.chapters.find(({ id }) => id === chapterId)?.text;
+        let text = draftText;
+        if (range && base !== undefined) {
+          const before = base.slice(0, range.start);
+          const after = base.slice(range.end);
+          if (
+            draftText.length < before.length + after.length ||
+            !draftText.startsWith(before) ||
+            !draftText.endsWith(after)
+          )
+            throw new Error("选段外也有修改，请先保存当前草稿。");
+          text = draftText.slice(
+            before.length,
+            draftText.length - after.length,
+          );
+        }
+        if (!text.trim()) throw new Error("当前草稿没有可润色的内容。");
+        previousRewrite = { requirements: prior.requirements, text };
+      }
       const prompt = rewritePrompt(
         room.config,
         current,
@@ -204,6 +240,7 @@ export function createNovelChapterActions({
         range,
         compactContext,
         minimalContext,
+        previousRewrite,
       );
       start(
         {
@@ -213,6 +250,7 @@ export function createNovelChapterActions({
           version: room.version,
           range,
           requirements,
+          previousRewrite,
         },
         prompt,
       );
@@ -239,6 +277,7 @@ export function createNovelChapterActions({
 
   async function saveChapterRewrite(chapter: Chapter) {
     const captured = input.current;
+    const current = latest.current;
     if (generating.current || !chapter.text.trim()) return false;
     if (
       captured?.task !== "rewrite" ||
@@ -249,14 +288,14 @@ export function createNovelChapterActions({
       return false;
     }
     if (
-      latest.current !== captured.novel ||
+      current.chapters !== captured.novel.chapters ||
       room.version !== captured.version ||
       room.status === "ended"
     ) {
       setError("小说或世界设定已变更，无法应用这份润色草稿。");
       return false;
     }
-    const before = captured.novel.chapters.find(({ id }) => id === chapter.id);
+    const before = current.chapters.find(({ id }) => id === chapter.id);
     if (!before) {
       setError("无法应用这份润色草稿。草稿仍在，可复制正文。");
       return false;
@@ -266,10 +305,10 @@ export function createNovelChapterActions({
       pending?.kind === "selection" && pending.chapterId === chapter.id
         ? pending.historyCommit
         : undefined;
-    const saved = await update(replaceChapter(captured.novel, chapter), {
+    const saved = await update(replaceChapter(current, chapter), {
       persistFirst: true,
-      backupPrevious: Boolean(captured.novel.checkpoint),
-      expectedNovel: captured.novel,
+      backupPrevious: Boolean(current.checkpoint),
+      expectedNovel: current,
       archiveChapterId: chapter.id,
       historyCommit: rewriteHistoryCommit({
         before,

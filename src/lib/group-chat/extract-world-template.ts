@@ -79,19 +79,6 @@ export const saveTemplateInputSchema = z.object({
 
 export type SaveTemplateInput = z.infer<typeof saveTemplateInputSchema>;
 
-export const extractTemplateInstructions = `你是开放世界设定编辑。根据用户提供的小说正文，逆向整理成可直接开局的世界模板 JSON。
-
-要求：
-1. 只输出一个 JSON 对象，不要 Markdown 代码块，不要解释。
-2. 字段必须包含：description、details、gradient、title、background、scene、rules、facts、storyGoal、maxTurns、characters。
-3. description ≤800 字，概括氛围与玩法；details ≤120 字，用「角色 · 地点 · 冲突」短标签。
-4. gradient 只能是：${worldGradients.join(" / ")}。
-5. title、background、scene、rules、facts、storyGoal 写成可直接给角色扮演用的设定，不要剧透全书结局；scene 写成开场当下；facts 只写开场已知事实。
-6. characters 取 2～7 个对剧情最关键的角色：id 用小写英文短横线（如 zhou-qiang），name/identity/personality/goal 必填；publicInfo 写公开可知信息，privateInfo 写未公开动机或秘密；style 写说话习惯。不要写 avatar、model、enabled。
-7. 角色名称不要重复；不要使用 id：user / system / narrator。
-8. maxTurns 固定为 3。
-9. 正文不足时合理推断，但不要编造与原文明显冲突的设定。`;
-
 function stripJsonFence(text: string) {
   return text.trim().replace(/^```(?:json)?\s*|\s*```$/g, "");
 }
@@ -197,14 +184,13 @@ export async function extractWorldTemplateFromNovel(
     text: assertNovelTextForTemplate(input.text),
   });
   const result = await complete({
-    purpose: "writer",
+    purpose: "setting-extractor",
     model: payload.model,
     signal,
     maxCharacters: 12_000,
     timeoutMs: 180_000,
     idleTimeoutMs: 120_000,
     messages: [
-      { role: "system", content: extractTemplateInstructions },
       {
         role: "user",
         content: JSON.stringify({

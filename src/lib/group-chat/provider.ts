@@ -158,7 +158,7 @@ export function createTextCompletion(
       if (timeout.signal.aborted)
         throw new WorldError(
           "timeout",
-          purpose === "writer"
+          purpose === "writer" || purpose === "setting-extractor"
             ? "模型响应超时，请稍后重试或缩短正文"
             : "模型响应超时，已暂停对话",
           504,

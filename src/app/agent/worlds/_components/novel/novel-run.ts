@@ -1,4 +1,5 @@
 import type { WorldConfig } from "@/lib/group-chat/model";
+import type { RewriteTurn } from "@/lib/group-chat/novel-conversation";
 import type { ChapterDraftBackup } from "./chapter-draft-backup";
 import type { ChapterTextRange } from "./chapter-text";
 import type {
@@ -53,6 +54,7 @@ export type NovelRun =
       range?: ChapterTextRange;
       /** 本次润色要求，供构思历史「问」侧回显。 */
       requirements?: string;
+      previousRewrite?: RewriteTurn;
     };
 
 export type RestoredNovelRun =

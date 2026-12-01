@@ -265,7 +265,8 @@ export function useNovel(
     }
     end();
     if (!text) {
-      const recovered = !text && recoverEmptyContinuation();
+      const recovered =
+        !text && (recoverEmptyContinuation() || recoverPreviousRewrite());
       backup.flush();
       setDraftIncomplete(Boolean(text) && !recovered);
       setError(
@@ -389,9 +390,28 @@ export function useNovel(
     }
     backup.flush();
     end();
-    const recovered = recoverEmptyContinuation();
+    const recovered = recoverEmptyContinuation() || recoverPreviousRewrite();
     setDraftIncomplete(!recovered && Boolean(output.current.trim()));
     setError(recovered ? `${message} 已恢复重新生成前的草稿。` : message);
+  }
+
+  function recoverPreviousRewrite() {
+    const run = input.current;
+    if (
+      run?.task !== "rewrite" ||
+      "plot" in run ||
+      !run.previousRewrite ||
+      output.current.trim()
+    )
+      return false;
+    const { text, requirements } = run.previousRewrite;
+    input.current = { ...run, requirements, previousRewrite: undefined };
+    output.current = text;
+    setPreview(text);
+    setGenerationStopped(true);
+    setRewriteReady(true);
+    persistRewrite(false);
+    return true;
   }
 
   function prepare(run: NovelRun) {
@@ -405,7 +425,8 @@ export function useNovel(
     if (!("plot" in run) && run.task !== "rewrite") setBackgroundExport(null);
     setRewriteReady(false);
     setPlotDraft(null);
-    pendingBackup.clear();
+    if (run.task !== "rewrite" || "plot" in run || !run.previousRewrite)
+      pendingBackup.clear();
     output.current = "";
     setPreview("");
     setToolCalls([]);
@@ -709,7 +730,7 @@ export function useNovel(
     backup.flush();
     end();
     const run = input.current;
-    const recovered = recoverEmptyContinuation();
+    const recovered = recoverEmptyContinuation() || recoverPreviousRewrite();
     if (recovered) {
       setError("未收到新正文，已恢复上一份草稿。");
       return;

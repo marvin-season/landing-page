@@ -1,8 +1,12 @@
 import { createOpenAICompatible } from "@ai-sdk/openai-compatible";
 import { Agent } from "@mastra/core/agent";
 import type { RequestContext } from "@mastra/core/request-context";
-
-export type WorldAgentPurpose = "actor" | "narrator" | "summary" | "writer";
+import {
+  extractTemplateInstructions,
+  rewriteInstructions,
+  summaryInstructions,
+  writerInstructions,
+} from "./novel-instructions";
 
 const deepSeekModel = "deepseek/deepseek-chat";
 
@@ -38,13 +42,15 @@ function localWorldModel({
   }).chatModel(localModel);
 }
 
-function worldAgent(purpose: WorldAgentPurpose, name: string): Agent {
+function worldAgent(
+  purpose: string,
+  name: string,
+  instructions = "按照本次提供的世界上下文完成纯文本生成。",
+): Agent {
   return new Agent({
     id: `world-${purpose}`,
     name,
-    // context.ts / novel model.ts 组装每次调用的角色指令；provider / novel 经 stream 传入。
-    // 选人属于 schedule.ts。历史与摘要由 group-chat 存档，不启用自动 Memory。
-    instructions: "按照本次提供的世界上下文完成纯文本生成。",
+    instructions,
     model:
       process.env.NODE_ENV === "development" ? localWorldModel : deepSeekModel,
     maxRetries: 0,
@@ -55,5 +61,18 @@ export const worldAgents = {
   actor: worldAgent("actor", "World NPC"),
   narrator: worldAgent("narrator", "World Narrator"),
   summary: worldAgent("summary", "World Summary"),
-  writer: worldAgent("writer", "World Novel Writer"),
+  writer: worldAgent("writer", "World Novel Writer", writerInstructions),
+  editor: worldAgent("editor", "World Novel Editor", rewriteInstructions),
+  archivist: worldAgent(
+    "archivist",
+    "World Novel Archivist",
+    summaryInstructions,
+  ),
+  "setting-extractor": worldAgent(
+    "setting-extractor",
+    "World Setting Extractor",
+    extractTemplateInstructions,
+  ),
 };
+
+export type WorldAgentPurpose = keyof typeof worldAgents;

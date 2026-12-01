@@ -5,9 +5,6 @@ import { z } from "zod";
 import {
   maxNovelPromptLength,
   novelTaskSchema,
-  rewriteInstructions,
-  summaryInstructions,
-  writerInstructions,
 } from "@/app/agent/worlds/_components/novel/model";
 import type { UserRole } from "@/lib/auth-users/roles";
 import { idSchema, WorldError, type WorldRoom } from "@/lib/group-chat/model";
@@ -16,6 +13,7 @@ import { worldSessionId } from "@/lib/group-chat/session";
 import { novelFingerprintSchema } from "@/lib/novel-quota/fingerprint";
 import { isNovelQuotaExempt } from "@/lib/novel-quota/limits";
 import { NovelQuotaError, type NovelQuotaStore } from "@/lib/novel-quota/store";
+import { novelConversationMessages } from "./novel-conversation";
 import type {
   NovelRunPhase,
   NovelRunStatus,
@@ -37,11 +35,11 @@ const inputSchema = keySchema.extend({
   fingerprint: novelFingerprintSchema.optional(),
 });
 
-const instructionsByTask = {
-  chapter: writerInstructions,
-  summary: summaryInstructions,
-  rewrite: rewriteInstructions,
-};
+const agentByTask = {
+  chapter: "writer",
+  summary: "archivist",
+  rewrite: "editor",
+} as const;
 
 const snapshotIntervalMs = 900;
 const connectionEnded = "连接提前结束或没有生成内容。已收到的正文仍可编辑。";
@@ -151,7 +149,8 @@ async function generateNovel(
       room.config.characters[0].model;
     const requestContext = new RequestContext();
     requestContext.set("model", model);
-    requestContext.set("sessionId", worldSessionId(room, "writer", model));
+    const agent = agentByTask[task];
+    requestContext.set("sessionId", worldSessionId(room, agent, model));
     const toolScope = writingToolScopeForTask(task);
     const writingTools =
       toolScope == null
@@ -159,16 +158,15 @@ async function generateNovel(
         : createNovelWritingTools(skillPoolFromPrompt(prompt), toolScope);
     const stream = await handleChatStream({
       mastra,
-      agentId: "world-writer",
+      agentId: `world-${agent}`,
       params: {
-        messages: [
-          {
+        messages: novelConversationMessages(prompt, task).map(
+          ({ role, content }) => ({
             id: crypto.randomUUID(),
-            role: "user",
-            parts: [{ type: "text", text: prompt }],
-          },
-        ],
-        instructions: instructionsByTask[task],
+            role,
+            parts: [{ type: "text", text: content }],
+          }),
+        ),
         requestContext,
         abortSignal: signal,
         ...(writingTools

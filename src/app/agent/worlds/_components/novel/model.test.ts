@@ -21,10 +21,8 @@ import {
   renameChapter,
   replaceChapter,
   replaceChapterText,
-  rewriteInstructions,
   rewritePrompt,
   summaryPrompt,
-  writerInstructions,
 } from "./model";
 
 function legacyBackgroundFixture({
@@ -111,7 +109,7 @@ test("saving a continuation inserts it after its anchor and preserves existing d
   );
 });
 
-test("a saved continuation keeps the requirement sent for that draft, and later prompts omit it", () => {
+test("a saved continuation keeps its request for later Writer turns", () => {
   const config = loadWorldTemplates()[0].config;
   const novel = createNovel(config);
   novel.chapters = [{ id: "a", title: "第1章", text: "前文。" }];
@@ -124,8 +122,22 @@ test("a saved continuation keeps the requirement sent for that draft, and later 
   assert.equal(
     JSON.parse(chapterPrompt(config, saved ?? novel)).completedChapters[1]
       .brief,
+    "推进感情线",
+  );
+  assert.equal(
+    JSON.parse(summaryPrompt(config, saved ?? novel)).completedChapters[1]
+      .brief,
     undefined,
   );
+  novel.chapters.push({
+    id: "c",
+    title: "第2章",
+    text: "后文。",
+    targetWords: novel.words,
+  });
+  const chapters = JSON.parse(chapterPrompt(config, novel)).completedChapters;
+  assert.equal(chapters[0].brief, undefined);
+  assert.equal(chapters[1].brief, "承接前文与大纲，推进下一阶段情节。");
   assert.equal(rememberChapterBrief(draft, "  ").brief, undefined);
   assert.equal(exportNovel(saved ?? novel).includes("推进感情线"), false);
 });
@@ -690,11 +702,6 @@ test("writer receives world secrets and edited chapters in order, with the next 
     prompt.task.instructions,
     /archivedChapters|completedChapters|previousChapters|followingChapters|selection|JSON/,
   );
-  assert.match(writerInstructions, /task\.instructions/);
-  assert.doesNotMatch(
-    rewriteInstructions,
-    /selection|ending|opening|stitch|merge|只输出/,
-  );
 });
 
 test("summary export imports into a different novel as background without replacing its chapters or settings", () => {
@@ -855,8 +862,6 @@ test("selected writing skills appear as skillCatalog for chapter and rewrite but
     ["scene-driven", "chapter-hook", "dialogue-first"],
   );
   assert.equal(chapter.skills, undefined);
-  assert.match(writerInstructions, /apply_writing_skill/);
-  assert.match(writerInstructions, /禁止任何元叙述/);
   const rewrite = JSON.parse(rewritePrompt(config, novel, "one", "收紧节奏"));
   assert.deepEqual(
     rewrite.skillCatalog.map(({ id }: { id: string }) => id),
