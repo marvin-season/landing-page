@@ -36,6 +36,8 @@ test("resolveWritingSkills filters by scope and stays within the shared budget",
       "bilingual-preserve",
       "psychological-depth",
       "narrative-pacing",
+      "desire-tension",
+      "vulgar-contrast",
     ],
   );
   assert.deepEqual(
@@ -47,6 +49,8 @@ test("resolveWritingSkills filters by scope and stays within the shared budget",
       "bilingual-preserve",
       "psychological-depth",
       "narrative-pacing",
+      "desire-tension",
+      "vulgar-contrast",
     ],
   );
   assert.deepEqual(
@@ -63,6 +67,8 @@ test("resolveWritingSkills filters by scope and stays within the shared budget",
       "bilingual-preserve",
       "psychological-depth",
       "narrative-pacing",
+      "desire-tension",
+      "vulgar-contrast",
     ],
   );
   assert.equal(writingSkillsField([], "chapter").skills, undefined);
