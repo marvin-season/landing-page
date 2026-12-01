@@ -62,6 +62,8 @@ type Novel = {
 
 ## 4. Writer 任务与上下文
 
+续写或润色时，可在输入框输入 `/` 选中「心理刻画」。它会引导模型结合人物的经历和处境，写出欲望与顾虑的冲突，以及这些心理变化如何推动人物的选择。
+
 请求体为 `{ roomId, prompt, task }`，外层 `task` 取 `chapter`、`rewrite` 或 `summary`。浏览器按本次操作选取上下文并组装成 `prompt` 内的 JSON 字段。写章和编辑共用固定的 Writer 通用指令；`task.instructions` 只写本次操作的范围、衔接要求和输出格式，作者输入单独放在 `task.requirements`。粘合输出 `{ ending, opening }` JSON，拆分输出 `{ secondOpening }` JSON，其他写章和编辑操作输出正文。
 
 - **完整世界设定**：整个 `WorldConfig`。
