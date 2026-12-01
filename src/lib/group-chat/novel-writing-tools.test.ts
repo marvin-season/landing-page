@@ -7,13 +7,10 @@ import {
   writingToolScopeForTask,
 } from "./novel-writing-tools";
 
-test("allowedWritingSkillIds opens the scoped catalog when the pool is empty", () => {
-  assert.deepEqual(allowedWritingSkillIds([], "chapter"), [
-    "scene-driven",
-    "dialogue-first",
-    "chapter-hook",
-    "prose-imagery",
-  ]);
+test("an empty or out-of-scope selection does not expose a writing tool", () => {
+  assert.deepEqual(allowedWritingSkillIds([], "chapter"), []);
+  assert.equal(createNovelWritingTools(undefined, "chapter"), undefined);
+  assert.equal(createNovelWritingTools(["chapter-hook"], "rewrite"), undefined);
   assert.deepEqual(
     allowedWritingSkillIds(["dialogue-first", "missing"], "rewrite"),
     ["dialogue-first"],
@@ -22,15 +19,14 @@ test("allowedWritingSkillIds opens the scoped catalog when the pool is empty", (
 
 test("apply_writing_skill only mounts skills from the pool", async () => {
   const tools = createNovelWritingTools(["scene-driven"], "chapter");
-  const execute = tools.apply_writing_skill.execute;
+  const execute = tools?.apply_writing_skill.execute;
   assert.ok(execute);
   const mounted = await execute({ skillId: "scene-driven" }, {} as never);
   assert.ok(mounted && typeof mounted === "object" && "id" in mounted);
   assert.equal(mounted.id, "scene-driven");
-  await assert.rejects(
-    () => execute({ skillId: "dialogue-first" }, {} as never),
-    /不在本次可选池/,
-  );
+  const rejected = await execute({ skillId: "dialogue-first" }, {} as never);
+  assert.ok(rejected && typeof rejected === "object" && "error" in rejected);
+  assert.equal(rejected.error, true);
 });
 
 test("skillPoolFromPrompt reads skillCatalog ids", () => {
@@ -41,6 +37,10 @@ test("skillPoolFromPrompt reads skillCatalog ids", () => {
       }),
     ),
     ["scene-driven", "chapter-hook"],
+  );
+  assert.deepEqual(
+    skillPoolFromPrompt('{"skillCatalog":[],"skills":["scene-driven"]}'),
+    [],
   );
   assert.equal(writingToolScopeForTask("summary"), null);
   assert.equal(writingToolScopeForTask("chapter"), "chapter");

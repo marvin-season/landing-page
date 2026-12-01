@@ -105,7 +105,9 @@ test("novel tasks select the right agent and replay ordered conversation turns",
   const bodies: Array<{
     messages: Array<{ role: string; content: string }>;
     tool_choice?: unknown;
-    tools?: unknown;
+    tools?: Array<{
+      function: { parameters: { properties: { skillId: { enum: string[] } } } };
+    }>;
   }> = [];
   const sessions: Array<string | null> = [];
   const local = process.env.NODE_ENV === "development";
@@ -161,7 +163,11 @@ test("novel tasks select the right agent and replay ordered conversation turns",
     [
       "chapter",
       writerInstructions,
-      { completedChapters: [firstChapter], task: currentTask },
+      {
+        completedChapters: [firstChapter],
+        skillCatalog: [{ id: "chapter-hook" }],
+        task: currentTask,
+      },
       firstChapter.text,
     ],
     [
@@ -237,14 +243,17 @@ test("novel tasks select the right agent and replay ordered conversation turns",
       assert.equal(messages[2]?.content, priorText);
       assert.ok(!messages.at(-1)?.content.includes(priorText));
     }
-    if (task === "summary") {
+    if ("skillCatalog" in prompt) {
+      assert.deepEqual(
+        body?.tools?.[0]?.function.parameters.properties.skillId.enum,
+        ["chapter-hook"],
+      );
+    } else {
       // DeepSeek 直连时无工具可不带 tool_choice；有工具时才显式 auto。
       assert.ok(
         body?.tool_choice === undefined || body?.tool_choice === "none",
       );
       assert.equal(body?.tools, undefined);
-    } else {
-      assert.ok(Array.isArray(body?.tools) && body.tools.length > 0);
     }
   }
   if (local) {

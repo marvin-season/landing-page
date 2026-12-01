@@ -17,7 +17,7 @@ import {
   readSlashSkillQuery,
   selectedWritingSkills,
 } from "./writing-skill-slash";
-import { normalizeSkillIds } from "./writing-skills";
+import { selectedWritingSkillIds } from "./writing-skills";
 
 export function WritingInstructions({
   label,
@@ -110,7 +110,9 @@ export function WritingInstructions({
   }
 
   function removeSkill(skillId: string) {
-    onSkillsChange?.(normalizeSkillIds(skills).filter((id) => id !== skillId));
+    onSkillsChange?.(
+      selectedWritingSkillIds(skills).filter((id) => id !== skillId),
+    );
   }
 
   function handleKeyDown(event: KeyboardEvent<HTMLTextAreaElement>) {

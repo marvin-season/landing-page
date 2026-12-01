@@ -5,6 +5,7 @@ export type WritingSkill = {
   name: string;
   description: string;
   appliesTo: WritingSkillScope[];
+  default_selected?: boolean;
   instructions: string;
 };
 
@@ -81,16 +82,20 @@ export function normalizeSkillIds(ids: string[] | undefined) {
   return next;
 }
 
-function skillIdsForScope(
+export function selectedWritingSkillIds(ids: string[] | undefined) {
+  return ids === undefined
+    ? writingSkills
+        .filter((skill) => skill.default_selected)
+        .map(({ id }) => id)
+    : normalizeSkillIds(ids);
+}
+
+export function writingSkillIdsForScope(
   ids: string[] | undefined,
   scope: WritingSkillScope | WritingSkillScope[],
 ) {
   const scopes = new Set(Array.isArray(scope) ? scope : [scope]);
-  const selected = normalizeSkillIds(ids);
-  const source = selected.length
-    ? selected
-    : writingSkills.map((skill) => skill.id);
-  return source.filter((id) => {
+  return selectedWritingSkillIds(ids).filter((id) => {
     const skill = skillById.get(id);
     return skill?.appliesTo.some((item) => scopes.has(item));
   });
@@ -102,12 +107,9 @@ export function resolveWritingSkills(
 ): WritingSkillPayload[] {
   const selected: WritingSkillPayload[] = [];
   let used = 0;
-  // 静默注入仍只使用作者点选的 id；空池不注入。
-  for (const id of normalizeSkillIds(ids)) {
+  for (const id of writingSkillIdsForScope(ids, scope)) {
     const skill = skillById.get(id);
     if (!skill) continue;
-    const scopes = new Set(Array.isArray(scope) ? scope : [scope]);
-    if (!skill.appliesTo.some((item) => scopes.has(item))) continue;
     const next = used + skill.instructions.length;
     if (next > maxWritingSkillsCharacters) break;
     selected.push({ id: skill.id, instructions: skill.instructions });
@@ -120,7 +122,7 @@ export function resolveWritingSkillCatalog(
   ids: string[] | undefined,
   scope: WritingSkillScope | WritingSkillScope[],
 ): WritingSkillCatalogItem[] {
-  return skillIdsForScope(ids, scope).flatMap((id) => {
+  return writingSkillIdsForScope(ids, scope).flatMap((id) => {
     const skill = skillById.get(id);
     if (!skill) return [];
     return [
@@ -141,7 +143,7 @@ export function writingSkillsField(
   return skills.length ? { skills } : {};
 }
 
-/** 写入 prompt 的可选技法目录；空选择时开放当前任务范围内全部内置技法。 */
+/** 写入 prompt 的技法目录，取本轮任务范围内已选中的技法。 */
 export function writingSkillCatalogField(
   ids: string[] | undefined,
   scope: WritingSkillScope | WritingSkillScope[],

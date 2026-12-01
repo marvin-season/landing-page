@@ -60,6 +60,7 @@ import { usePublishThinkingHistory } from "./thinking-history-context";
 import { useChapterNavigation } from "./use-chapter-navigation";
 import { useNovel } from "./use-novel";
 import { useNovelNotifications } from "./use-novel-notifications";
+import { selectedWritingSkillIds } from "./writing-skills";
 
 export type NovelContextBridge = {
   settled: boolean;
@@ -274,7 +275,7 @@ export function NovelPanel({
             title: novel.title,
             style: novel.style,
             outline: novel.outline,
-            skills: novel.skills ?? [],
+            skills: selectedWritingSkillIds(novel.skills),
           }
         : null,
       save: (next) => saveContext.current(next),

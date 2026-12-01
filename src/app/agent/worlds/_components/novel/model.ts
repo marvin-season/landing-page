@@ -7,7 +7,7 @@ import {
   splitChapterText,
 } from "./chapter-text";
 import {
-  normalizeSkillIds,
+  selectedWritingSkillIds,
   type WritingSkillScope,
   writingSkillCatalogField,
 } from "./writing-skills";
@@ -78,7 +78,7 @@ export function createNovel(config: WorldConfig): Novel {
     title: config.title,
     style: "第三人称，注重人物塑造、场景描写和自然对白。",
     outline: config.storyGoal,
-    skills: [],
+    skills: selectedWritingSkillIds(undefined),
     chapterGoal: "",
     words: String(defaultChapterTarget),
     chapters: [],
@@ -159,7 +159,7 @@ export function novelWritingContext(
     title: novel.title,
     style: novel.style,
     outline: novel.outline,
-    skills: normalizeSkillIds(novel.skills),
+    skills: selectedWritingSkillIds(novel.skills),
   };
 }
 

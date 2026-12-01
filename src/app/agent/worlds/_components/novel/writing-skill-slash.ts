@@ -1,5 +1,6 @@
 import {
   normalizeSkillIds,
+  selectedWritingSkillIds,
   type WritingSkill,
   writingSkills,
 } from "./writing-skills";
@@ -47,7 +48,10 @@ export function applyWritingSkillSlash(
   selected: string[] | undefined,
   slash: SlashSkillQuery | null,
 ) {
-  const skills = normalizeSkillIds([...(selected ?? []), skillId]);
+  const skills = normalizeSkillIds([
+    ...selectedWritingSkillIds(selected),
+    skillId,
+  ]);
   if (!slash) return { value, cursor: value.length, skills };
   const end = Math.min(slashSkillEnd(slash), value.length);
   if (value.slice(slash.start, slash.start + 1) !== "/")
@@ -62,6 +66,6 @@ export function applyWritingSkillSlash(
 }
 
 export function selectedWritingSkills(ids: string[] | undefined) {
-  const selected = new Set(normalizeSkillIds(ids));
+  const selected = new Set(selectedWritingSkillIds(ids));
   return writingSkills.filter((skill) => selected.has(skill.id));
 }

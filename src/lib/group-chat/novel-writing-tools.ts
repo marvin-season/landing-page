@@ -1,8 +1,8 @@
 import { createTool } from "@mastra/core/tools";
 import { z } from "zod";
 import {
-  normalizeSkillIds,
   type WritingSkillScope,
+  writingSkillIdsForScope,
   writingSkills,
 } from "@/app/agent/worlds/_components/novel/writing-skills";
 
@@ -12,15 +12,7 @@ export function allowedWritingSkillIds(
   pool: string[] | undefined,
   scope: WritingSkillScope | WritingSkillScope[],
 ) {
-  const scopes = new Set(Array.isArray(scope) ? scope : [scope]);
-  const selected = normalizeSkillIds(pool);
-  const source = selected.length
-    ? selected
-    : writingSkills.map((skill) => skill.id);
-  return source.filter((id) => {
-    const skill = skillById.get(id);
-    return skill?.appliesTo.some((item) => scopes.has(item));
-  });
+  return writingSkillIdsForScope(pool ?? [], scope);
 }
 
 /** Writer 挂载写作技法；返回 instructions 供后续步骤遵守。 */
@@ -28,7 +20,9 @@ export function createNovelWritingTools(
   pool: string[] | undefined,
   scope: WritingSkillScope | WritingSkillScope[],
 ) {
-  const allowed = new Set(allowedWritingSkillIds(pool, scope));
+  const ids = allowedWritingSkillIds(pool, scope);
+  if (!ids.length) return undefined;
+  const allowed = new Set(ids);
   const applied = new Set<string>();
   return {
     apply_writing_skill: createTool({
@@ -36,9 +30,7 @@ export function createNovelWritingTools(
       description:
         "静默挂载一条写作技法。需要强化场景、对白或章末收束时调用；不需要可不调用。同一技法重复调用会返回已挂载结果。调用后直接写正文，不要在正文里提及本工具或技法名。",
       inputSchema: z.object({
-        skillId: z
-          .string()
-          .describe("skillCatalog 中的技法 id，例如 scene-driven"),
+        skillId: z.enum(ids).describe("本轮 skillCatalog 中的技法 ID"),
       }),
       outputSchema: z.object({
         id: z.string(),
@@ -90,7 +82,7 @@ export function skillPoolFromPrompt(prompt: string) {
       skills?: Array<{ id?: string } | string>;
     };
     const catalog = parsed.skillCatalog;
-    if (Array.isArray(catalog) && catalog.length) {
+    if (Array.isArray(catalog)) {
       return catalog
         .map((item) => (typeof item?.id === "string" ? item.id : ""))
         .filter(Boolean);
@@ -108,7 +100,7 @@ export function skillPoolFromPrompt(prompt: string) {
         .filter(Boolean);
     }
   } catch {
-    // prompt 不是 JSON 时开放全部技法。
+    // 普通文本请求没有选择技法。
   }
   return undefined;
 }

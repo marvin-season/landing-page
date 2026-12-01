@@ -59,16 +59,8 @@ test("resolveWritingSkills filters by scope and stays within the shared budget",
     writingSkillsField(["scene-driven"], "plot").skills?.[0]?.id,
     "scene-driven",
   );
-  assert.deepEqual(
-    resolveWritingSkillCatalog([], "chapter").map(({ id }) => id),
-    [
-      "scene-driven",
-      "dialogue-first",
-      "chapter-hook",
-      "prose-imagery",
-      "bilingual-preserve",
-    ],
-  );
+  assert.deepEqual(resolveWritingSkillCatalog([], "chapter"), []);
+  assert.deepEqual(resolveWritingSkillCatalog(undefined, "chapter"), []);
   assert.deepEqual(
     writingSkillCatalogField(["dialogue-first"], "rewrite").skillCatalog?.map(
       ({ id }) => id,
@@ -80,4 +72,20 @@ test("resolveWritingSkills filters by scope and stays within the shared budget",
     0,
   );
   assert.ok(total <= maxWritingSkillsCharacters);
+});
+
+test("defaults apply only before a selection is saved and respect the task scope", () => {
+  const skill = writingSkills.find(({ id }) => id === "chapter-hook");
+  assert.ok(skill);
+  skill.default_selected = true;
+  try {
+    assert.deepEqual(
+      resolveWritingSkillCatalog(undefined, "chapter").map(({ id }) => id),
+      ["chapter-hook"],
+    );
+    assert.deepEqual(resolveWritingSkillCatalog(undefined, "rewrite"), []);
+    assert.deepEqual(resolveWritingSkillCatalog([], "chapter"), []);
+  } finally {
+    delete skill.default_selected;
+  }
 });
