@@ -33,7 +33,11 @@ import {
 } from "@/lib/group-chat/model";
 import { CharacterAvatar } from "./character-avatar";
 import { FieldGroup, TextField } from "./fields";
-import { exportNovel, type NovelWritingContext } from "./novel/model";
+import {
+  exportNovel,
+  maxNovelTitleLength,
+  type NovelWritingContext,
+} from "./novel/model";
 import { getNovelCopyByRoomId } from "./novel/use-novel-storage";
 import { PriorContextField } from "./prior-context-field";
 import { WorldSelect } from "./world-select";
@@ -398,7 +402,7 @@ export function WorldEditor({
                     label="小说名称"
                     value={novelContext.title}
                     onChange={(title) => updateNovelContext("title", title)}
-                    maxLength={100}
+                    maxLength={maxNovelTitleLength}
                     required
                   />
                   <TextField

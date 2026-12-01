@@ -446,8 +446,18 @@ export function useNovelStorage(
     if (!next || next === latest.current) return Promise.resolve(true);
     return update(next);
   }
-  function updateContext(context: NovelWritingContext) {
+  function updateContext(
+    context: NovelWritingContext | Pick<NovelWritingContext, "title">,
+  ) {
     const current = latest.current;
+    if (!("style" in context)) {
+      if (current.title === context.title) return Promise.resolve(true);
+      if (generating.current || saving) return Promise.resolve(false);
+      return update(
+        { ...current, title: context.title },
+        { persistFirst: true, expectedNovel: current },
+      );
+    }
     return update(
       {
         ...current,

@@ -1,21 +1,150 @@
 "use client";
 
-import { Button } from "@landing-page/design-system";
+import { Button, Input } from "@landing-page/design-system";
 import {
   ArrowLeft,
+  Check,
   LoaderCircle,
   PanelRightClose,
   PanelRightOpen,
+  Pencil,
   Settings2,
   Users,
+  X,
 } from "lucide-react";
 import Link from "next/link";
-import type { Ref } from "react";
+import { type Ref, useState } from "react";
 import { worldsWorksPath } from "@/lib/worlds-paths";
+import { maxNovelTitleLength } from "../novel/model";
 import { NovelThinkingHistoryButton } from "../novel/thinking-history-panel";
+
+function focusNovelTitle(input: HTMLInputElement | null) {
+  input?.focus();
+  input?.select();
+}
+
+function RoomTitle({
+  title,
+  onRename,
+  disabled,
+}: {
+  title: string;
+  onRename?: (title: string) => Promise<boolean>;
+  disabled: boolean;
+}) {
+  const [draft, setDraft] = useState<string | null>(null);
+  const [saving, setSaving] = useState(false);
+  const [failed, setFailed] = useState(false);
+
+  async function save() {
+    const next = draft?.trim();
+    if (!next || !onRename || disabled || saving) return;
+    if (next === title) {
+      setDraft(null);
+      return;
+    }
+    setSaving(true);
+    setFailed(false);
+    try {
+      if (await onRename(next)) setDraft(null);
+      else setFailed(true);
+    } catch {
+      setFailed(true);
+    } finally {
+      setSaving(false);
+    }
+  }
+
+  if (draft !== null) {
+    return (
+      <div>
+        <div className="flex min-w-0 items-center gap-1">
+          <Input
+            ref={focusNovelTitle}
+            aria-label="小说名称"
+            className="h-8 w-56 font-serif"
+            maxLength={maxNovelTitleLength}
+            readOnly={saving}
+            value={draft}
+            onChange={(event) => {
+              setDraft(event.target.value);
+              setFailed(false);
+            }}
+            onKeyDown={(event) => {
+              if (event.nativeEvent.isComposing) return;
+              if (event.key === "Enter") {
+                event.preventDefault();
+                void save();
+              } else if (event.key === "Escape" && !saving) {
+                event.preventDefault();
+                setDraft(null);
+              }
+            }}
+          />
+          <Button
+            type="button"
+            variant="ghost"
+            size="icon"
+            className="size-8 shrink-0"
+            aria-label="保存小说名称"
+            title="保存小说名称"
+            disabled={saving || disabled || !draft.trim()}
+            onClick={() => void save()}
+          >
+            {saving ? <LoaderCircle className="animate-spin" /> : <Check />}
+          </Button>
+          <Button
+            type="button"
+            variant="ghost"
+            size="icon"
+            className="size-8 shrink-0"
+            aria-label="取消重命名"
+            title="取消重命名"
+            disabled={saving}
+            onClick={() => setDraft(null)}
+          >
+            <X />
+          </Button>
+        </div>
+        {failed ? (
+          <p className="text-xs text-destructive" role="alert">
+            书名未能保存，请重试。
+          </p>
+        ) : null}
+      </div>
+    );
+  }
+
+  return (
+    <h1 className="truncate font-serif text-lg font-normal">
+      {onRename ? (
+        <Button
+          type="button"
+          variant="ghost"
+          size="sm"
+          className="h-7 max-w-full justify-start gap-1.5 rounded-md px-1.5 text-lg font-normal disabled:opacity-100"
+          aria-label={`重命名小说：${title}`}
+          title="重命名小说"
+          disabled={disabled}
+          onClick={() => {
+            setFailed(false);
+            setDraft(title);
+          }}
+        >
+          <span className="truncate">{title}</span>
+          <Pencil className="size-3.5 shrink-0 text-muted-foreground" />
+        </Button>
+      ) : (
+        title
+      )}
+    </h1>
+  );
+}
 
 export function RoomHeader({
   title,
+  onRename,
+  renameDisabled = false,
   running,
   ended,
   phase,
@@ -30,6 +159,8 @@ export function RoomHeader({
   showThinkingHistory = false,
 }: {
   title: string;
+  onRename?: (title: string) => Promise<boolean>;
+  renameDisabled?: boolean;
   running: boolean;
   ended: boolean;
   phase: string;
@@ -53,7 +184,11 @@ export function RoomHeader({
           </Link>
         </Button>
         <div className="min-w-0">
-          <h1 className="truncate font-serif text-lg font-normal">{title}</h1>
+          <RoomTitle
+            title={title}
+            onRename={onRename}
+            disabled={renameDisabled}
+          />
           <p className="flex items-center gap-1.5 text-xs text-muted-foreground">
             {running ? <LoaderCircle className="size-3 animate-spin" /> : null}
             {ended
@@ -68,7 +203,11 @@ export function RoomHeader({
       </div>
       <div className="flex flex-wrap items-center justify-end gap-2">
         {fileToolbarRef ? (
-          <div ref={fileToolbarRef} className="flex items-center gap-2" />
+          <div
+            ref={fileToolbarRef}
+            className="flex items-center gap-2"
+            inert={actionPending}
+          />
         ) : null}
         {showThinkingHistory ? <NovelThinkingHistoryButton /> : null}
         <Button

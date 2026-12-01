@@ -64,7 +64,10 @@ import { useNovelNotifications } from "./use-novel-notifications";
 export type NovelContextBridge = {
   settled: boolean;
   context: NovelWritingContext | null;
-  save: (context: NovelWritingContext) => Promise<boolean>;
+  canRename: boolean;
+  save: (
+    context: NovelWritingContext | Pick<NovelWritingContext, "title">,
+  ) => Promise<boolean>;
 };
 
 export function NovelPanel({
@@ -254,10 +257,18 @@ export function NovelPanel({
   const saveContext = useRef(writer.updateContext);
   publishContext.current = onContext;
   saveContext.current = writer.updateContext;
+  const canRename =
+    ready &&
+    !writer.busy &&
+    !writer.saving &&
+    !writer.rewriteReady &&
+    !writer.plotDraft &&
+    !importing;
   useEffect(() => {
     if (!ready && !loadFailed) return;
     publishContext.current?.({
       settled: true,
+      canRename,
       context: ready
         ? {
             title: novel.title,
@@ -269,6 +280,7 @@ export function NovelPanel({
       save: (next) => saveContext.current(next),
     });
   }, [
+    canRename,
     loadFailed,
     novel.outline,
     novel.skills,

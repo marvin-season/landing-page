@@ -68,13 +68,13 @@ export function WorldRoomView({ roomId }: { roomId: string }) {
     null,
   );
   const [novelSettled, setNovelSettled] = useState(false);
+  const [canRenameNovel, setCanRenameNovel] = useState(false);
   const [settingsHintDismissed, setSettingsHintDismissed] = useState(true);
-  const saveNovelContext = useRef<
-    ((context: NovelWritingContext) => Promise<boolean>) | null
-  >(null);
+  const saveNovelContext = useRef<NovelContextBridge["save"] | null>(null);
   const onNovelContext = useCallback((value: NovelContextBridge | null) => {
     saveNovelContext.current = value?.save ?? null;
     setNovelSettled(value?.settled ?? false);
+    setCanRenameNovel(value?.canRename ?? false);
     setNovelContext((current) => {
       const next = value?.context ?? null;
       if (
@@ -248,6 +248,16 @@ export function WorldRoomView({ roomId }: { roomId: string }) {
     setCopying(true);
     setEditing(structuredClone(loaded.config));
   }
+  async function renameNovel(title: string) {
+    const save = saveNovelContext.current;
+    if (!save || !canRenameNovel || running || actionPending) return false;
+    setActionPending(true);
+    try {
+      return await save({ title });
+    } finally {
+      setActionPending(false);
+    }
+  }
   return (
     <ChapterPromptReuseProvider>
       <NovelThinkingHistoryProvider>
@@ -265,6 +275,8 @@ export function WorldRoomView({ roomId }: { roomId: string }) {
                       ? (novelContext?.title ?? loaded.config.title)
                       : loaded.config.title
                   }
+                  onRename={novelMode ? renameNovel : undefined}
+                  renameDisabled={!canRenameNovel || running || actionPending}
                   running={running || novelBusy}
                   ended={ended}
                   phase={
@@ -333,7 +345,10 @@ export function WorldRoomView({ roomId }: { roomId: string }) {
           <div className="flex min-h-0 flex-1">
             <div className="flex min-h-0 min-w-0 flex-1 flex-col">
               {novelMode ? (
-                <div className="relative isolate flex min-h-0 flex-1 flex-col">
+                <div
+                  className="relative isolate flex min-h-0 flex-1 flex-col"
+                  inert={actionPending}
+                >
                   <div
                     aria-hidden="true"
                     className="pointer-events-none absolute inset-0 -z-10 overflow-hidden"

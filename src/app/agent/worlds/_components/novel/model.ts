@@ -22,6 +22,7 @@ export const novelTaskSchema = z.enum(["chapter", "summary", "rewrite"]);
 export type NovelTask = z.infer<typeof novelTaskSchema>;
 export const maxNovelPromptLength = 150000;
 export const maxNovelSummaryLength = 20000;
+export const maxNovelTitleLength = 100;
 export const minChapterTarget = 1000;
 export const defaultChapterTarget = 1000;
 export const maxChapterLength = 8000;
@@ -39,7 +40,7 @@ export const backgroundSchema = z.object({
   format: z.literal("novel-background"),
   schemaVersion: z.literal(1),
   source: z.object({
-    title: z.string().trim().min(1).max(100),
+    title: z.string().trim().min(1).max(maxNovelTitleLength),
     chapterCount: z.number().int().min(1).max(10000),
     throughChapterId: z.string().min(1).max(100),
   }),
