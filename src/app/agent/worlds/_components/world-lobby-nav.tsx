@@ -24,11 +24,11 @@ const items = [
   },
 ] as const;
 
-export function WorldLobbyNav() {
+export function WorldLobbyNav({ signedIn }: { signedIn: boolean }) {
   const pathname = usePathname();
   return (
     <nav
-      className="inline-flex rounded-lg bg-muted p-0.5"
+      className="col-span-2 row-start-2 grid grid-cols-3 rounded-lg bg-muted p-1 sm:col-span-1 sm:col-start-2 sm:row-start-1"
       aria-label="开放世界分区"
     >
       {items.map((item) => {
@@ -37,9 +37,11 @@ export function WorldLobbyNav() {
           <Link
             key={item.href}
             href={item.href}
+            scroll={false}
+            prefetch={!active && (signedIn || item.href === worldsHomePath)}
             aria-current={active ? "page" : undefined}
             className={cn(
-              "rounded-md px-3 py-1.5 text-xs font-medium transition-colors",
+              "flex h-9 items-center justify-center whitespace-nowrap rounded-md px-3 text-sm font-medium transition-colors sm:min-w-24",
               active
                 ? "bg-background text-foreground shadow-sm"
                 : "text-muted-foreground hover:text-foreground",

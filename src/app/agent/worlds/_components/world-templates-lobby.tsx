@@ -60,6 +60,12 @@ export function WorldTemplatesLobby({
   return (
     <>
       <div className="flex flex-col gap-6">
+        <header className="flex min-h-10 flex-wrap items-center justify-between gap-3">
+          <h1 className="font-serif text-2xl">预设模板</h1>
+          <span className="text-xs text-muted-foreground">
+            {templates.length} 个模板
+          </span>
+        </header>
         {error || presets.error ? (
           <Alert className="text-destructive">
             <AlertDescription>
@@ -67,15 +73,7 @@ export function WorldTemplatesLobby({
             </AlertDescription>
           </Alert>
         ) : null}
-        <section>
-          <div className="mb-2 flex items-baseline justify-between gap-3">
-            <h2 className="text-xs font-medium tracking-wide text-muted-foreground">
-              预设模板
-            </h2>
-            <span className="text-xs text-muted-foreground">
-              {templates.length} 个模板
-            </span>
-          </div>
+        <section aria-label="内置模板">
           {templates.length ? (
             <WorldGrid>
               {templates.map((world) => (

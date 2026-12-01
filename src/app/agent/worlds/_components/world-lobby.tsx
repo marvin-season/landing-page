@@ -29,7 +29,6 @@ import { createImportedNovel, type ImportedNovel } from "./novel/import-novel";
 import { createNovel } from "./novel/model";
 import { addNovelCopy, observeNovelList } from "./novel/use-novel-storage";
 import { WorldCard, WorldCardFooter, WorldGrid } from "./world-card";
-import { WorldLobbyHeaderActions } from "./world-lobby-chrome";
 
 const workFilters = [
   { value: "all", label: "全部" },
@@ -152,22 +151,25 @@ export function WorldLobby({ defaultConfig }: { defaultConfig?: WorldConfig }) {
 
   return (
     <>
-      <WorldLobbyHeaderActions>
-        <ImportNovelTemplateDialog
-          disabled={actionsDisabled}
-          onImport={createStandaloneNovel}
-        />
-        {defaultConfig ? (
-          <Button
-            disabled={creatingBlank}
-            onClick={() => setEditing(startCreateWork(defaultConfig))}
-          >
-            <Plus data-icon="inline-start" />
-            创建作品
-          </Button>
-        ) : null}
-      </WorldLobbyHeaderActions>
       <div className="flex flex-col gap-6">
+        <header className="flex min-h-10 flex-wrap items-center justify-between gap-3">
+          <h1 className="font-serif text-2xl">我的作品</h1>
+          <div className="flex flex-wrap items-center gap-2">
+            <ImportNovelTemplateDialog
+              disabled={actionsDisabled}
+              onImport={createStandaloneNovel}
+            />
+            {defaultConfig ? (
+              <Button
+                disabled={creatingBlank}
+                onClick={() => setEditing(startCreateWork(defaultConfig))}
+              >
+                <Plus data-icon="inline-start" />
+                创建作品
+              </Button>
+            ) : null}
+          </div>
+        </header>
         {error || rooms.error || presets.error ? (
           <Alert className="text-destructive">
             <AlertDescription>
@@ -176,34 +178,26 @@ export function WorldLobby({ defaultConfig }: { defaultConfig?: WorldConfig }) {
           </Alert>
         ) : null}
         <section>
-          <div className="mb-2 flex items-baseline justify-between gap-3">
-            <h2 className="text-xs font-medium tracking-wide text-muted-foreground">
-              我的作品
-            </h2>
+          <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
+            <Tabs value={workFilter} onValueChange={setWorkFilter}>
+              <TabsList aria-label="作品类型">
+                {workFilters.map(({ value, label }) => (
+                  <TabsTrigger
+                    key={value}
+                    value={value}
+                    aria-selected={workFilter === value}
+                  >
+                    {label}
+                  </TabsTrigger>
+                ))}
+              </TabsList>
+            </Tabs>
             <span className="text-xs text-muted-foreground">
-              {savedRooms?.length ?? 0} 个存档
+              {rooms.isPending
+                ? "正在读取存档…"
+                : `${savedRooms?.length ?? 0} 个存档`}
             </span>
           </div>
-          <Tabs
-            value={workFilter}
-            onValueChange={setWorkFilter}
-            className="mb-3"
-          >
-            <TabsList aria-label="作品类型">
-              {workFilters.map(({ value, label }) => (
-                <TabsTrigger
-                  key={value}
-                  value={value}
-                  aria-selected={workFilter === value}
-                >
-                  {label}
-                </TabsTrigger>
-              ))}
-            </TabsList>
-          </Tabs>
-          {rooms.isPending ? (
-            <p className="py-4 text-sm text-muted-foreground">正在读取存档…</p>
-          ) : null}
           {savedRooms?.length === 0 ? (
             <p className="py-4 text-sm leading-5 text-muted-foreground">
               {workFilter === "all"
