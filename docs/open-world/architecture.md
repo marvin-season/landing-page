@@ -90,7 +90,7 @@
 
 ## 6. Agent 与模型代理
 
-四个世界 Agent 由同一个工厂创建，模型在每次调用时由 `RequestContext` 提供：
+四个世界 Agent 由同一个工厂创建：
 
 | Agent | 用途 | 调用方 |
 | --- | --- | --- |
@@ -99,11 +99,11 @@
 | `world-summary` | 剧本公开历史摘要 | 同上 |
 | `world-writer` | 小说写章、润色、剧情整理、背景总结 | `novel.ts` → `handleChatStream` |
 
-- World Agent（`actor` / `narrator` / `summary` / `writer`）与普通聊天一样，固定 `model: "deepseek/deepseek-chat"`，经 Mastra 直连 DeepSeek（`DEEPSEEK_API_KEY`），不再经 Magpie / `GROUP_CHAT_BASE_URL` 代理。
+- 开发环境（`NODE_ENV=development`）通过 Magpie 代理（`GROUP_CHAT_BASE_URL`、`GROUP_CHAT_API_KEY`）使用 `RequestContext` 提供的模型。缺省模型和当前的 `deepseek/deepseek-chat` 默认值都映射到旧版的 `cursor/auto`。生产环境仍由 Mastra 直连 `deepseek/deepseek-chat`（`DEEPSEEK_API_KEY`）。
 - 剧本路径不注册工具；收到工具流时报错。小说 Writer 可在调用时挂载写作技法 toolset。不启用自动 Memory。
 - 每次调用的 system 指令由 `context.ts`（剧本）或小说 `model.ts`（小说）提供，Agent 自身只有一句通用指令。选人逻辑属于 `schedule.ts`，与 Agent 无关。
 
-**会话标识**：[`worldSessionId`](../../src/lib/group-chat/session.ts) 对 `[ownerId, roomId, purpose, characterId, model, config]` 做 SHA-256，生成 `world-<purpose>-<hash>`，供调用侧关联同一上下文。同一房间、同一角色、同一配置下标识不变；修改配置或复制 / Fork 时会换新标识。当前 DeepSeek 直连不再发送 Magpie 会话头。
+**会话标识**：[`worldSessionId`](../../src/lib/group-chat/session.ts) 对 `[ownerId, roomId, purpose, characterId, model, config]` 做 SHA-256，生成 `world-<purpose>-<hash>`，供调用侧关联同一上下文。同一房间、同一角色、同一配置下标识不变；修改配置或复制 / Fork 时会换新标识。开发环境通过 `X-Magpie-Session` 请求头将标识传给代理。
 
 ## 7. 模板、预设与复制
 

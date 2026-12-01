@@ -107,7 +107,7 @@ actor 和 narrator 的消息顺序：
 
 **事件**：`room`、`phase`、`message`、`delta`、`error`、`done`，每个事件带 `runId` 和递增的 `eventSeq`。
 
-**模型选择**：World Agent 固定 DeepSeek Chat。角色 / `GROUP_CHAT_DIRECTOR_MODEL` 上的 model 字段仍参与会话标识计算，但不再切换底层供应商。
+**模型选择**：开发环境通过 Magpie 代理使用角色或 `GROUP_CHAT_DIRECTOR_MODEL` 指定的模型，当前默认值 `deepseek/deepseek-chat` 映射到 `cursor/auto`。生产环境直连 DeepSeek Chat，配置的模型字段仍参与会话标识计算。
 
 **调用限制**（[`provider.ts`](../../src/lib/group-chat/provider.ts)）：
 
@@ -131,8 +131,10 @@ actor 和 narrator 的消息顺序：
 
 | 变量 | 默认值 | 说明 |
 | --- | --- | --- |
-| `DEEPSEEK_API_KEY` | 未设置 | World Agent 与普通聊天共用；未配置无法生成 |
-| `GROUP_CHAT_DIRECTOR_MODEL` | 未设置 | 旁白选用的角色模型字段；实际生成仍固定 DeepSeek Chat |
+| `DEEPSEEK_API_KEY` | 未设置 | 普通聊天和生产环境的 World Agent 使用的 DeepSeek 密钥 |
+| `GROUP_CHAT_BASE_URL` | `http://127.0.0.1:3425/v1` | 开发环境的 Magpie 代理地址 |
+| `GROUP_CHAT_API_KEY` | `magpie` | 开发环境的代理密钥 |
+| `GROUP_CHAT_DIRECTOR_MODEL` | 未设置 | 开发环境的旁白模型，缺省时沿用候选角色的模型 |
 | `GROUP_CHAT_DATABASE_URL` | `file:./db/group-chat.db` | libSQL 地址 |
 | `GROUP_CHAT_DATABASE_TOKEN` | 未设置 | 远程 libSQL 令牌 |
 
