@@ -35,6 +35,7 @@ test("resolveWritingSkills filters by scope and stays within the shared budget",
       "prose-imagery",
       "bilingual-preserve",
       "psychological-depth",
+      "narrative-pacing",
     ],
   );
   assert.deepEqual(
@@ -45,11 +46,12 @@ test("resolveWritingSkills filters by scope and stays within the shared budget",
       "prose-imagery",
       "bilingual-preserve",
       "psychological-depth",
+      "narrative-pacing",
     ],
   );
   assert.deepEqual(
     resolveWritingSkills(ids, "plot").map(({ id }) => id),
-    ["scene-driven", "bilingual-preserve"],
+    ["scene-driven", "bilingual-preserve", "narrative-pacing"],
   );
   assert.deepEqual(
     resolveWritingSkills(ids, ["chapter", "plot"]).map(({ id }) => id),
@@ -60,6 +62,7 @@ test("resolveWritingSkills filters by scope and stays within the shared budget",
       "prose-imagery",
       "bilingual-preserve",
       "psychological-depth",
+      "narrative-pacing",
     ],
   );
   assert.equal(writingSkillsField([], "chapter").skills, undefined);
