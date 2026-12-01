@@ -70,7 +70,9 @@ Locale 规则（与授权无关，但和回跳地址叠在一起）：
 
 `/resume` 与 `/admin` 的响应会额外带 `Cache-Control: private, no-store` 和 `X-Robots-Tag: noindex, nofollow, noarchive`。`/agent` 不带这组头。
 
-本地与线上一样走真实 NextAuth session：未登录会进登录页，退出会清掉 cookie。
+`next dev`（`NODE_ENV=development`）不读登录 cookie。`auth()` 直接返回种子超级管理员 `marvin` 的 session，页面门闩和各自调用 `auth()` 的 API 都视为已登录。因此本地打开受保护页不会跳到登录页，退出登录也不会生效。角色仍按这个用户名查 Turso，不写进 session。
+
+`next start` 与线上走真实 NextAuth session：未登录会进登录页，退出会清掉 cookie。
 
 ## 4. 登录与回跳
 
@@ -133,6 +135,7 @@ Agent 侧边栏与开放世界大厅顶栏（首页 / 我的作品 / 预设模�
 - 有效期：8 小时（`maxAge: 8 * 60 * 60`）。
 - `session.user.id` = JWT `token.sub` = 登录用户名。
 - **角色不进 JWT**。需要角色时再查 Turso（`getUserRole`）。
+- 开发环境的替代 session 由 `developmentSession()` 生成，见上文「请求怎么走」。它只在 `NODE_ENV === "development"` 时存在，用户固定为 `marvin`。
 
 类型扩展在 `src/types/next-auth.d.ts`。
 
@@ -185,7 +188,8 @@ Admin 页面本身不调 `auth()`；靠 proxy 挡未登录访问。
 
 | 路径 | 职责 |
 |---|---|
-| `src/auth.ts` | NextAuth 配置与导出 |
+| `src/auth.ts` | NextAuth 配置与导出；开发环境改走 `developmentSession()` |
+| `src/lib/dev-session.ts` | 开发环境固定 session；非 development 返回 `null` |
 | `src/app/api/auth/[...nextauth]/route.ts` | Auth HTTP handlers |
 | `src/lib/page-auth.ts` | 受保护页、安全回跳、登录 URL |
 | `src/proxy.ts` | 会话门闩 + locale rewrite |
@@ -199,6 +203,7 @@ Admin 页面本身不调 `auth()`；靠 proxy 挡未登录访问。
 | `server/trpc.ts` | tRPC session 上下文与 `protectedProcedure` |
 | `server/user/index.ts` | 用户列表与超级管理员写操作 |
 | `src/app/api/chat/route.ts` | 聊天流式接口的 session 校验 |
+| `src/lib/dev-session.test.ts` | 开发环境固定 session |
 | `src/lib/page-auth.test.ts` | 门闩与回跳单测 |
 
 改受保护范围：只改 `protectedPages`，不要在各个 page/layout 里再散落 redirect。改登录协议或 session 形态：改 `src/auth.ts`。改谁能管账号：改 `server/user` 与 `roles.ts`。

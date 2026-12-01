@@ -1,6 +1,7 @@
 import NextAuth from "next-auth";
 import Credentials from "next-auth/providers/credentials";
 import { verifyCredentials } from "@/lib/auth-users/store";
+import { developmentSession } from "@/lib/dev-session";
 
 const nextAuth = NextAuth({
   providers: [
@@ -53,4 +54,10 @@ const nextAuth = NextAuth({
   },
 });
 
-export const { handlers, auth, signIn, signOut } = nextAuth;
+const { handlers, auth: readSession, signIn, signOut } = nextAuth;
+
+export async function auth() {
+  return developmentSession() ?? readSession();
+}
+
+export { handlers, signIn, signOut };
