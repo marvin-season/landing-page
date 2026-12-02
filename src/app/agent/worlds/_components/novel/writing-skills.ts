@@ -1,10 +1,14 @@
 import {
   Aperture,
+  BookMarked,
+  Brain,
   Feather,
+  Flame,
   Languages,
   type LucideIcon,
   MessageSquareText,
   Sparkles,
+  Timer,
 } from "lucide-react";
 
 export type WritingSkillScope = "chapter" | "rewrite" | "plot";
@@ -31,9 +35,6 @@ export type WritingSkillCatalogItem = {
   name: string;
   description: string;
 };
-
-/** 全部启用技法的 instructions 合计上限（字符）。 */
-export const maxWritingSkillsCharacters = 1100;
 
 export const writingSkills: WritingSkill[] = [
   {
@@ -84,30 +85,29 @@ export const writingSkills: WritingSkill[] = [
   {
     id: "psychological-depth",
     name: "心理刻画",
-    icon: Sparkles,
-    description: "让欲望、顾虑与自我辩解影响人物的选择，写出可信的内心冲突。",
+    icon: Brain,
+    description: "写出欲望与顾虑的拉扯，让心理变化有触发并推动选择。",
     appliesTo: ["chapter", "rewrite"],
     instructions:
-      "从人物已有的经历、关系和当下处境推导反应。抓住关键时刻，让欲望和顾虑同时影响人物如何注意、误读或避开某件事，再用这些反应推动选择。用符合人物习惯的动作、停顿、潜台词或短促的内心独白表现变化，给读者留出推断空间。让态度变化有触发点和过渡，少用情绪标签与模板化的身体反应。遵守叙述视角，只写视角人物能感知或推断的心理，保持既定事件和修改范围。",
+      "从人物经历、关系与处境推导反应。关键时刻让欲望、顾虑与自我辩解同时影响注意、误读与回避，再用反应推动选择。写情欲时交代身体饥渴如何与道德顾虑拉扯，态度变化须有触发与过渡。用习惯性动作、停顿、潜台词或短促内心独白表现，少用情绪标签与模板生理反应。遵守叙述视角，保持既定事件与修改范围。",
   },
   {
     id: "narrative-pacing",
     name: "叙事节奏",
-    icon: Sparkles,
-    description: "压缩重复与过渡，在关键抉择、冲突和转折处展开描写。",
+    icon: Timer,
+    description: "压缩无信息过渡；关键转折与关键性爱按人物心理留足篇幅。",
     appliesTo: ["chapter", "rewrite", "plot"],
     instructions:
-      "按情节变化分配篇幅。重复信息、例行行动和无变化的过渡可一笔带过，保留读者理解下一幕所需的因果与线索。用前一事件造成的结果引出下一步行动，避免按时间逐件罗列。在关键抉择、冲突升级或关系转折处放慢，用具体动作、对白、感官细节和视角人物的反应写清压力怎样累积、选择如何发生、后果如何落下。细节要加深情境或人物。润色或整理时遵守选定范围与既定剧情。",
+      "按情节变化分配篇幅。无信息增量的重复与例行过渡可压缩；关键抉择、冲突升级与关系转折须展开。情欲戏按人物当下心理分配：慢热写清拉扯，饥渴写清冲动如何压过克制；第一次、破戒、久别重逢等关键性爱勿一笔带过，须留足细节与心理。用前事结果引出下一步；润色时遵守选定范围与既定剧情。",
   },
   {
     id: "desire-tension",
     name: "情欲张力",
-    icon: Sparkles,
-    description:
-      "性欲与情节禁忌交织，并从形体、外貌、穿着写出女性之美，避免动作清单式黄文。",
+    icon: Flame,
+    description: "按人物心理定节奏；关键性爱展开细节与心理，优雅中带着粗暴。",
     appliesTo: ["chapter", "rewrite"],
     instructions:
-      "性欲是最复杂的欲望，须与情节设定交织：第一次、出轨、见色起意、欲拒还迎、NTR、乱伦、露出等情境决定羞耻、禁忌、征服或不安如何扭曲触碰与自我说服。身体反应来自饥饿、孤独、愧疚与自欺，不跟器官与体位流水账。写女性之美从形体曲线、五官神态、衣料剪裁与穿脱间的暴露推进欲望。放慢越界瞬间；感官服务情绪与关系；高潮与事后落到具体情绪与物件，让人性裂缝比动作更锋利。",
+      "情欲节奏由人物关系与当下心理决定，不套固定流程：初识或试探宜慢热；久别重逢、互相馋着或情绪决堤时可一触即发甚至粗暴开场。行为须从人物此刻的欲望、克制、羞耻与占有欲自发长出，写清为何忍不住或为何还在忍。第一次、破戒、久别重逢、权力翻转等关键性爱不可一笔带过，须从微动作、感官、心理与关系张力多角度慢慢展开；笔触保持优雅克制，力道与脏词可粗暴，形成优雅中带着粗暴的质感。用细节代替抽插次数与体位清单，勿用时间跳跃塞满姿势。性欲与禁忌情境交织；女性之美从形体、神态、衣料暴露写出；高潮与事后落到具体情绪与物件。",
   },
   {
     id: "vulgar-contrast",
@@ -118,6 +118,15 @@ export const writingSkills: WritingSkill[] = [
     appliesTo: ["chapter", "rewrite"],
     instructions:
       "亲密场面写出口是心非的反差：公开可温文尔雅，私下两人却爱用极粗暴的色情脏话互相挑逗、命令或乞求。不局限于常见黄词，可按人物与情境自由发明、混用方言土话；示例词只标尺度。脏话随兴奋加深并贴合身份；勿文雅旁白硬塞脏词，也勿无节制堆砌。让脏话推动羞耻、兴奋与权力感。",
+  },
+  {
+    id: "r-plus",
+    name: "R+",
+    icon: BookMarked,
+    description: "中式色情小说笔法：雅俗对照、半遮半露、物象与伦理张力。",
+    appliesTo: ["chapter", "rewrite"],
+    instructions:
+      "按中式色情小说笔法写。雅俗对照：叙述与意象可含蓄古典，对白与肉欲高潮处可直白粗暴，先半遮半露再撕破。用中式物象与场合承载欲望（灯影、帘幕、雨声、酒气、脂粉、衣料钗环，以及出租屋、酒店、邻里厨房等），少空喊情绪。身体与欢好优先写触感、温度、气味、声音与人物反应；古典词（云雨、春潮等）点到即止，须落到具体动作与心理，忌堆砌陈词。伦理与面子（婚外、邻里、长幼、师生等）扭曲触碰与自我说服。关键场次从细节、心理、权力感多角度慢写，笔触优雅中带着粗暴；事后落到心虚、余温与具体物件，让人情裂缝比动作更锋利。",
   },
 ];
 
@@ -158,17 +167,11 @@ export function resolveWritingSkills(
   ids: string[] | undefined,
   scope: WritingSkillScope | WritingSkillScope[],
 ): WritingSkillPayload[] {
-  const selected: WritingSkillPayload[] = [];
-  let used = 0;
-  for (const id of writingSkillIdsForScope(ids, scope)) {
+  return writingSkillIdsForScope(ids, scope).flatMap((id) => {
     const skill = skillById.get(id);
-    if (!skill) continue;
-    const next = used + skill.instructions.length;
-    if (next > maxWritingSkillsCharacters) break;
-    selected.push({ id: skill.id, instructions: skill.instructions });
-    used = next;
-  }
-  return selected;
+    if (!skill) return [];
+    return [{ id: skill.id, instructions: skill.instructions }];
+  });
 }
 
 export function resolveWritingSkillCatalog(

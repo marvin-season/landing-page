@@ -1,7 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import {
-  maxWritingSkillsCharacters,
   normalizeSkillIds,
   resolveWritingSkillCatalog,
   resolveWritingSkills,
@@ -24,7 +23,7 @@ test("normalizeSkillIds keeps known ids and drops duplicates", () => {
   );
 });
 
-test("resolveWritingSkills filters by scope and stays within the shared budget", () => {
+test("resolveWritingSkills filters by scope and returns all selected skills", () => {
   const ids = writingSkills.map(({ id }) => id);
   assert.deepEqual(
     resolveWritingSkills(ids, "chapter").map(({ id }) => id),
@@ -38,6 +37,7 @@ test("resolveWritingSkills filters by scope and stays within the shared budget",
       "narrative-pacing",
       "desire-tension",
       "vulgar-contrast",
+      "r-plus",
     ],
   );
   assert.deepEqual(
@@ -51,6 +51,7 @@ test("resolveWritingSkills filters by scope and stays within the shared budget",
       "narrative-pacing",
       "desire-tension",
       "vulgar-contrast",
+      "r-plus",
     ],
   );
   assert.deepEqual(
@@ -69,6 +70,7 @@ test("resolveWritingSkills filters by scope and stays within the shared budget",
       "narrative-pacing",
       "desire-tension",
       "vulgar-contrast",
+      "r-plus",
     ],
   );
   assert.equal(writingSkillsField([], "chapter").skills, undefined);
@@ -84,11 +86,13 @@ test("resolveWritingSkills filters by scope and stays within the shared budget",
     ),
     ["dialogue-first"],
   );
-  const total = writingSkills.reduce(
-    (sum, skill) => sum + skill.instructions.length,
-    0,
+  assert.equal(
+    resolveWritingSkills(
+      writingSkills.map(({ id }) => id),
+      "chapter",
+    ).length,
+    writingSkills.length,
   );
-  assert.ok(total <= maxWritingSkillsCharacters);
 });
 
 test("defaults apply only before a selection is saved and respect the task scope", () => {
