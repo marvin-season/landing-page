@@ -89,6 +89,7 @@ export function useNovel(
   const [draftIncomplete, setDraftIncomplete] = useState(false);
   const [rewriteReady, setRewriteReady] = useState(false);
   const [plotDraft, setPlotDraft] = useState<PlotDraft | null>(null);
+  const [compressionText, setCompressionText] = useState("");
   const [compressing, setCompressing] = useState(false);
   const [checkpointCandidate, setCheckpointCandidate] = useState<{
     source: Novel;
@@ -197,8 +198,15 @@ export function useNovel(
     if (output.current === text) return;
     output.current = text;
     const run = input.current;
-    if (run && "plot" in run) return;
-    if (run?.task === "summary" && "batch" in run) return;
+    if (run && "plot" in run) {
+      if (run.plot.mode === "merge" || run.plot.mode === "insert")
+        setPreview(text);
+      return;
+    }
+    if (run?.task === "summary" && "batch" in run) {
+      setCompressionText(text);
+      return;
+    }
     if (run?.task === "chapter") backup.write(text);
     if (run?.task === "chapter" && run.onFirstText && text.trim()) {
       const onFirstText = run.onFirstText;
@@ -420,6 +428,7 @@ export function useNovel(
     setError("");
     const archiving = run.task === "summary" && "batch" in run;
     setCompressing(archiving);
+    setCompressionText("");
     setTask(archiving && run.continuation ? "chapter" : run.task);
     setGenerationStopped(false);
     setDraftIncomplete(false);
@@ -812,6 +821,11 @@ export function useNovel(
     saving,
     busy,
     compressing,
+    compressionText,
+    activePlotMode:
+      busy && input.current && "plot" in input.current
+        ? input.current.plot.mode
+        : null,
     summarizingBackground:
       input.current?.task === "summary" &&
       (!("batch" in input.current) || Boolean(input.current.exportBackground)),

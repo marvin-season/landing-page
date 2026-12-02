@@ -106,14 +106,6 @@ test("plot edits require adjacent chapters and treat the selection in book order
       /两个相邻/,
     );
   }
-  assert.throws(
-    () => preparePlotEdit(config, novel, ["b", "c"], "stitch", " "),
-    /剧情要求/,
-  );
-  assert.throws(
-    () => preparePlotEdit(config, novel, ["b", "c"], "insert", ""),
-    /剧情要求/,
-  );
   const edit = preparePlotEdit(config, novel, ["c", "b"], "merge", "");
   assert.ok(edit.mode === "merge");
   assert.deepEqual(
@@ -125,6 +117,28 @@ test("plot edits require adjacent chapters and treat the selection in book order
     () => preparePlotEdit(config, novel, ["b", "c", "d"], "merge", ""),
     /填写正文/,
   );
+});
+
+test("plot edits accept empty and whitespace-only writing instructions", () => {
+  const novel = book();
+  for (const input of ["", "  \n "]) {
+    for (const mode of ["merge", "split", "stitch", "insert"] as const) {
+      const ids = mode === "split" ? ["b"] : ["b", "c"];
+      const { prompt } = preparePlotEdit(config, novel, ids, mode, input);
+      const { task } = JSON.parse(prompt);
+      assert.equal(
+        task.requirements,
+        mode === "insert"
+          ? "补写一章，保留前后章节的既有剧情和伏笔。"
+          : undefined,
+      );
+    }
+    const opening = preparePlotEdit(config, novel, ["a"], "insert", input);
+    assert.equal(
+      JSON.parse(opening.prompt).task.requirements,
+      "根据世界设定与大纲创作开篇。",
+    );
+  }
 });
 
 test("stitch changes only the transition and keeps both chapter IDs and titles", () => {

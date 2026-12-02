@@ -52,6 +52,7 @@ export function ContextControls({
     | "busy"
     | "error"
     | "compressing"
+    | "compressionText"
     | "compressContext"
     | "stop"
     | "checkpointCandidate"
@@ -82,13 +83,7 @@ export function ContextControls({
   const canCompress = chapterCount > 0 && room.status !== "ended";
   const pending = writer.busy;
   return (
-    <Dialog
-      open={open}
-      onOpenChange={(next) => {
-        if (pending) return;
-        onOpenChange(next);
-      }}
-    >
+    <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="gap-0" onCloseAutoFocus={onCloseAutoFocus}>
         <DialogHeader className="shrink-0 border-b border-border pr-12">
           <DialogTitle>续写上下文</DialogTitle>
@@ -176,6 +171,9 @@ export function ContextControls({
               正在压缩模型上下文…
             </p>
           ) : null}
+          {writer.compressing && writer.compressionText && (
+            <UnifiedMarkdown content={writer.compressionText} hasNextChunk />
+          )}
           {writer.error ? (
             <Alert>
               <AlertDescription>{writer.error}</AlertDescription>

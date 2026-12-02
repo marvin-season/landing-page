@@ -194,7 +194,7 @@ export function chapterPrompt(
       targetWords: Number(novel.words),
       maxCharacters: maxChapterLength,
       instructions: `创作 task.chapter 对应的一章。承接目标章之前的剧情，按大纲和本次要求推进；有 followingChapter 时，让结尾接得上其开头，不复述或提前写入后续事件。${newChapterOutput}`,
-      requirements: novel.chapterGoal || defaultChapterRequirement,
+      requirements: novel.chapterGoal.trim() || defaultChapterRequirement,
     },
   });
 }

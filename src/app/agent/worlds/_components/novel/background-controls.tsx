@@ -46,6 +46,7 @@ import {
 import type { NovelBackground } from "./model";
 import { localActionHint, NovelActionButton } from "./novel-action-tooltip";
 import type { NovelSyncDivergence } from "./novel-sync";
+import type { useNovel } from "./use-novel";
 
 export function downloadBackground(background: NovelBackground) {
   const name = background.source.title.replace(/[\\/:*?"<>|]/g, "_") || "小说";
@@ -413,11 +414,7 @@ export function NovelFileControls({
   );
 }
 
-export function NovelBackgroundSummaryStatus({
-  onStop,
-}: {
-  onStop: () => void;
-}) {
+function NovelBackgroundSummaryStatus({ onStop }: { onStop: () => void }) {
   return (
     <div className="flex flex-wrap items-center gap-3">
       <NovelActionButton
@@ -437,11 +434,7 @@ export function NovelBackgroundSummaryStatus({
   );
 }
 
-export function NovelBackgroundPreview({
-  exported,
-}: {
-  exported: NovelBackground;
-}) {
+function NovelBackgroundPreview({ exported }: { exported: NovelBackground }) {
   return (
     <div className="flex flex-col gap-3">
       <div className="flex flex-wrap items-center justify-between gap-3">
@@ -460,5 +453,53 @@ export function NovelBackgroundPreview({
       </div>
       <UnifiedMarkdown content={exported.summary} />
     </div>
+  );
+}
+
+export function NovelReadingStatus({
+  writer,
+  plotOpen,
+}: {
+  writer: ReturnType<typeof useNovel>;
+  plotOpen: boolean;
+}) {
+  const summarizing = writer.summarizingBackground;
+  const summary = writer.compressing ? writer.compressionText : writer.preview;
+  return (
+    <>
+      {writer.missingLocal ? (
+        <Alert>
+          <AlertDescription>
+            本机还没有同步过这部作品的正文，但服务器上已有存档。可从「文件」导入，或与服务器对账后再继续写。
+          </AlertDescription>
+        </Alert>
+      ) : null}
+      {writer.syncReadFailed ? (
+        <Alert>
+          <AlertDescription>
+            未能读取服务器 TXT。本机存档可正常使用。
+          </AlertDescription>
+        </Alert>
+      ) : null}
+      {summarizing && writer.busy ? (
+        <NovelBackgroundSummaryStatus onStop={writer.stop} />
+      ) : null}
+      {writer.backgroundExport ? (
+        <NovelBackgroundPreview exported={writer.backgroundExport} />
+      ) : null}
+      {!plotOpen && writer.error ? (
+        <Alert>
+          <AlertDescription>{writer.error}</AlertDescription>
+        </Alert>
+      ) : null}
+      {summarizing && !plotOpen && summary ? (
+        <article className="flex flex-col gap-4 rounded-lg border border-border p-5">
+          <h3 className="font-serif text-lg">
+            背景总结 · {writer.busy ? "生成中" : "未完成草稿"}
+          </h3>
+          <UnifiedMarkdown content={summary} hasNextChunk={writer.busy} />
+        </article>
+      ) : null}
+    </>
   );
 }

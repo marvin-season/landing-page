@@ -167,7 +167,6 @@ export function preparePlotEdit(
   if (mode === "insert") {
     if (!pair && (ids.length !== 1 || novel.chapters[0]?.id !== ids[0]))
       throw new Error("请选择第一章之前或两个相邻的章节。");
-    if (!request) throw new Error("请填写剧情要求。");
     if (!isChapterTargetValid(novel.words))
       throw new Error("请先在小说页设置有效的目标字数。");
     const beforeId = pair?.second.id ?? ids[0];
@@ -179,7 +178,6 @@ export function preparePlotEdit(
     };
   }
   if (!pair) throw new Error("请选择两个相邻的章节。");
-  if (!request) throw new Error("请填写剧情要求。");
   const { first, second } = pair;
 
   const endingStart = transitionBoundary(first.text, true);
@@ -214,7 +212,7 @@ export function preparePlotEdit(
       openingMaxCharacters: openingLimit,
       instructions:
         '只改写前章结尾 ending 和后章开头 opening，消除生硬跳切、重复叙述或时间断层，保留两章分界和关键事件。ending 接在 unchangedBefore 末尾，opening 接到 unchangedAfter 开头；固定原文不可改写或复述。只输出一个无代码围栏的合法 JSON 对象 {"ending":"...","opening":"..."}，两段分别不超过 task.endingMaxCharacters 和 task.openingMaxCharacters 字符。',
-      requirements: request,
+      requirements: request || undefined,
     },
   });
   if (prompt.length > maxNovelPromptLength)

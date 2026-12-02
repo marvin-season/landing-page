@@ -217,30 +217,44 @@ export function useNovelStorage(
   }
   useEffect(() => {
     let active = true;
+    // Server TXT is optional. Compare it against the latest local manuscript
+    // when it arrives, even if the author has already started editing.
+    const serverAtOpen = serverCopy.current;
+    const serverRead = isDevelopment
+      ? loadServerNovel(roomIdRef.current).catch(() => {
+          if (active) setSyncReadFailed(true);
+          return null;
+        })
+      : null;
+    function checkServer(missingVersion?: string) {
+      void serverRead?.then((server) => {
+        if (
+          !active ||
+          serverSync.current ||
+          serverCopy.current !== serverAtOpen
+        )
+          return;
+        serverCopy.current = server;
+        const current = latest.current;
+        const status = novelSyncStatus(current, server, exportNovel(current));
+        setMissingLocal(
+          Boolean(
+            missingVersion &&
+              storageVersion.current === missingVersion &&
+              server?.text.trim(),
+          ),
+        );
+        setSyncPrompt(status.kind === "diverged" ? status.reason : null);
+        setServerSynced(status.kind === "match");
+      });
+    }
     if (skipInitialLoad.current) {
       skipInitialLoad.current = false;
       // 延后清预热，避免 React Strict Mode 重挂载时又变回骨架屏。
       const releasePrimed = window.setTimeout(() => {
         clearPrimedEmptyNovel(key);
       }, 0);
-      if (isDevelopment) {
-        void loadServerNovel(roomIdRef.current).then(
-          (server) => {
-            if (!active) return;
-            serverCopy.current = server;
-            const status = novelSyncStatus(
-              latest.current,
-              server,
-              exportNovel(latest.current),
-            );
-            setSyncPrompt(status.kind === "diverged" ? status.reason : null);
-            setServerSynced(status.kind === "match");
-          },
-          () => {
-            if (active) setSyncReadFailed(true);
-          },
-        );
-      }
+      checkServer();
       void flushSavedChapterHistory(key).then(
         () => {
           if (active) setChapterHistoryError("");
@@ -254,27 +268,15 @@ export function useNovelStorage(
         window.clearTimeout(releasePrimed);
       };
     }
-    Promise.all([
-      loadVersionedNovel(key),
-      isDevelopment
-        ? loadServerNovel(roomIdRef.current).catch(() => {
-            if (active) setSyncReadFailed(true);
-            return null;
-          })
-        : null,
-    ])
-      .then(async ([saved, server]) => {
+    loadVersionedNovel(key)
+      .then(async (saved) => {
         if (!active) return;
         let novel = saved?.novel ?? createNovel(configRef.current);
-        const serverHasText = Boolean(server?.text.trim());
-        // 仅当本机没有记录、但服务器已有正文时，才提示可能在其他设备写过。
-        // 新建/模板派生的空书应静默建立本机存档，不误导用户去「导入」。
-        setMissingLocal(!saved && serverHasText);
+        let missingVersion: string | undefined;
         setLineage(saved?.lineage ?? []);
         storageVersion.current = saved?.version;
         previousRef.current = saved?.previous;
         setHasLocalBackup(Boolean(saved?.previous));
-        serverCopy.current = server;
         if (!saved) {
           const version = crypto.randomUUID();
           const seeded = {
@@ -285,6 +287,7 @@ export function useNovelStorage(
             await createNovelRecord({ key, novel: seeded, version });
             if (!active) return;
             novel = seeded;
+            missingVersion = version;
             storageVersion.current = version;
           } catch {
             const raced = await novels.get(key);
@@ -298,24 +301,11 @@ export function useNovelStorage(
             setMissingLocal(false);
           }
         }
-        const status = novelSyncStatus(novel, server, exportNovel(novel));
-        if (
-          status.kind === "match" &&
-          (novel.updatedAt !== status.updatedAt ||
-            novel.syncedAt !== status.updatedAt)
-        ) {
-          novel = {
-            ...novel,
-            updatedAt: status.updatedAt,
-            syncedAt: status.updatedAt,
-          };
-        }
         if (!active) return;
         latest.current = novel;
         committed.current = novel;
         setNovel(novel);
-        setSyncPrompt(status.kind === "diverged" ? status.reason : null);
-        setServerSynced(status.kind === "match");
+        checkServer(missingVersion);
         const restored = await backup.read();
         if (!active) return;
         let restoredEditor = false;

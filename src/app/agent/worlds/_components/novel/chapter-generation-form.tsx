@@ -60,7 +60,7 @@ export function EmptyNovelContinuation({
     <div className="mx-auto flex w-full max-w-2xl flex-col items-center gap-5 py-10 text-center">
       <div className="space-y-2">
         <p className="text-sm text-muted-foreground">
-          还没有章节。写下下一章要求开始续写，或从下方案例快速开始。
+          还没有章节。可以直接开始续写，也可以从下方案例开始。
         </p>
         <p className="text-xs text-muted-foreground">
           也可从文件菜单导入已有小说。
@@ -90,9 +90,7 @@ export function EmptyNovelContinuation({
         </div>
       </div>
       <NovelActionButton
-        hint={localActionHint(
-          "展开下一章要求，填写后可手动写作或发起 AI 续写。",
-        )}
+        hint={localActionHint("展开写作面板，可直接手动写作或发起 AI 续写。")}
         type="button"
         size="sm"
         disabled={disabled}
@@ -171,7 +169,7 @@ export function ChapterGenerationForm({
       <WritingInstructions
         ref={inputRef}
         plain={embedded}
-        label="下一章要求"
+        label="下一章要求（选填）"
         value={options.chapterGoal}
         disabled={disabled}
         skills={skills}
