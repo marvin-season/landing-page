@@ -42,6 +42,7 @@ import {
   observeLocalBooks,
   readBookVersion,
 } from "./novel/novel-local-store";
+import { NovelEmptyState, NovelReadError } from "./novel/novel-state";
 import {
   addNovelCopy,
   observeNovelList,
@@ -123,6 +124,9 @@ export function WorldLobby({
     });
   }, [localNovels, rooms.data?.rooms, workFilter]);
 
+  const emptyShelf =
+    savedRooms?.length === 0 && workFilter !== "script" && !rooms.error;
+
   async function createStandaloneNovel(
     imported?: ImportedNovel,
     recovered?: Novel,
@@ -141,11 +145,15 @@ export function WorldLobby({
       kind: "novel",
     });
     try {
-      await addNovelCopy(`${room.ownerId}:${room.id}`, {
-        ...novel,
-        ...(recovered ? { syncedAt: undefined } : {}),
-        updatedAt: Date.now(),
-      });
+      await addNovelCopy(
+        `${room.ownerId}:${room.id}`,
+        {
+          ...novel,
+          ...(recovered ? { syncedAt: undefined } : {}),
+          updatedAt: Date.now(),
+        },
+        { showQuickStarts: !imported && !recovered },
+      );
     } catch {
       try {
         await worldRequest(`rooms/${room.id}`, "DELETE");
@@ -305,10 +313,10 @@ export function WorldLobby({
             }}
           />
         )}
-        {error || rooms.error || presets.error ? (
+        {error || presets.error ? (
           <Alert className="text-destructive">
             <AlertDescription>
-              {error || rooms.error?.message || presets.error?.message}
+              {error || presets.error?.message}
             </AlertDescription>
           </Alert>
         ) : null}
@@ -333,17 +341,40 @@ export function WorldLobby({
                 : `${savedRooms?.length ?? 0} 个存档`}
             </span>
           </div>
-          {savedRooms?.length === 0 ? (
-            <p className="py-4 text-sm leading-5 text-muted-foreground">
-              {workFilter === "all"
-                ? "还没有作品。"
-                : workFilter === "script"
-                  ? "还没有剧本。"
-                  : "还没有小说。"}
-            </p>
-          ) : null}
+          {rooms.error && (
+            <NovelReadError
+              title="作品列表读取失败"
+              message={rooms.error.message}
+              retrying={rooms.isFetching}
+              onRetry={() => void rooms.refetch()}
+            />
+          )}
+          {emptyShelf ? (
+            <NovelEmptyState
+              title="书架还是空的"
+              description="从一本空白小说开始，或导入已有书稿继续写作。"
+            >
+              <Button
+                disabled={actionsDisabled}
+                onClick={() => void createBlankNovel()}
+              >
+                <Plus data-icon="inline-start" />
+                {creatingBlank ? "正在创建…" : "新建第一部小说"}
+              </Button>
+            </NovelEmptyState>
+          ) : (
+            workFilter === "script" &&
+            savedRooms?.length === 0 && (
+              <p className="py-4 text-sm leading-5 text-muted-foreground">
+                还没有剧本。
+              </p>
+            )
+          )}
           <WorldGrid>
-            {workFilter !== "script" ? (
+            {workFilter !== "script" &&
+            !emptyShelf &&
+            !rooms.isPending &&
+            !rooms.error ? (
               <WorldCard className="relative min-h-28">
                 <Button
                   type="button"

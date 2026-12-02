@@ -17,7 +17,6 @@ import {
   Combine,
   Link2,
   ListPlus,
-  LoaderCircle,
   Scissors,
   Square,
   WandSparkles,
@@ -35,6 +34,7 @@ import {
   plotHint,
   stopGenerationHint,
 } from "./novel-action-tooltip";
+import { NovelWaitingDots } from "./novel-waiting-dots";
 import {
   canSplitChapter,
   type PlotMode,
@@ -454,13 +454,13 @@ export function PlotSheet({
             </>
           ) : null}
           {writer.busy ? (
-            <p
+            <div
               role="status"
               className="flex items-center gap-2 text-sm text-muted-foreground"
             >
-              <LoaderCircle className="size-4 animate-spin motion-reduce:animate-none" />
+              {!writer.preview && <NovelWaitingDots />}
               正在生成剧情草稿…
-            </p>
+            </div>
           ) : null}
           {writer.busy &&
           writer.preview &&

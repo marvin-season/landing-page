@@ -58,7 +58,10 @@ const chapterHistoryWriteError =
   "正文已保存。历史记录暂未写入，下次打开作品会重试。";
 
 /** 刚写入的空存档：下一次打开同 key 时跳过骨架屏，直接进空状态。 */
-const primedEmptyNovels = new Map<string, { novel: Novel; version: string }>();
+const primedEmptyNovels = new Map<
+  string,
+  { novel: Novel; version: string; showQuickStarts: boolean }
+>();
 
 function peekPrimedEmptyNovel(key: string) {
   return primedEmptyNovels.get(key);
@@ -85,11 +88,15 @@ export async function purgeLocalBook(key: string) {
   );
 }
 
-export async function addNovelCopy(key: string, novel: Novel) {
+export async function addNovelCopy(
+  key: string,
+  novel: Novel,
+  { showQuickStarts = false }: { showQuickStarts?: boolean } = {},
+) {
   const version = crypto.randomUUID();
   await createNovelRecord({ key, novel, version });
   if (novel.chapters.length === 0) {
-    primedEmptyNovels.set(key, { novel, version });
+    primedEmptyNovels.set(key, { novel, version, showQuickStarts });
   }
 }
 
@@ -157,6 +164,9 @@ export function useNovelStorage(
     return () => controller.abort();
   }, [key]);
   const [initialEmpty] = useState(() => peekPrimedEmptyNovel(key));
+  const [showQuickStarts, setShowQuickStarts] = useState(
+    initialEmpty?.showQuickStarts ?? false,
+  );
   const [novel, setNovel] = useState(
     () => initialEmpty?.novel ?? createNovel(room.config),
   );
@@ -445,6 +455,7 @@ export function useNovelStorage(
       );
       if ((chapterLineage?.length || restoredLineage) && nextLineage)
         setLineage(nextLineage);
+      if (next.chapters.length) setShowQuickStarts(false);
       committed.current = next;
       storageVersion.current = version;
       previousRef.current = previous;
@@ -548,6 +559,7 @@ export function useNovelStorage(
     ready,
     /** 刚创建的空存档：无需等生成任务检查，可直接进空状态。 */
     assumeIdle: Boolean(initialEmpty),
+    showQuickStarts,
     loadFailed: loadStatus === "failed",
     saving,
     syncPrompt,

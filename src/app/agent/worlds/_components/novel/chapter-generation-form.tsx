@@ -16,6 +16,7 @@ import {
   nextChapterActionHint,
   rewriteHint,
 } from "./novel-action-tooltip";
+import { NovelEmptyState } from "./novel-state";
 import { WritingInstructions } from "./writing-instructions";
 
 export type ChapterGenerationOptions = {
@@ -48,57 +49,58 @@ export const emptyNovelQuickStarts = [
 ] as const;
 
 export function EmptyNovelContinuation({
+  showQuickStarts,
   disabled,
   onOpen,
   onSelectExample,
 }: {
   disabled: boolean;
   onOpen: () => void;
+  showQuickStarts: boolean;
   onSelectExample: (prompt: string) => void;
 }) {
   return (
-    <div className="mx-auto flex w-full max-w-2xl flex-col items-center gap-5 py-10 text-center">
-      <div className="space-y-2">
-        <p className="text-sm text-muted-foreground">
-          还没有章节。可以直接开始续写，也可以从下方案例开始。
-        </p>
-        <p className="text-xs text-muted-foreground">
-          也可从文件菜单导入已有小说。
-        </p>
-      </div>
-      <div className="w-full space-y-2 rounded-lg border bg-card p-3 text-left">
-        <div className="flex items-center gap-2 px-1 text-xs font-medium text-muted-foreground">
-          <Sparkles className="size-3.5" />
-          快速开始
-        </div>
-        <div className="grid gap-2 sm:grid-cols-3">
-          {emptyNovelQuickStarts.map((example) => (
-            <Button
-              key={example.id}
-              type="button"
-              variant="ghost"
-              disabled={disabled}
-              onClick={() => onSelectExample(example.prompt)}
-              className="h-auto flex-col items-start gap-1 px-3 py-3 text-left"
-            >
-              <span className="text-sm font-medium">{example.title}</span>
-              <span className="text-xs font-normal text-muted-foreground">
-                {example.description}
-              </span>
-            </Button>
-          ))}
-        </div>
-      </div>
-      <NovelActionButton
-        hint={localActionHint("展开写作面板，可直接手动写作或发起 AI 续写。")}
-        type="button"
-        size="sm"
-        disabled={disabled}
-        onClick={onOpen}
+    <div className="mx-auto w-full max-w-3xl space-y-4 py-4">
+      <NovelEmptyState
+        title="写下第一章"
+        description="可以自己动笔，也可以让 AI 起草。已有书稿可从文件菜单导入。"
       >
-        <PenLine data-icon="inline-start" />
-        填写下一章要求
-      </NovelActionButton>
+        <NovelActionButton
+          hint={localActionHint("展开写作面板，可直接手动写作或发起 AI 续写。")}
+          type="button"
+          size="sm"
+          disabled={disabled}
+          onClick={onOpen}
+        >
+          <PenLine data-icon="inline-start" />
+          写第一章
+        </NovelActionButton>
+      </NovelEmptyState>
+      {showQuickStarts && (
+        <div className="w-full space-y-2 rounded-lg border bg-card p-3 text-left">
+          <div className="flex items-center gap-2 px-1 text-xs font-medium text-muted-foreground">
+            <Sparkles className="size-3.5" />
+            快速开始
+          </div>
+          <div className="grid gap-2 sm:grid-cols-3">
+            {emptyNovelQuickStarts.map((example) => (
+              <Button
+                key={example.id}
+                type="button"
+                variant="ghost"
+                disabled={disabled}
+                onClick={() => onSelectExample(example.prompt)}
+                className="h-auto flex-col items-start gap-1 px-3 py-3 text-left"
+              >
+                <span className="text-sm font-medium">{example.title}</span>
+                <span className="text-xs font-normal text-muted-foreground">
+                  {example.description}
+                </span>
+              </Button>
+            ))}
+          </div>
+        </div>
+      )}
     </div>
   );
 }

@@ -117,6 +117,7 @@ export function useNovel(
     renameChapter,
     updateContext,
     ready: storageReady,
+    showQuickStarts,
     assumeIdle,
     loadFailed,
     saving,
@@ -804,6 +805,7 @@ export function useNovel(
     updateContext,
     ready,
     loadFailed,
+    showQuickStarts,
     error: reconnecting
       ? "连接已断开，正在重连原生成任务…"
       : error || chapterHistoryError,

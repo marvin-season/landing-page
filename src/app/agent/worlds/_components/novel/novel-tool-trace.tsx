@@ -13,6 +13,7 @@ import type {
   NovelRunPhase,
   NovelRunToolCall,
 } from "@/lib/group-chat/novel-run-contract";
+import { NovelWaitingDots } from "./novel-waiting-dots";
 import { WritingSkillIcon } from "./writing-skill-icons";
 
 function skillNameFromTool(tool: NovelRunToolCall) {
@@ -300,7 +301,7 @@ export function NovelComposerThinking({
         className="flex w-full items-start gap-2 px-3 py-2.5 text-left text-sm font-medium text-foreground outline-none hover:bg-muted/50"
       >
         {active ? (
-          <LoaderCircle className="size-3.5 shrink-0 animate-spin motion-reduce:animate-none" />
+          !hasProse && <NovelWaitingDots />
         ) : (
           <Check className="size-3.5 shrink-0 text-primary" />
         )}

@@ -1,7 +1,7 @@
 "use client";
 
-import { Alert, AlertDescription, Button } from "@landing-page/design-system";
-import { ChevronLeft, ChevronRight, LoaderCircle } from "lucide-react";
+import { Button } from "@landing-page/design-system";
+import { ChevronLeft, ChevronRight } from "lucide-react";
 import {
   useCallback,
   useEffect,
@@ -50,7 +50,9 @@ import {
 } from "./model";
 import { NewChapterDraftActions } from "./new-chapter-draft-actions";
 import { canStageHistoryPlan, type HistoryPlan } from "./novel-history-apply";
+import { NovelReadError } from "./novel-state";
 import { NovelComposerThinking } from "./novel-tool-trace";
+import { NovelChapterWait } from "./novel-waiting-dots";
 import type { PlotMode, PlotSelection } from "./plot-edit";
 import { PlotSheet } from "./plot-sheet";
 import { readReadingChapterId, writeReadingChapterId } from "./reading-chapter";
@@ -639,13 +641,11 @@ export function NovelPanel({
   }
   if (!ready) {
     return loadFailed ? (
-      <div className="min-h-0 flex-1 overflow-y-auto scrollbar-gutter-stable">
-        <div className="mx-auto w-full max-w-5xl px-5 py-6 sm:px-8">
-          <Alert>
-            <AlertDescription>{writer.error}</AlertDescription>
-          </Alert>
-        </div>
-      </div>
+      <NovelReadError
+        title="小说存档读取失败"
+        message={writer.error}
+        onRetry={() => window.location.reload()}
+      />
     ) : (
       <WorldRoomSkeleton />
     );
@@ -933,15 +933,10 @@ export function NovelPanel({
                 onDeleteChapter={() => void deleteChapter()}
               />
               {thinkingChapter && showingThinkingChapter ? (
-                <p
-                  role="status"
-                  className="flex items-center gap-2 py-5 text-sm text-muted-foreground"
-                >
-                  <LoaderCircle className="size-4 shrink-0 animate-spin motion-reduce:animate-none" />
-                  {writer.compressing
-                    ? "正在压缩模型上下文…"
-                    : `${thinkingChapter.title}正在构思…详见下方输入框`}
-                </p>
+                <NovelChapterWait
+                  title={thinkingChapter.title}
+                  compressing={writer.compressing}
+                />
               ) : showingNewDraft && newChapterDraft ? (
                 <NewChapterDraftActions
                   title={newChapterDraft.chapter.title}
@@ -1024,6 +1019,7 @@ export function NovelPanel({
             </section>
           ) : (
             <EmptyNovelContinuation
+              showQuickStarts={writer.showQuickStarts}
               disabled={disabled}
               onOpen={() => setComposerRequest((count) => count + 1)}
               onSelectExample={(prompt) => {
