@@ -4,6 +4,7 @@ import {
   Brain,
   Feather,
   Flame,
+  Focus,
   Languages,
   type LucideIcon,
   MessageSquareText,
@@ -37,6 +38,16 @@ export type WritingSkillCatalogItem = {
 };
 
 export const writingSkills: WritingSkill[] = [
+  {
+    id: "immersive-continuity",
+    name: "沉浸推进",
+    icon: Focus,
+    description: "不跳戏；对白只据角色已知信息，叙事自然沉浸。",
+    appliesTo: ["chapter", "rewrite", "plot"],
+    default_selected: true,
+    instructions:
+      "沉浸式推进剧情，不跳戏：场景、时间与人物位置须连续可感，勿无过渡硬切、时空跳跃或省略关键过程。人物对白只能使用该角色此刻已掌握的信息，不得借对白泄露其未见、未闻、未推断出的内容；信息差通过各自已知范围自然碰撞。对白与叙事口吻自然，贴合身份与情境，避免解说腔、作者串场或轮流宣讲剧情。",
+  },
   {
     id: "scene-driven",
     name: "场景驱动",

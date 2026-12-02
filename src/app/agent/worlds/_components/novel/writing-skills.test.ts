@@ -28,6 +28,7 @@ test("resolveWritingSkills filters by scope and returns all selected skills", ()
   assert.deepEqual(
     resolveWritingSkills(ids, "chapter").map(({ id }) => id),
     [
+      "immersive-continuity",
       "scene-driven",
       "dialogue-first",
       "chapter-hook",
@@ -43,6 +44,7 @@ test("resolveWritingSkills filters by scope and returns all selected skills", ()
   assert.deepEqual(
     resolveWritingSkills(ids, "rewrite").map(({ id }) => id),
     [
+      "immersive-continuity",
       "scene-driven",
       "dialogue-first",
       "prose-imagery",
@@ -56,11 +58,17 @@ test("resolveWritingSkills filters by scope and returns all selected skills", ()
   );
   assert.deepEqual(
     resolveWritingSkills(ids, "plot").map(({ id }) => id),
-    ["scene-driven", "bilingual-preserve", "narrative-pacing"],
+    [
+      "immersive-continuity",
+      "scene-driven",
+      "bilingual-preserve",
+      "narrative-pacing",
+    ],
   );
   assert.deepEqual(
     resolveWritingSkills(ids, ["chapter", "plot"]).map(({ id }) => id),
     [
+      "immersive-continuity",
       "scene-driven",
       "dialogue-first",
       "chapter-hook",
@@ -79,7 +87,10 @@ test("resolveWritingSkills filters by scope and returns all selected skills", ()
     "scene-driven",
   );
   assert.deepEqual(resolveWritingSkillCatalog([], "chapter"), []);
-  assert.deepEqual(resolveWritingSkillCatalog(undefined, "chapter"), []);
+  assert.deepEqual(
+    resolveWritingSkillCatalog(undefined, "chapter").map(({ id }) => id),
+    ["immersive-continuity"],
+  );
   assert.deepEqual(
     writingSkillCatalogField(["dialogue-first"], "rewrite").skillCatalog?.map(
       ({ id }) => id,
@@ -96,16 +107,36 @@ test("resolveWritingSkills filters by scope and returns all selected skills", ()
 });
 
 test("defaults apply only before a selection is saved and respect the task scope", () => {
+  const defaultIds = writingSkills
+    .filter((skill) => skill.default_selected)
+    .map(({ id }) => id);
+  assert.deepEqual(defaultIds, ["immersive-continuity"]);
+  assert.deepEqual(
+    resolveWritingSkillCatalog(undefined, "chapter").map(({ id }) => id),
+    ["immersive-continuity"],
+  );
+  assert.deepEqual(
+    resolveWritingSkillCatalog(undefined, "rewrite").map(({ id }) => id),
+    ["immersive-continuity"],
+  );
+  assert.deepEqual(
+    resolveWritingSkillCatalog(undefined, "plot").map(({ id }) => id),
+    ["immersive-continuity"],
+  );
+  assert.deepEqual(resolveWritingSkillCatalog([], "chapter"), []);
+
   const skill = writingSkills.find(({ id }) => id === "chapter-hook");
   assert.ok(skill);
   skill.default_selected = true;
   try {
     assert.deepEqual(
       resolveWritingSkillCatalog(undefined, "chapter").map(({ id }) => id),
-      ["chapter-hook"],
+      ["immersive-continuity", "chapter-hook"],
     );
-    assert.deepEqual(resolveWritingSkillCatalog(undefined, "rewrite"), []);
-    assert.deepEqual(resolveWritingSkillCatalog([], "chapter"), []);
+    assert.deepEqual(
+      resolveWritingSkillCatalog(undefined, "rewrite").map(({ id }) => id),
+      ["immersive-continuity"],
+    );
   } finally {
     delete skill.default_selected;
   }
