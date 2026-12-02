@@ -15,10 +15,6 @@
 | [docs/bbq-pwa.md](./bbq-pwa.md) | 人 / Agent | 记账 PWA 安装、离线架构、构建部署、数据保护与验收 |
 | [.cursor/README.md](../.cursor/README.md) | 人 / Agent | Cursor `rules/` 与 `skills/` 说明 |
 | [mastra-server/README.md](../mastra-server/README.md) | 人 / Agent | Mastra 目录结构与 Chat 集成 |
-| [agent-server/README.md](../agent-server/README.md) | 人 / Agent | Agent 服务说明 |
-| [agent-server/docs/agui_endpoints.md](../agent-server/docs/agui_endpoints.md) | 人 / Agent | AgUI 端点 |
-| [agent-server/docs/agui_copilot.md](../agent-server/docs/agui_copilot.md) | 人 / Agent | AgUI Copilot |
-| [agent-server/docs/agui_agno.md](../agent-server/docs/agui_agno.md) | 人 / Agent | AgUI 与 Agno |
 | [src/lib/stream/README.md](../src/lib/stream/README.md) | 人 / Agent | 流式聊天模块说明 |
 | [src/app/[lang]/admin/README.md](../src/app/[lang]/admin/README.md) | 人 | Admin 区域说明 |
 | [.cursor/skills/pretext/SKILL.md](../.cursor/skills/pretext/SKILL.md) | Agent | Pretext 技能入口 |

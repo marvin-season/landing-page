@@ -141,7 +141,7 @@ flowchart TB
 详见 [mastra-server/README.md](../mastra-server/README.md)。要点：
 
 - `mastra-server/index.ts` 注册 agents（如 general、knowledge）、workflow、LibSQL storage、日志与 observability。
-- 与 Next 进程**同一 Node 运行时**内 import，无单独 HTTP 端口要求。独立的 `agent-server` 仍监听 `localhost:7777`，由调用方直接访问。
+- 与 Next 进程**同一 Node 运行时**内 import，无单独 HTTP 端口要求。
 
 ## 6. 前端状态与流式 UI
 

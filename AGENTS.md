@@ -2,7 +2,7 @@
 
 ## Project Structure & Module Organization
 
-This is a Next.js 16 app using React 19, TypeScript, Tailwind CSS 4, Lingui, tRPC, and Mastra. Main app code lives in `src/`: routes in `src/app`, app-level UI in `src/components`, hooks in `src/hooks`, utilities/API helpers in `src/lib`, styles in `src/styles`, and translations in `src/locales`. Shared packages live in `packages/`: `design-system` (atomic UI), `biz-ui` (reusable composed business UI), and `utils`. Static assets are in `public/`. Mastra code is in `mastra-server/`; the standalone Python agent service is in `agent-server/`. Database/config assets live in `db/`, and documentation is in `docs/`.
+This is a Next.js 16 app using React 19, TypeScript, Tailwind CSS 4, Lingui, tRPC, and Mastra. Main app code lives in `src/`: routes in `src/app`, app-level UI in `src/components`, hooks in `src/hooks`, utilities/API helpers in `src/lib`, styles in `src/styles`, and translations in `src/locales`. Shared packages live in `packages/`: `design-system` (atomic UI), `biz-ui` (reusable composed business UI), and `utils`. Static assets are in `public/`. Mastra code is in `mastra-server/`. Database/config assets live in `db/`, and documentation is in `docs/`.
 
 ## Build, Test, and Development Commands
 
@@ -48,7 +48,7 @@ Biome is the source of truth for formatting and linting. It uses 2-space indenta
 
 ## Testing Guidelines
 
-No JavaScript test runner is currently configured in `package.json`. For now, run `nr check` before submitting changes. Do not run `nr build` unless it is specifically requested, required to verify high-risk changes, or needed to diagnose a build-only failure, because production builds are time-consuming in this project. If adding tests, colocate them near the module or use a clear `*.test.ts` / `*.test.tsx` naming pattern, and add the runner command to `package.json`. For the Python agent service, see `agent-server/README.md` and `agent-server/test.py`.
+No JavaScript test runner is currently configured in `package.json`. For now, run `nr check` before submitting changes. Do not run `nr build` unless it is specifically requested, required to verify high-risk changes, or needed to diagnose a build-only failure, because production builds are time-consuming in this project. If adding tests, colocate them near the module or use a clear `*.test.ts` / `*.test.tsx` naming pattern, and add the runner command to `package.json`.
 
 ## Commit & Pull Request Guidelines
 
@@ -58,7 +58,7 @@ AI 创建的提交，说明末尾必须单独一行写 `AI提交：模型名`，
 
 ## Architecture & Agent Notes
 
-Read `docs/architecture.md` before changing routing, API, tRPC, Mastra, or stream behavior. See `docs/auth.md` before changing login, page gates, roles, or API auth. See `docs/i18n.md` before editing localized copy. Stream chat, admin, Mastra, and Python agent details are documented in `src/lib/stream/README.md`, `src/app/[lang]/admin/README.md`, `mastra-server/README.md`, and `agent-server/README.md`. The index is `docs/README.md`.
+Read `docs/architecture.md` before changing routing, API, tRPC, Mastra, or stream behavior. See `docs/auth.md` before changing login, page gates, roles, or API auth. See `docs/i18n.md` before editing localized copy. Stream chat, admin, and Mastra details are documented in `src/lib/stream/README.md`, `src/app/[lang]/admin/README.md`, and `mastra-server/README.md`. The index is `docs/README.md`.
 
 行为或接口变了，就在同一次改动里更新已经描述它的文档，不要等用户再提。用 `docs/README.md` 定位文档；开放世界看 `docs/open-world/`。只改与本次行为矛盾的句子，不新写文档，不重写无关章节，也不改 `docs/superpowers/` 里的历史规格和计划。不确定有没有文档写到这块时，先查索引再决定。
 
