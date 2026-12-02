@@ -119,6 +119,31 @@ test("plot edits require adjacent chapters and treat the selection in book order
   );
 });
 
+test("merge limits the total source text to 16000 and the resulting chapter to 8000", () => {
+  const novel = book();
+  const ids = ["b", "c"];
+  for (const [first, second] of [
+    [8000, 8000],
+    [5000, 3000],
+  ]) {
+    novel.chapters[1].text = "甲".repeat(first);
+    novel.chapters[2].text = "乙".repeat(second);
+    const edit = preparePlotEdit(config, novel, ids, "merge", "");
+    assert.equal(
+      readPlotDraft(edit, "文".repeat(8000)).chapters[0].text.length,
+      8000,
+    );
+    assert.throws(() => readPlotDraft(edit, "文".repeat(8001)), /8000/);
+  }
+  novel.chapters[3].text = "丙".repeat(8000);
+  preparePlotEdit(config, novel, [...ids, "d"], "merge", "");
+  novel.chapters[2].text += "字";
+  assert.throws(
+    () => preparePlotEdit(config, novel, [...ids, "d"], "merge", ""),
+    /16000/,
+  );
+});
+
 test("plot edits accept empty and whitespace-only writing instructions", () => {
   const novel = book();
   for (const input of ["", "  \n "]) {

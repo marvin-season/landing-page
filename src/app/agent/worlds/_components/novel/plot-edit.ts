@@ -17,6 +17,12 @@ export const plotModes = ["stitch", "merge", "insert", "split"] as const;
 export type PlotMode = (typeof plotModes)[number];
 export type PlotSelection = readonly string[];
 
+export const maxMergeSourceLength = 2 * maxChapterLength;
+
+export function mergeSourceLength(chapters: readonly Chapter[]) {
+  return chapters.reduce((sum, chapter) => sum + chapter.text.length, 0);
+}
+
 const transitionLength = 1200;
 const contextLength = 600;
 const stitchResult = z.object({
@@ -120,6 +126,11 @@ export function preparePlotEdit(
     if (range.chapters.some(({ text }) => !text.trim()))
       throw new Error("请先为所选章节填写正文。");
 
+    if (mergeSourceLength(range.chapters) > maxMergeSourceLength)
+      throw new Error(
+        `所选章节正文合计最多 ${maxMergeSourceLength} 字，请减少所选章节。`,
+      );
+
     const { index, end } = range;
     const previous = novel.chapters[index - 1];
     const following = novel.chapters[end];
@@ -145,7 +156,7 @@ export function preparePlotEdit(
         mode,
         maxCharacters: maxChapterLength,
         instructions:
-          "把所选章节压缩重写为一章完整正文，保留关键事件的因果、伏笔与人物变化，删去重复铺垫、过渡套话、章名与分节符。承接前文并衔接后文，不复述或改写两侧正文。只输出合并后的纯正文，严格不超过 task.maxCharacters 字符，不输出章名、JSON、说明或代码围栏。",
+          "把所选章节按原有事件顺序合为一章连贯的小说正文，移除章名与分节符，写顺章间过渡。按剧情需要决定篇幅。原文在字数上限内时可保留原有场景与细节；需要缩短时，先删章首回顾和重复交代，再精简不影响剧情的过渡。保留关键线索的具体内容、伏笔与照应，以及人物做出选择的原因和后果，让读者能从正文中看懂后续转折。承接前文并衔接后文，不复述或改写两侧正文。只输出合并后的纯正文，严格不超过 task.maxCharacters 字符，不输出章名、JSON、说明或代码围栏。",
         requirements: request || undefined,
       },
     });

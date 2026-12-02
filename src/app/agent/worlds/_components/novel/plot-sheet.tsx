@@ -37,6 +37,8 @@ import {
 import { NovelWaitingDots } from "./novel-waiting-dots";
 import {
   canSplitChapter,
+  maxMergeSourceLength,
+  mergeSourceLength,
   type PlotMode,
   type PlotSelection,
   resolveChapterRange,
@@ -131,11 +133,15 @@ export function PlotSheet({
       : explicitSelection;
   const range = resolveChapterRange(chapters, selected);
   const selectedCount = range?.chapters.length ?? 0;
+  const sourceLength =
+    mode === "merge" && range ? mergeSourceLength(range.chapters) : 0;
   const hasValidRange =
     range &&
     (splitting
       ? selectedCount === 1 && canSplitChapter(range.chapters[0].text)
-      : (mode === "merge" ? selectedCount >= 2 : selectedCount === 2) &&
+      : (mode === "merge"
+          ? selectedCount >= 2 && sourceLength <= maxMergeSourceLength
+          : selectedCount === 2) &&
         range.chapters.every(({ text }) => text.trim()));
   const target: PlotSelection | null =
     atStart && firstChapter
@@ -156,13 +162,6 @@ export function PlotSheet({
   const canStart = Boolean(
     target && (!splitting || !manualSplit || validSplitPoint),
   );
-  const sourceLength =
-    mode === "merge"
-      ? (range?.chapters.reduce(
-          (sum, chapter) => sum + chapter.text.length,
-          0,
-        ) ?? 0)
-      : 0;
 
   useEffect(() => {
     if (!restored) return;
@@ -357,7 +356,13 @@ export function PlotSheet({
                         size="icon"
                         variant={active ? "default" : "outline"}
                         className="h-8 w-full min-w-0 rounded-md px-1 text-xs tabular-nums"
-                        disabled={!available}
+                        disabled={
+                          !available ||
+                          (mode === "merge" &&
+                            !active &&
+                            sourceLength + chapter.text.length >
+                              maxMergeSourceLength)
+                        }
                         aria-disabled={insideRange || undefined}
                         aria-pressed={active}
                         aria-label={`第 ${index + 1} 章：${chapter.title}`}
@@ -449,9 +454,10 @@ export function PlotSheet({
               {mode === "merge" ? (
                 <Alert className="px-2 py-1.5">
                   <AlertDescription className="text-xs">
-                    仅合并为一章，最多{" "}
-                    {maxChapterLength.toLocaleString("zh-CN")}{" "}
-                    字，正文可能大幅缩短。
+                    所选正文合计最多{" "}
+                    {maxMergeSourceLength.toLocaleString("zh-CN")}{" "}
+                    字，合并为一章后最多{" "}
+                    {maxChapterLength.toLocaleString("zh-CN")} 字。
                   </AlertDescription>
                 </Alert>
               ) : null}

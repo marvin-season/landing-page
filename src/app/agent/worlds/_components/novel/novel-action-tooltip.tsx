@@ -113,7 +113,7 @@ export function plotHint(mode: PlotMode, atStart = false): ActionHint {
   }
   if (mode === "merge") {
     return {
-      action: "把所选的连续章节压缩成一章。",
+      action: "将连续章节合为一章，保留关键线索和事件因果。",
       context:
         "完整世界设定、小说设定、整理要求、所选章的完整正文，以及选区外前后章各最多 600 字符的边界片段。",
     };
