@@ -1,8 +1,18 @@
+import {
+  Aperture,
+  Feather,
+  Languages,
+  type LucideIcon,
+  MessageSquareText,
+  Sparkles,
+} from "lucide-react";
+
 export type WritingSkillScope = "chapter" | "rewrite" | "plot";
 
 export type WritingSkill = {
   id: string;
   name: string;
+  icon: LucideIcon;
   description: string;
   appliesTo: WritingSkillScope[];
   default_selected?: boolean;
@@ -29,6 +39,7 @@ export const writingSkills: WritingSkill[] = [
   {
     id: "scene-driven",
     name: "场景驱动",
+    icon: Aperture,
     description: "用具体场景、动作和感官推进，少写总结式旁白。",
     appliesTo: ["chapter", "rewrite", "plot"],
     instructions:
@@ -37,6 +48,7 @@ export const writingSkills: WritingSkill[] = [
   {
     id: "dialogue-first",
     name: "对白优先",
+    icon: MessageSquareText,
     description: "信息差与潜台词走对白，避免作者替角色点破。",
     appliesTo: ["chapter", "rewrite"],
     instructions:
@@ -45,6 +57,7 @@ export const writingSkills: WritingSkill[] = [
   {
     id: "chapter-hook",
     name: "章末钩子",
+    icon: Sparkles,
     description: "章末停在未决情境，不作总结或预告下一章。",
     appliesTo: ["chapter"],
     instructions:
@@ -53,6 +66,7 @@ export const writingSkills: WritingSkill[] = [
   {
     id: "prose-imagery",
     name: "意象与余韵",
+    icon: Feather,
     description: "偏散文：以感官意象与氛围收束，少硬推情节。",
     appliesTo: ["chapter", "rewrite"],
     instructions:
@@ -61,6 +75,7 @@ export const writingSkills: WritingSkill[] = [
   {
     id: "bilingual-preserve",
     name: "双语保真",
+    icon: Languages,
     description: "扩写/润色时保留原文双语排版与对应关系，不压成单语。",
     appliesTo: ["chapter", "rewrite", "plot"],
     instructions:
@@ -69,6 +84,7 @@ export const writingSkills: WritingSkill[] = [
   {
     id: "psychological-depth",
     name: "心理刻画",
+    icon: Sparkles,
     description: "让欲望、顾虑与自我辩解影响人物的选择，写出可信的内心冲突。",
     appliesTo: ["chapter", "rewrite"],
     instructions:
@@ -77,6 +93,7 @@ export const writingSkills: WritingSkill[] = [
   {
     id: "narrative-pacing",
     name: "叙事节奏",
+    icon: Sparkles,
     description: "压缩重复与过渡，在关键抉择、冲突和转折处展开描写。",
     appliesTo: ["chapter", "rewrite", "plot"],
     instructions:
@@ -85,6 +102,7 @@ export const writingSkills: WritingSkill[] = [
   {
     id: "desire-tension",
     name: "情欲张力",
+    icon: Sparkles,
     description:
       "性欲与情节禁忌交织，并从形体、外貌、穿着写出女性之美，避免动作清单式黄文。",
     appliesTo: ["chapter", "rewrite"],
@@ -94,6 +112,7 @@ export const writingSkills: WritingSkill[] = [
   {
     id: "vulgar-contrast",
     name: "反差脏话",
+    icon: Sparkles,
     description:
       "人前温文、私下粗口；粗暴色情词与方言可自由发挥，不限示例词库。",
     appliesTo: ["chapter", "rewrite"],

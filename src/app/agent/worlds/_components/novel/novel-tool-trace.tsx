@@ -6,7 +6,7 @@ import {
   CollapsibleTrigger,
 } from "@landing-page/design-system";
 import { cn } from "@landing-page/utils";
-import { Check, ChevronDown, LoaderCircle } from "lucide-react";
+import { Check, ChevronDown, LoaderCircle, Sparkles } from "lucide-react";
 import { useEffect, useState } from "react";
 import { ToolBlock } from "@/app/agent/_components/ToolBlock";
 import type {
@@ -14,7 +14,7 @@ import type {
   NovelRunToolCall,
 } from "@/lib/group-chat/novel-run-contract";
 import { NovelWaitingDots } from "./novel-waiting-dots";
-import { WritingSkillIcon } from "./writing-skill-icons";
+import { writingSkills } from "./writing-skills";
 
 function skillNameFromTool(tool: NovelRunToolCall) {
   const output = tool.output;
@@ -81,15 +81,19 @@ function AppliedSkillChips({
       )}
     >
       <span>已挂技法</span>
-      {applied.map((skill) => (
-        <span
-          key={skill.id || skill.name}
-          className="inline-flex items-center gap-1 rounded-md border border-border bg-muted/60 px-2 py-0.5"
-        >
-          {skill.id ? <WritingSkillIcon id={skill.id} /> : null}
-          {skill.name}
-        </span>
-      ))}
+      {applied.map((skill) => {
+        const Icon =
+          writingSkills.find(({ id }) => id === skill.id)?.icon ?? Sparkles;
+        return (
+          <span
+            key={skill.id || skill.name}
+            className="inline-flex items-center gap-1 rounded-md border border-border bg-muted/60 px-2 py-0.5"
+          >
+            {skill.id ? <Icon className="size-3.5" aria-hidden /> : null}
+            {skill.name}
+          </span>
+        );
+      })}
     </div>
   );
 }
