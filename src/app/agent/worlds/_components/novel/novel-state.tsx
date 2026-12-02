@@ -16,9 +16,9 @@ export function NovelEmptyState({
   children: ReactNode;
 }) {
   return (
-    <section className="grid items-center gap-5 overflow-hidden rounded-2xl border border-border/60 bg-linear-to-br from-card via-card to-primary/5 px-6 py-7 sm:grid-cols-[minmax(0,1fr)_12rem] sm:gap-8 sm:px-10 sm:py-9">
-      <div className="order-last text-center sm:order-first sm:text-left">
-        <h2 className="font-serif text-2xl leading-tight sm:text-3xl">
+    <section className="mx-auto grid max-w-2xl grid-cols-[minmax(0,1fr)_4rem] items-center gap-5 border-y border-foreground/25 py-7 sm:grid-cols-[minmax(0,1fr)_10rem] sm:gap-8 sm:py-10">
+      <div className="text-left">
+        <h2 className="font-book text-3xl leading-tight sm:text-4xl">
           {title}
         </h2>
         <p className="mt-3 text-sm leading-6 text-muted-foreground">
@@ -26,13 +26,13 @@ export function NovelEmptyState({
         </p>
         <div className="mt-5">{children}</div>
       </div>
-      <div className="mx-auto grid size-28 place-items-center rounded-full bg-stone-100 sm:size-44 dark:bg-stone-300">
+      <div className="mx-auto grid w-full place-items-center">
         <Image
           src="/worlds/illustrations/bookworm.svg"
           alt=""
           width={588}
           height={662}
-          className="h-[92%] w-auto object-contain"
+          className="h-auto w-full object-contain"
         />
       </div>
     </section>

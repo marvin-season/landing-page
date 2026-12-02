@@ -1,6 +1,6 @@
 import { Button, Input, Switch } from "@landing-page/design-system";
 import { cn } from "@landing-page/utils";
-import { PenLine, Sparkles, Trash2, WandSparkles } from "lucide-react";
+import { ArrowUpRight, PenLine, Trash2, WandSparkles } from "lucide-react";
 import { type ReactNode, type Ref, useLayoutEffect, useRef } from "react";
 import {
   isChapterTargetValid,
@@ -60,14 +60,11 @@ export function EmptyNovelContinuation({
   onSelectExample: (prompt: string) => void;
 }) {
   return (
-    <div className="mx-auto w-full max-w-3xl space-y-4 py-4">
+    <div className="mx-auto w-full max-w-2xl space-y-4 py-5 sm:py-12">
       {showQuickStarts ? (
-        <div className="w-full space-y-2 rounded-lg border bg-card p-3 text-left">
-          <div className="flex items-center gap-2 px-1 text-xs font-medium text-muted-foreground">
-            <Sparkles className="size-3.5" />
-            快速开始
-          </div>
-          <div className="grid gap-2 sm:grid-cols-3">
+        <div className="w-full border-y border-foreground/25 py-5 text-left sm:grid sm:grid-cols-[1fr_2fr] sm:gap-8 sm:py-7">
+          <h2 className="mb-4 font-book text-3xl leading-tight">快速开始</h2>
+          <div className="grid divide-y divide-border">
             {emptyNovelQuickStarts.map((example) => (
               <Button
                 key={example.id}
@@ -75,12 +72,13 @@ export function EmptyNovelContinuation({
                 variant="ghost"
                 disabled={disabled}
                 onClick={() => onSelectExample(example.prompt)}
-                className="h-auto flex-col items-start gap-1 px-3 py-3 text-left"
+                className="group h-auto min-w-0 justify-start gap-2 rounded-none px-1 py-4 text-left whitespace-normal"
               >
-                <span className="text-sm font-medium">{example.title}</span>
-                <span className="text-xs font-normal text-muted-foreground">
+                <span className="font-book text-xl">{example.title}</span>
+                <span className="ml-auto text-xs font-normal text-muted-foreground">
                   {example.description}
                 </span>
+                <ArrowUpRight className="size-4 text-muted-foreground group-hover:text-foreground" />
               </Button>
             ))}
           </div>

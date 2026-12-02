@@ -801,7 +801,7 @@ export function ChapterEditor({
             <ChapterDiffView base={base} draft={currentDraft} />
           </section>
         ) : (
-          <div className="mx-auto flex min-h-0 w-full max-w-5xl flex-1 flex-col px-5 py-4 sm:px-8">
+          <div className="mx-auto flex min-h-0 w-full max-w-[46rem] flex-1 flex-col px-5 py-4 sm:px-8">
             <section className="flex min-h-0 min-w-0 flex-1 flex-col gap-2">
               <div
                 className={cn(

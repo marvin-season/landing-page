@@ -1,7 +1,5 @@
 "use client";
 
-import { Button } from "@landing-page/design-system";
-import { ChevronLeft, ChevronRight } from "lucide-react";
 import {
   useCallback,
   useEffect,
@@ -33,6 +31,7 @@ import {
   EmptyNovelContinuation,
 } from "./chapter-generation-form";
 import type { ChapterIndexEntry } from "./chapter-index";
+import { ChapterFooterNavigation } from "./chapter-index";
 import { useRegisterPromptReuse } from "./chapter-prompt-reuse";
 import { ChapterReadingToolbar } from "./chapter-reading-toolbar";
 import { ChapterReading } from "./chapter-rewrite";
@@ -986,35 +985,12 @@ export function NovelPanel({
                         : undefined
                     }
                   />
-                  <nav
-                    aria-label="章节切换"
-                    className="flex items-center justify-between gap-3 border-t border-border pt-4"
-                  >
-                    <Button
-                      type="button"
-                      size="sm"
-                      variant="outline"
-                      disabled={chapterSwitchLocked || !previousChapter}
-                      onClick={() => {
-                        if (previousChapter) goToChapter(previousChapter.id);
-                      }}
-                    >
-                      <ChevronLeft data-icon="inline-start" />
-                      上一章
-                    </Button>
-                    <Button
-                      type="button"
-                      size="sm"
-                      variant="outline"
-                      disabled={chapterSwitchLocked || !nextChapter}
-                      onClick={() => {
-                        if (nextChapter) goToChapter(nextChapter.id);
-                      }}
-                    >
-                      下一章
-                      <ChevronRight data-icon="inline-start" />
-                    </Button>
-                  </nav>
+                  <ChapterFooterNavigation
+                    previousChapter={previousChapter}
+                    nextChapter={nextChapter}
+                    disabled={chapterSwitchLocked}
+                    onSelect={goToChapter}
+                  />
                 </>
               ) : null}
             </section>
