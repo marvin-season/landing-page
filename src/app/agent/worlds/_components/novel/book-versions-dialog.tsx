@@ -174,7 +174,10 @@ export function BookVersionsDialog({
         if (!open && !pending) onClose();
       }}
     >
-      <DialogContent className="flex max-h-[85dvh] flex-col max-w-2xl gap-0">
+      <DialogContent
+        data-worlds-panel=""
+        className="flex max-h-[85dvh] flex-col max-w-2xl gap-0"
+      >
         <DialogHeader className="shrink-0 border-b border-border/60 px-5 py-4 pr-12 sm:px-8 sm:pr-14">
           <div className="flex items-center gap-3">
             {selected ? (
@@ -260,7 +263,7 @@ export function BookVersionsDialog({
                       <span className="font-mono text-xs text-muted-foreground">
                         V{row.number}
                       </span>
-                      <ChevronRight className="size-4 shrink-0 text-muted-foreground group-hover:text-foreground" />
+                      <ChevronRight className="size-4 shrink-0 text-muted-foreground group-hover:text-(--board-ink)" />
                     </Button>
                   </div>
                 );

@@ -59,7 +59,7 @@ export function ChapterReadingToolbar({
 }) {
   const openPlotAfterMenuClose = useRef(false);
   return (
-    <div className="sticky top-0 z-10 flex flex-wrap items-center gap-x-3 gap-y-2 border-b border-border bg-background py-2">
+    <div className="sticky top-0 z-10 flex flex-wrap items-center gap-x-3 gap-y-2 rounded-xl border border-(--board-line) bg-card p-2 shadow-sm">
       <ChapterIndex
         chapters={chapterEntries}
         value={chapterId}
@@ -125,6 +125,7 @@ export function ChapterReadingToolbar({
                 </Button>
               </DropdownMenuTrigger>
               <DropdownMenuContent
+                data-worlds-menu=""
                 align="end"
                 className="min-w-44"
                 onCloseAutoFocus={(event) => {

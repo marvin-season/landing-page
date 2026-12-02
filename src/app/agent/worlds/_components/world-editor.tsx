@@ -83,7 +83,7 @@ function EditorSection({
         <CollapsibleTrigger variant="flush" className="min-w-0 flex-1">
           <Icon data-icon="inline-start" aria-hidden="true" />
           <CollapsibleTitle>
-            <span className="block truncate font-serif text-base font-normal">
+            <span className="block truncate font-(family-name:--board-script) text-lg font-medium">
               {title}
             </span>
             <span className="mt-0.5 block truncate text-xs font-normal text-muted-foreground group-data-[state=open]/collapsible-trigger:hidden">
@@ -718,6 +718,7 @@ export function WorldEditor({
                           </Button>
                           {!lockedMembers ? (
                             <Button
+                              data-worlds-danger=""
                               type="button"
                               size="sm"
                               variant="ghost"

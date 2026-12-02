@@ -840,7 +840,7 @@ export function NovelPanel({
         className="flex min-h-0 flex-1 flex-col overflow-y-auto scrollbar-gutter-stable @container-size"
         onScroll={(event) => onScrollTopChange(event.currentTarget.scrollTop)}
       >
-        <div className="mx-auto flex w-full max-w-5xl flex-col gap-6 px-5 py-6 sm:px-8 [--reading-bottom-padding:calc(var(--composer-dock-height,0px)+1.5rem)] pb-(--reading-bottom-padding)">
+        <div className="mx-auto flex w-full max-w-5xl xl:max-w-7xl flex-col gap-6 px-5 py-6 sm:px-8 [--reading-bottom-padding:calc(var(--composer-dock-height,0px)+1.5rem)] pb-(--reading-bottom-padding)">
           <ContextControls
             room={room}
             writer={writer}

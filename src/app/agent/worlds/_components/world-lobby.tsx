@@ -4,6 +4,7 @@ import {
   Alert,
   AlertDescription,
   Button,
+  Input,
   Tag,
 } from "@landing-page/design-system";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
@@ -17,9 +18,9 @@ import {
   Trash2,
   Users,
 } from "lucide-react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
-import { Tabs, TabsList, TabsTrigger } from "@/components/ui/shadcn-io/tabs";
 import { worldRequest } from "@/lib/group-chat/client";
 import type {
   RoomListItem,
@@ -49,6 +50,7 @@ import {
   purgeLocalBook,
 } from "./novel/use-novel-storage";
 import { WorldCard, WorldCardFooter, WorldGrid } from "./world-card";
+import { WorldChoice } from "./world-choice";
 
 const workFilters = [
   { value: "all", label: "全部" },
@@ -123,6 +125,14 @@ export function WorldLobby({
       return bTime - aTime;
     });
   }, [localNovels, rooms.data?.rooms, workFilter]);
+
+  const [search, setSearch] = useState("");
+  const query = search.trim().toLocaleLowerCase();
+  const visibleRooms = savedRooms?.filter((room) =>
+    (localNovels.get(room.id)?.title || room.title)
+      .toLocaleLowerCase()
+      .includes(query),
+  );
 
   const emptyShelf =
     savedRooms?.length === 0 && workFilter !== "script" && !rooms.error;
@@ -224,7 +234,9 @@ export function WorldLobby({
     <>
       <div className="flex flex-col gap-6">
         <header className="flex min-h-10 flex-wrap items-center justify-between gap-3">
-          <h1 className="font-serif text-2xl">我的作品</h1>
+          <h1 className="font-(family-name:--board-script) text-4xl">
+            我的作品
+          </h1>
           <div className="flex flex-wrap items-center gap-2">
             {ownerId && (
               <Button
@@ -251,7 +263,7 @@ export function WorldLobby({
           </div>
         </header>
         {ownerId && openArchives && (
-          <section className="overflow-hidden rounded-xl border border-border/60">
+          <section className="overflow-hidden rounded-xl border border-(--board-line) bg-background">
             <h2 className="border-b border-border/60 bg-muted/30 px-4 py-3 text-sm font-medium">
               本机小说存档
             </h2>
@@ -278,13 +290,14 @@ export function WorldLobby({
                         <span className="min-w-0 flex-1 truncate text-left font-serif text-base">
                           {book.title || "未命名小说"}
                         </span>
-                        <ChevronRight className="size-4 shrink-0 text-muted-foreground group-hover:text-foreground" />
+                        <ChevronRight className="size-4 shrink-0 text-muted-foreground group-hover:text-(--board-ink)" />
                       </Button>
                       <Button
                         variant="ghost"
                         size="icon"
                         className="size-8 shrink-0 text-muted-foreground hover:text-destructive"
                         title="彻底清除本机存档"
+                        data-worlds-danger=""
                         aria-label={`彻底清除《${book.title || "未命名小说"}》的本机存档`}
                         disabled={actionsDisabled}
                         onClick={() => void purgeArchive(book)}
@@ -321,24 +334,34 @@ export function WorldLobby({
           </Alert>
         ) : null}
         <section>
-          <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
-            <Tabs value={workFilter} onValueChange={setWorkFilter}>
-              <TabsList aria-label="作品类型">
-                {workFilters.map(({ value, label }) => (
-                  <TabsTrigger
-                    key={value}
-                    value={value}
-                    aria-selected={workFilter === value}
-                  >
-                    {label}
-                  </TabsTrigger>
-                ))}
-              </TabsList>
-            </Tabs>
-            <span className="text-xs text-muted-foreground">
+          <div className="mb-5 flex flex-wrap items-center gap-3 rounded-xl border border-(--board-line) bg-card p-2 shadow-sm">
+            <div
+              role="group"
+              aria-label="作品类型"
+              className="flex items-center gap-1"
+            >
+              {workFilters.map(({ value, label }) => (
+                <WorldChoice
+                  key={value}
+                  selected={workFilter === value}
+                  onSelect={() => setWorkFilter(value)}
+                >
+                  {label}
+                </WorldChoice>
+              ))}
+            </div>
+            <Input
+              type="search"
+              aria-label="搜索作品名称"
+              placeholder="搜索作品名称…"
+              className="h-8 w-44 max-w-full sm:ml-auto"
+              value={search}
+              onChange={(event) => setSearch(event.target.value)}
+            />
+            <span className="pr-2 text-xs text-muted-foreground">
               {rooms.isPending
                 ? "正在读取存档…"
-                : `${savedRooms?.length ?? 0} 个存档`}
+                : `${visibleRooms?.length ?? 0} 个存档`}
             </span>
           </div>
           {rooms.error && (
@@ -370,12 +393,18 @@ export function WorldLobby({
               </p>
             )
           )}
+          {savedRooms?.length && !visibleRooms?.length ? (
+            <p className="py-5 text-sm text-muted-foreground">
+              没有找到匹配的作品。
+            </p>
+          ) : null}
           <WorldGrid>
             {workFilter !== "script" &&
             !emptyShelf &&
+            !query &&
             !rooms.isPending &&
             !rooms.error ? (
-              <WorldCard className="relative min-h-28">
+              <WorldCard className="relative min-h-36 border-dashed bg-card">
                 <Button
                   type="button"
                   variant="ghost"
@@ -392,15 +421,17 @@ export function WorldLobby({
                 </Button>
               </WorldCard>
             ) : null}
-            {savedRooms?.map((room) => (
-              <WorldCard
-                key={room.id}
-                onClick={() => router.push(`/agent/worlds/${room.id}`)}
-              >
+            {visibleRooms?.map((room) => (
+              <WorldCard key={room.id}>
                 <div className="flex w-full items-start justify-between gap-2">
                   <div className="flex min-w-0 items-start gap-2">
-                    <h3 className="min-w-0 line-clamp-2 text-sm font-medium leading-5 cursor-pointer">
-                      {localNovels.get(room.id)?.title || room.title}
+                    <h3 className="min-w-0 line-clamp-2 font-(family-name:--board-script) text-xl leading-snug">
+                      <Link
+                        href={`/agent/worlds/${room.id}`}
+                        className="after:absolute after:inset-0"
+                      >
+                        {localNovels.get(room.id)?.title || room.title}
+                      </Link>
                     </h3>
                     <Tag size="compact" className="shrink-0">
                       {room.kind === "novel" ? "小说" : "剧本"}
@@ -409,12 +440,13 @@ export function WorldLobby({
                   <Button
                     size="icon"
                     variant="ghost"
-                    className="size-7 shrink-0 rounded-md text-muted-foreground hover:bg-destructive/10 hover:text-destructive"
+                    className="relative z-1 size-7 shrink-0 rounded-md text-muted-foreground hover:bg-destructive/10 hover:text-destructive"
                     disabled={actionsDisabled}
                     onClick={(event) => {
                       event.stopPropagation();
                       void remove(room);
                     }}
+                    data-worlds-danger=""
                     aria-label={`删除${room.title}`}
                   >
                     <Trash2 className="size-3.5" />

@@ -54,6 +54,7 @@ const Button: React.FC<ButtonProps> = ({
   return (
     <Comp
       data-slot="button"
+      data-button-variant={variant ?? "default"}
       className={cn(buttonVariants({ variant, size }), className)}
       {...props}
     />

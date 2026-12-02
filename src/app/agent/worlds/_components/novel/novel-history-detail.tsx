@@ -360,7 +360,7 @@ export function NovelHistoryDetail({
                         }
                       />
                     </SelectTrigger>
-                    <SelectContent>
+                    <SelectContent data-worlds-menu="">
                       <SelectGroup>
                         {manual === "insert" ? (
                           <SelectItem value={startPosition}>
@@ -384,7 +384,7 @@ export function NovelHistoryDetail({
                       <SelectTrigger aria-label="历史结果">
                         <SelectValue />
                       </SelectTrigger>
-                      <SelectContent>
+                      <SelectContent data-worlds-menu="">
                         <SelectGroup>
                           {originalResults.map((chapter, i) => (
                             <SelectItem key={chapter.id} value={String(i)}>

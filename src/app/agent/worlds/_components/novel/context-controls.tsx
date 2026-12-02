@@ -85,7 +85,11 @@ export function ContextControls({
   const pending = writer.busy;
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="gap-0" onCloseAutoFocus={onCloseAutoFocus}>
+      <DialogContent
+        data-worlds-panel=""
+        className="gap-0"
+        onCloseAutoFocus={onCloseAutoFocus}
+      >
         <DialogHeader className="shrink-0 border-b border-border pr-12">
           <DialogTitle>续写上下文</DialogTitle>
           <DialogDescription>书末续写</DialogDescription>

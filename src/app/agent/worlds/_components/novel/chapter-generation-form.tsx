@@ -60,10 +60,12 @@ export function EmptyNovelContinuation({
   onSelectExample: (prompt: string) => void;
 }) {
   return (
-    <div className="mx-auto w-full max-w-2xl space-y-4 py-5 sm:py-12">
+    <div className="mx-auto w-full max-w-2xl xl:max-w-4xl space-y-4 py-5 sm:py-12">
       {showQuickStarts ? (
-        <div className="w-full border-y border-foreground/25 py-5 text-left sm:grid sm:grid-cols-[1fr_2fr] sm:gap-8 sm:py-7">
-          <h2 className="mb-4 font-book text-3xl leading-tight">快速开始</h2>
+        <div className="w-full rounded-(--board-paper-radius) border border-(--board-line) bg-card px-5 py-5 text-left shadow-(--board-paper-shadow) sm:grid sm:grid-cols-[1fr_2fr] sm:gap-8 sm:py-7">
+          <h2 className="mb-4 font-(family-name:--board-script) text-3xl leading-tight">
+            快速开始
+          </h2>
           <div className="grid divide-y divide-border">
             {emptyNovelQuickStarts.map((example) => (
               <Button
@@ -78,7 +80,7 @@ export function EmptyNovelContinuation({
                 <span className="ml-auto text-xs font-normal text-muted-foreground">
                   {example.description}
                 </span>
-                <ArrowUpRight className="size-4 text-muted-foreground group-hover:text-foreground" />
+                <ArrowUpRight className="size-4 text-muted-foreground group-hover:text-(--board-ink)" />
               </Button>
             ))}
           </div>
@@ -182,7 +184,12 @@ export function ChapterGenerationForm({
           onChange({ ...options, chapterGoal: event.target.value })
         }
       />
-      <div className="flex min-h-8 flex-wrap items-center justify-between gap-x-3 gap-y-1">
+      <div
+        className={cn(
+          "flex min-h-8 flex-wrap items-center justify-between gap-x-3 gap-y-1",
+          embedded && "border-t border-dashed border-(--board-line) pt-2",
+        )}
+      >
         <label className="flex items-center gap-2 text-xs text-muted-foreground">
           每章字数
           <Input
@@ -308,7 +315,12 @@ export function ChapterRewriteForm({
           if (!disabled && event.key === "Escape") onCancel?.();
         }}
       />
-      <div className="flex min-h-8 flex-wrap items-center justify-between gap-x-3 gap-y-1">
+      <div
+        className={cn(
+          "flex min-h-8 flex-wrap items-center justify-between gap-x-3 gap-y-1",
+          embedded && "border-t border-dashed border-(--board-line) pt-2",
+        )}
+      >
         <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
           <NovelActionTooltip hint={compactContextHint(isPassage)}>
             <label className="flex items-center gap-2 text-xs text-muted-foreground">
@@ -345,6 +357,7 @@ export function ChapterRewriteForm({
               size="icon"
               variant="ghost"
               className="size-8"
+              data-worlds-danger=""
               aria-label="删除选区"
               disabled={disabled}
               onClick={onDelete}

@@ -349,12 +349,6 @@ export function WorldRoomView({ roomId }: { roomId: string }) {
                   className="relative isolate flex min-h-0 flex-1 flex-col"
                   inert={actionPending}
                 >
-                  <div
-                    aria-hidden="true"
-                    className="pointer-events-none absolute inset-0 -z-10 overflow-hidden"
-                  >
-                    {/* <div className="absolute inset-4 scale-70 bg-[url('/images/18/nekocosplay/01-go-play-yeri.webp')] bg-cover bg-top opacity-15 blur-xs" /> */}
-                  </div>
                   <NovelPanel
                     key={room.id}
                     room={room}
@@ -421,7 +415,7 @@ export function WorldRoomView({ roomId }: { roomId: string }) {
               )}
             </div>
             {notesSidebarOpen ? (
-              <aside className="hidden w-80 shrink-0 overflow-y-auto border-l border-border px-4 py-5 xl:block">
+              <aside className="my-3 mr-3 hidden w-72 shrink-0 overflow-y-auto rounded-xl border border-(--board-line) bg-card px-4 py-5 shadow-sm xl:block">
                 <WorldNotes
                   room={room}
                   onMention={novelMode ? undefined : addMention}

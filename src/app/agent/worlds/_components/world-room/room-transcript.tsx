@@ -36,16 +36,18 @@ export function RoomTranscript({
         }
       }}
     >
-      <ConversationContent className="mx-auto w-full max-w-6xl gap-0 px-4 py-6 sm:px-6 after:h-[var(--composer-dock-height,0px)] after:shrink-0">
+      <ConversationContent className="mx-auto w-full max-w-3xl xl:max-w-5xl gap-4 px-4 py-6 sm:px-6 after:h-[var(--composer-dock-height,0px)] after:shrink-0">
         {(room.messages[0]?.seq ?? 1) > 1 ? (
           <Button variant="ghost" size="sm" onClick={onLoadEarlier}>
             加载更早的对话
           </Button>
         ) : null}
         {!room.messages.length ? (
-          <div className="flex flex-col gap-4 border-b border-border py-6">
-            <p>开场</p>
-            <h2 className="font-serif text-2xl font-normal">
+          <div className="flex flex-col gap-4 rounded-(--board-paper-radius) border border-(--board-line) bg-card p-6 shadow-(--board-paper-shadow)">
+            <p className="w-fit rounded-sm bg-(--board-note) px-2 py-1 text-xs">
+              开场
+            </p>
+            <h2 className="font-(family-name:--board-script) text-3xl font-normal">
               {room.config.title}
             </h2>
             <p className="whitespace-pre-wrap text-sm leading-7">

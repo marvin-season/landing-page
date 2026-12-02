@@ -239,7 +239,9 @@ export function WritingInstructions({
                   aria-selected={active}
                   className={cn(
                     "flex w-full items-start gap-2.5 px-3 py-2 text-left text-sm",
-                    active ? "bg-accent" : "hover:bg-accent/60",
+                    active
+                      ? "bg-(--board-selected) text-(--board-ink)"
+                      : "hover:bg-(--board-hover)",
                   )}
                   onMouseDown={(event) => event.preventDefault()}
                   onMouseEnter={() => setMenuIndex(index)}

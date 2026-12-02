@@ -2,6 +2,9 @@
 
 import {
   Button,
+  Collapsible,
+  CollapsibleContent,
+  CollapsibleTrigger,
   Dialog,
   DialogContent,
   Sheet,
@@ -10,6 +13,7 @@ import {
   SheetHeader,
   SheetTitle,
 } from "@landing-page/design-system";
+import { ChevronDown } from "lucide-react";
 import type { ReactNode } from "react";
 import type { WorldRoom } from "@/lib/group-chat/model";
 import { CharacterAvatar } from "../character-avatar";
@@ -21,11 +25,22 @@ function NoteCard({
   title?: string;
   children: ReactNode;
 }) {
+  if (title) {
+    return (
+      <Collapsible
+        defaultOpen={title === "当前场景"}
+        className="border-b border-dashed border-border"
+      >
+        <CollapsibleTrigger className="group flex w-full items-center justify-between gap-2 py-3 text-left text-sm font-medium">
+          {title}
+          <ChevronDown className="size-4 text-muted-foreground group-data-[state=open]:rotate-180" />
+        </CollapsibleTrigger>
+        <CollapsibleContent className="pb-3">{children}</CollapsibleContent>
+      </Collapsible>
+    );
+  }
   return (
     <section className="flex flex-col gap-2 border-b border-border py-3">
-      {title ? (
-        <h3 className="text-xs tracking-wide text-muted-foreground">{title}</h3>
-      ) : null}
       {children}
     </section>
   );
@@ -41,7 +56,7 @@ export function WorldNotes({
   const novel = room.kind === "novel";
   return (
     <div className="flex flex-col text-sm">
-      <h3 className="mb-1">登场</h3>
+      <h3 className="mb-2 font-(family-name:--board-script) text-2xl">登场</h3>
       {!novel ? (
         <NoteCard>
           <div className="flex items-center gap-2">
@@ -173,13 +188,17 @@ export function WorldNotesSheet({
   if (room.kind === "novel") {
     return (
       <Dialog open={open} onOpenChange={onOpenChange}>
-        <DialogContent className="overflow-y-auto">{panel}</DialogContent>
+        <DialogContent data-worlds-panel="" className="overflow-y-auto">
+          {panel}
+        </DialogContent>
       </Dialog>
     );
   }
   return (
     <Sheet open={open} onOpenChange={onOpenChange}>
-      <SheetContent className="overflow-y-auto">{panel}</SheetContent>
+      <SheetContent data-worlds-panel="" className="overflow-y-auto">
+        {panel}
+      </SheetContent>
     </Sheet>
   );
 }

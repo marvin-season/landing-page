@@ -261,6 +261,7 @@ export function NovelFileControls({
                 </Button>
               </DropdownMenuTrigger>
               <DropdownMenuContent
+                data-worlds-menu=""
                 align="end"
                 className="min-w-52"
                 onCloseAutoFocus={(event) => {

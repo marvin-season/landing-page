@@ -16,7 +16,7 @@ export function NovelEmptyState({
   children: ReactNode;
 }) {
   return (
-    <section className="mx-auto grid max-w-2xl grid-cols-[minmax(0,1fr)_4rem] items-center gap-5 border-y border-foreground/25 py-7 sm:grid-cols-[minmax(0,1fr)_10rem] sm:gap-8 sm:py-10">
+    <section className="mx-auto grid max-w-2xl xl:max-w-4xl grid-cols-[minmax(0,1fr)_4rem] items-center gap-5 rounded-(--board-paper-radius) border border-(--board-line) bg-card px-5 py-7 shadow-(--board-paper-shadow) sm:grid-cols-[minmax(0,1fr)_10rem] sm:gap-8 sm:py-10">
       <div className="text-left">
         <h2 className="font-book text-3xl leading-tight sm:text-4xl">
           {title}

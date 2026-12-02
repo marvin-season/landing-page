@@ -87,7 +87,7 @@ export function RoomComposer({
           draft={draft.trim()}
           onFocusInput={() => input.current?.focus({ preventScroll: true })}
         >
-          <div className="mb-2 flex flex-wrap items-center gap-2">
+          <div className="flex flex-wrap items-center gap-x-2 gap-y-1 border-b border-dashed border-(--board-line) pb-2">
             {running ? (
               <Button
                 size="sm"
@@ -118,7 +118,7 @@ export function RoomComposer({
               <SkipForward size={16} data-icon="inline-start" />
               仅下一条
             </Button>
-            <span className="text-xs text-muted-foreground">
+            <span className="text-xs leading-5 text-muted-foreground sm:ml-auto">
               NPC 自主推进故事 · 当前输入身份是{speakerLabel}
             </span>
           </div>

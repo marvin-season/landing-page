@@ -217,7 +217,11 @@ export function PlotSheet({
         }
       }}
     >
-      <DialogContent className="gap-0" onCloseAutoFocus={onCloseAutoFocus}>
+      <DialogContent
+        data-worlds-panel=""
+        className="gap-0"
+        onCloseAutoFocus={onCloseAutoFocus}
+      >
         <DialogHeader className="shrink-0 border-b border-border pr-12 py-3">
           <DialogTitle>剧情整理</DialogTitle>
           <DialogDescription className="sr-only">
@@ -541,6 +545,7 @@ export function PlotSheet({
           ) : draft ? (
             <>
               <NovelActionButton
+                data-worlds-danger=""
                 hint={localActionHint("丢弃本次整理生成的草稿，保留原章节。")}
                 type="button"
                 size="sm"

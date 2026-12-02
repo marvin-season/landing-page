@@ -600,8 +600,8 @@ export function ChapterEditor({
 
   return (
     <ComposerDock composer={polishAvailable ? polishComposer : null}>
-      <div className="flex min-h-0 flex-1 flex-col overflow-y-auto bg-background/95">
-        <div className="sticky top-0 z-10 flex shrink-0 flex-wrap items-center gap-2 border-b border-border bg-background px-4 py-3">
+      <div className="flex min-h-0 flex-1 flex-col overflow-y-auto">
+        <div className="sticky top-0 z-10 flex shrink-0 flex-wrap items-center gap-2 rounded-xl border border-(--board-line) bg-card px-3 py-2 shadow-sm mx-3 mt-2">
           <div className="flex min-w-0 max-w-full items-center gap-2">
             <NovelActionButton
               hint={localActionHint(
@@ -801,8 +801,8 @@ export function ChapterEditor({
             <ChapterDiffView base={base} draft={currentDraft} />
           </section>
         ) : (
-          <div className="mx-auto flex min-h-0 w-full max-w-[46rem] flex-1 flex-col px-5 py-4 sm:px-8">
-            <section className="flex min-h-0 min-w-0 flex-1 flex-col gap-2">
+          <div className="mx-auto flex min-h-0 w-full flex-1 flex-col px-5 py-4 sm:px-8">
+            <section className="mx-auto flex min-h-0 min-w-0 w-full max-w-3xl xl:max-w-4xl flex-1 flex-col gap-2 rounded-(--board-paper-radius) border border-(--board-line) bg-card p-1 shadow-(--board-paper-shadow) sm:p-4">
               <div
                 className={cn(
                   "relative flex min-h-48 flex-1 overflow-clip",

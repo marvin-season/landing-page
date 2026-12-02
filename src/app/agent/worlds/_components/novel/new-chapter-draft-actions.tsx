@@ -29,6 +29,7 @@ export function NewChapterDraftActions({
           编辑草稿
         </NovelActionButton>
         <NovelActionButton
+          data-worlds-danger=""
           hint={localActionHint("删除本机的新章草稿，保留已保存的章节。")}
           size="sm"
           variant="ghost"

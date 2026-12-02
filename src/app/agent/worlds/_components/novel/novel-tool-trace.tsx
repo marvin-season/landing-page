@@ -298,7 +298,7 @@ export function NovelComposerThinking({
     >
       <CollapsibleTrigger
         type="button"
-        className="flex w-full items-start gap-2 px-3 py-2.5 text-left text-sm font-medium text-foreground outline-none hover:bg-muted/50"
+        className="flex w-full items-start gap-2 px-3 py-2.5 text-left text-sm font-medium text-foreground outline-none hover:bg-(--board-hover)"
       >
         {active ? (
           !hasProse && <NovelWaitingDots />

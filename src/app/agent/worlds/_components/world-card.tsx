@@ -3,7 +3,7 @@ import type { ReactNode } from "react";
 
 export function WorldGrid({ children }: { children: ReactNode }) {
   return (
-    <div className="grid grid-cols-1 gap-x-6 gap-y-4 @xl:grid-cols-2 @3xl:grid-cols-3 @5xl:grid-cols-4">
+    <div className="grid grid-cols-[repeat(auto-fill,minmax(min(100%,16rem),1fr))] gap-5">
       {children}
     </div>
   );
@@ -11,21 +11,17 @@ export function WorldGrid({ children }: { children: ReactNode }) {
 
 export function WorldCard({
   children,
-  onClick,
   className,
 }: {
   children: ReactNode;
-  onClick?: () => void;
   className?: string;
 }) {
   return (
     <article
       className={cn(
-        "group flex items-start gap-2 min-w-0 border rounded-lg p-4 transition-all duration-300 hover:shadow-xl cursor-pointer flex-col data-[interactive=true]:cursor-pointer",
+        "group relative flex items-start gap-3 min-w-0 border border-(--board-line) rounded-(--board-paper-radius) bg-card p-5 shadow-(--board-paper-shadow) flex-col has-[a:focus-visible]:border-(--board-ink) has-[a:hover]:border-(--board-ink)",
         className,
       )}
-      data-interactive={Boolean(onClick)}
-      onClick={onClick}
     >
       {children}
     </article>
@@ -34,7 +30,7 @@ export function WorldCard({
 
 export function WorldCardFooter({ children }: { children: ReactNode }) {
   return (
-    <div className="mt-auto flex w-full items-center justify-between gap-3 pt-1">
+    <div className="mt-auto flex w-full items-center justify-between gap-3 border-t border-dashed border-(--board-line) pt-3">
       {children}
     </div>
   );

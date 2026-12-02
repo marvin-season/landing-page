@@ -1,8 +1,10 @@
 "use client";
 
-import { Button, Pagination } from "@landing-page/design-system";
+import { Button, Pagination, SelectItem } from "@landing-page/design-system";
 
 import { ChevronLeft, ChevronRight } from "lucide-react";
+
+import { WorldSelect } from "../world-select";
 
 export type ChapterIndexEntry = {
   id: string;
@@ -33,46 +35,70 @@ export function ChapterIndex({
   }
 
   return (
-    <Pagination
-      className="shrink-0"
-      aria-label="章节切换"
-      count={chapters.length}
-      page={selected + 1}
-      disabled={disabled}
-      previousLabel="上一章"
-      nextLabel="下一章"
-      previousTitle="上一章（←）"
-      nextTitle="下一章（→）"
-      onPageChange={(page) => {
-        const chapter = chapterAt(page);
-        if (chapter && chapter.id !== value) onSelect(chapter.id);
-      }}
-      getPageLabel={(page) =>
-        chapterAt(page)?.hasDraft ? (
-          <span className="font-semibold text-destructive">{page}</span>
-        ) : (
-          page
-        )
-      }
-      getPageTitle={(page) => {
-        const chapter = chapterAt(page);
-        return chapter?.hasDraft ? `${chapter.title} · 有草稿` : chapter?.title;
-      }}
-      getPageClassName={(page) =>
-        chapterAt(page)?.pending
-          ? "border border-dashed border-primary/50"
-          : page === selected + 1 && chapterAt(page)?.hasDraft
-            ? "bg-destructive/10 hover:bg-destructive/15"
-            : undefined
-      }
-      getPageAriaLabel={(page) => {
-        const chapter = chapterAt(page);
-        if (!chapter) return undefined;
-        return chapter.pending
-          ? `第${page}章 ${chapter.title}，正在构思`
-          : `第${page}章 ${chapter.title}${chapter.hasDraft ? "，有草稿" : ""}`;
-      }}
-    />
+    <>
+      <WorldSelect
+        label="按章名跳转"
+        title="按章名跳转"
+        size="sm"
+        className="w-36 max-w-full"
+        value={chapters[selected].id}
+        disabled={disabled}
+        onValueChange={onSelect}
+      >
+        {chapters.map((chapter, index) => (
+          <SelectItem key={chapter.id} value={chapter.id}>
+            {index + 1} · {chapter.title}
+            {chapter.pending
+              ? " · 构思中"
+              : chapter.hasDraft
+                ? " · 有草稿"
+                : ""}
+          </SelectItem>
+        ))}
+      </WorldSelect>
+      <Pagination
+        className="hidden shrink-0 md:flex [&_[aria-current=page]]:bg-(--board-selected) [&_[aria-current=page]]:text-(--board-ink) [&_[aria-current=page]]:shadow-none"
+        aria-label="章节切换"
+        count={chapters.length}
+        page={selected + 1}
+        disabled={disabled}
+        previousLabel="上一章"
+        nextLabel="下一章"
+        previousTitle="上一章（←）"
+        nextTitle="下一章（→）"
+        onPageChange={(page) => {
+          const chapter = chapterAt(page);
+          if (chapter && chapter.id !== value) onSelect(chapter.id);
+        }}
+        getPageLabel={(page) =>
+          chapterAt(page)?.hasDraft ? (
+            <span className="font-semibold text-destructive">{page}</span>
+          ) : (
+            page
+          )
+        }
+        getPageTitle={(page) => {
+          const chapter = chapterAt(page);
+          return chapter?.hasDraft
+            ? `${chapter.title} · 有草稿`
+            : chapter?.title;
+        }}
+        getPageClassName={(page) =>
+          chapterAt(page)?.pending
+            ? "border border-dashed border-primary/50"
+            : page === selected + 1 && chapterAt(page)?.hasDraft
+              ? "bg-destructive/10 hover:bg-destructive/15"
+              : undefined
+        }
+        getPageAriaLabel={(page) => {
+          const chapter = chapterAt(page);
+          if (!chapter) return undefined;
+          return chapter.pending
+            ? `第${page}章 ${chapter.title}，正在构思`
+            : `第${page}章 ${chapter.title}${chapter.hasDraft ? "，有草稿" : ""}`;
+        }}
+      />
+    </>
   );
 }
 
@@ -90,7 +116,7 @@ export function ChapterFooterNavigation({
   return (
     <nav
       aria-label="章节切换"
-      className="mx-auto flex w-full max-w-2xl items-center justify-between gap-3 border-t border-border pt-4"
+      className="mx-auto flex w-full max-w-3xl xl:max-w-4xl items-center justify-between gap-3 border-t border-border pt-4"
     >
       <Button
         type="button"
