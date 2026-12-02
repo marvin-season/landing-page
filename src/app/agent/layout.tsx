@@ -7,10 +7,11 @@ import { LocatorRuntime } from "@/components/locator-runtime";
 import { ThemeProvider } from "@/components/theme/theme-provider";
 import TankQueryClientProvider from "@/components/trpc/provider";
 import { jetbrainsMono } from "@/lib/fonts";
-import { brandedTitle, SITE_NAME } from "@/lib/site";
+import { brandedTitle, SITE_NAME, siteFavicons } from "@/lib/site";
 
 export const metadata: Metadata = {
   title: brandedTitle(`Agent · ${SITE_NAME}`),
+  icons: siteFavicons,
   description: "Ask, think, and act",
 };
 

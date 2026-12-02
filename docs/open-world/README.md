@@ -1,6 +1,6 @@
 # 开放世界文档
 
-`/agent/worlds` 是开放世界的公开首页，可切换同一场景的小说与剧本样稿，并收录在站点地图中。`/agent/worlds/works`（我的作品）、`/agent/worlds/templates`（预设模板）与 `/agent/worlds/[roomId]`（作品详情）沿用 `/agent` 的登录保护。
+`/agent/worlds` 是开放世界的公开首页，已收录在站点地图中。大厅顶栏的「开放世界」标志返回该首页。首页首次打开或切换片段时，小说与剧本样稿通过项目的 Markdown 流式组件逐字显现；启用减少动态效果时直接显示全文。`/agent/worlds/works`（我的作品）、`/agent/worlds/templates`（预设模板）与 `/agent/worlds/[roomId]`（作品详情）沿用 `/agent` 的登录保护。
 
 剧本和小说共用世界模板、世界设定编辑器与角色资料。创建作品时选择类型，类型写入服务端，创建后不能切换：
 

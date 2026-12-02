@@ -60,10 +60,10 @@ export function EmptyNovelContinuation({
   onSelectExample: (prompt: string) => void;
 }) {
   return (
-    <div className="mx-auto w-full max-w-2xl xl:max-w-4xl space-y-4 py-5 sm:py-12">
+    <div className="mx-auto w-full max-w-2xl xl:max-w-4xl">
       {showQuickStarts ? (
-        <div className="w-full rounded-(--board-paper-radius) border border-(--board-line) bg-card px-5 py-5 text-left shadow-(--board-paper-shadow) sm:grid sm:grid-cols-[1fr_2fr] sm:gap-8 sm:py-7">
-          <h2 className="mb-4 font-(family-name:--board-script) text-3xl leading-tight">
+        <div className="w-full rounded-(--board-paper-radius) border border-(--board-line) bg-card px-5 py-5 text-left shadow-(--board-paper-shadow) sm:grid sm:grid-cols-[1fr_2fr] sm:gap-6 sm:py-6">
+          <h2 className="mb-3 font-(family-name:--board-script) text-3xl leading-tight sm:mb-0">
             快速开始
           </h2>
           <div className="grid divide-y divide-border">
@@ -74,7 +74,7 @@ export function EmptyNovelContinuation({
                 variant="ghost"
                 disabled={disabled}
                 onClick={() => onSelectExample(example.prompt)}
-                className="group h-auto min-w-0 justify-start gap-2 rounded-none px-1 py-4 text-left whitespace-normal"
+                className="group h-auto min-w-0 justify-start gap-2 rounded-none px-1 py-3 text-left whitespace-normal"
               >
                 <span className="font-book text-xl">{example.title}</span>
                 <span className="ml-auto text-xs font-normal text-muted-foreground">
