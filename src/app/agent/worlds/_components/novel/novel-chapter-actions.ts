@@ -6,6 +6,7 @@ import {
   applyChapterContinuation,
   type Chapter,
   continuationIndex,
+  firstChapterGoal,
   isChapterTargetValid,
   maxChapterLength,
   type Novel,
@@ -161,19 +162,19 @@ export function createNovelChapterActions({
       raw: cached?.text || stored.text,
       incomplete: cached?.historyCommit?.incomplete,
     });
+    const goal = current.chapterGoal.trim();
+    const clearGoal =
+      goal &&
+      (goal === brief ||
+        (!current.chapters.length && goal === firstChapterGoal));
     if (
-      !(await update(
-        brief && brief === current.chapterGoal.trim()
-          ? { ...next, chapterGoal: "" }
-          : next,
-        {
-          persistFirst: true,
-          backupPrevious: Boolean(cached?.history),
-          expectedNovel: current,
-          archiveChapterId: chapter.id,
-          historyCommit: commit,
-        },
-      ))
+      !(await update(clearGoal ? { ...next, chapterGoal: "" } : next, {
+        persistFirst: true,
+        backupPrevious: Boolean(cached?.history),
+        expectedNovel: current,
+        archiveChapterId: chapter.id,
+        historyCommit: commit,
+      }))
     )
       return null;
     setDraftIncomplete(false);

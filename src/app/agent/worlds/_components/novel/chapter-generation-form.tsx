@@ -61,22 +61,7 @@ export function EmptyNovelContinuation({
 }) {
   return (
     <div className="mx-auto w-full max-w-3xl space-y-4 py-4">
-      <NovelEmptyState
-        title="写下第一章"
-        description="可以自己动笔，也可以让 AI 起草。已有书稿可从文件菜单导入。"
-      >
-        <NovelActionButton
-          hint={localActionHint("展开写作面板，可直接手动写作或发起 AI 续写。")}
-          type="button"
-          size="sm"
-          disabled={disabled}
-          onClick={onOpen}
-        >
-          <PenLine data-icon="inline-start" />
-          写第一章
-        </NovelActionButton>
-      </NovelEmptyState>
-      {showQuickStarts && (
+      {showQuickStarts ? (
         <div className="w-full space-y-2 rounded-lg border bg-card p-3 text-left">
           <div className="flex items-center gap-2 px-1 text-xs font-medium text-muted-foreground">
             <Sparkles className="size-3.5" />
@@ -100,6 +85,24 @@ export function EmptyNovelContinuation({
             ))}
           </div>
         </div>
+      ) : (
+        <NovelEmptyState
+          title="写下第一章"
+          description="可以自己动笔，也可以让 AI 起草。已有书稿可从文件菜单导入。"
+        >
+          <NovelActionButton
+            hint={localActionHint(
+              "展开写作面板，可直接手动写作或发起 AI 续写。",
+            )}
+            type="button"
+            size="sm"
+            disabled={disabled}
+            onClick={onOpen}
+          >
+            <PenLine data-icon="inline-start" />
+            写第一章
+          </NovelActionButton>
+        </NovelEmptyState>
       )}
     </div>
   );

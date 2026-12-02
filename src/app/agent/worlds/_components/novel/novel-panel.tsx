@@ -43,6 +43,7 @@ import {
   chapterTitle,
   continuationIndex,
   exportNovel,
+  firstChapterGoal,
   type Novel,
   type NovelWritingContext,
   removeChapter,
@@ -1021,10 +1022,12 @@ export function NovelPanel({
             <EmptyNovelContinuation
               showQuickStarts={writer.showQuickStarts}
               disabled={disabled}
-              onOpen={() => setComposerRequest((count) => count + 1)}
-              onSelectExample={(prompt) => {
-                reuseChapterGoal(prompt);
+              onOpen={() => {
+                if (!novel.chapterGoal.trim())
+                  void writer.updateChapterGoal(firstChapterGoal);
+                setComposerRequest((count) => count + 1);
               }}
+              onSelectExample={reuseChapterGoal}
             />
           )}
         </div>

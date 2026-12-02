@@ -260,10 +260,7 @@ export function useNovelStorage(
     }
     if (skipInitialLoad.current) {
       skipInitialLoad.current = false;
-      // 延后清预热，避免 React Strict Mode 重挂载时又变回骨架屏。
-      const releasePrimed = window.setTimeout(() => {
-        clearPrimedEmptyNovel(key);
-      }, 0);
+      clearPrimedEmptyNovel(key);
       checkServer();
       void flushSavedChapterHistory(key).then(
         () => {
@@ -275,7 +272,6 @@ export function useNovelStorage(
       );
       return () => {
         active = false;
-        window.clearTimeout(releasePrimed);
       };
     }
     loadVersionedNovel(key)
