@@ -125,6 +125,7 @@ export function useNovel(
     saveToServer,
     syncFromServer,
     restoreLocalBackup,
+    restoreBookVersion,
     draftBackupFailed,
     backup,
     pendingBackup,
@@ -621,7 +622,10 @@ export function useNovel(
       (current.checkpoint?.throughChapterId !== checkpoint.throughChapterId ||
         current.checkpoint?.summary !== checkpoint.summary)
     )
-      void update({ ...current, checkpoint }, { touch: false });
+      void update(
+        { ...current, checkpoint },
+        { touch: false, versionLabel: "更新剧情摘要" },
+      );
   }
 
   function publishBackground(config: WorldConfig, novel: Novel, text: string) {
@@ -688,7 +692,13 @@ export function useNovel(
     if (
       await update(
         { ...current, checkpoint },
-        { persistFirst: true, touch: false, backupPrevious: true },
+        {
+          persistFirst: true,
+          touch: false,
+          backupPrevious: true,
+          versionLabel: "应用剧情摘要",
+          expectedNovel: current,
+        },
       )
     ) {
       setCheckpointCandidate(null);
@@ -794,6 +804,7 @@ export function useNovel(
     saveToServer,
     syncFromServer,
     restoreLocalBackup,
+    restoreBookVersion,
     draftBackupFailed,
     backupDraftText: backup.write,
     checkpointDraftBackup: backup.checkpoint,
@@ -828,7 +839,14 @@ export function useNovel(
         throw new Error("正在生成或读取小说，请稍后再导入。");
       setError("");
       const next = createImportedNovel(room.config, imported);
-      if (!(await update(next, { persistFirst: true, backupPrevious: true }))) {
+      if (
+        !(await update(next, {
+          persistFirst: true,
+          backupPrevious: true,
+          versionLabel: "整本导入",
+          expectedNovel: latest.current,
+        }))
+      ) {
         return null;
       }
       input.current = null;

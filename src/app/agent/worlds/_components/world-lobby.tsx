@@ -7,7 +7,16 @@ import {
   Tag,
 } from "@landing-page/design-system";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { LoaderCircle, MessageSquare, Plus, Trash2, Users } from "lucide-react";
+import {
+  Archive,
+  BookMarked,
+  ChevronRight,
+  LoaderCircle,
+  MessageSquare,
+  Plus,
+  Trash2,
+  Users,
+} from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/shadcn-io/tabs";
@@ -25,9 +34,19 @@ import {
   startCreateWork,
 } from "./create-work-sheet";
 import { ImportNovelTemplateDialog } from "./import-novel-template-dialog";
+import { BookVersionsDialog } from "./novel/book-versions-dialog";
 import { createImportedNovel, type ImportedNovel } from "./novel/import-novel";
-import { createNovel } from "./novel/model";
-import { addNovelCopy, observeNovelList } from "./novel/use-novel-storage";
+import { createNovel, type Novel } from "./novel/model";
+import {
+  loadVersionedNovel,
+  observeLocalBooks,
+  readBookVersion,
+} from "./novel/novel-local-store";
+import {
+  addNovelCopy,
+  observeNovelList,
+  purgeLocalBook,
+} from "./novel/use-novel-storage";
 import { WorldCard, WorldCardFooter, WorldGrid } from "./world-card";
 
 const workFilters = [
@@ -37,13 +56,30 @@ const workFilters = [
 ] as const;
 type WorkFilter = (typeof workFilters)[number]["value"];
 
-export function WorldLobby({ defaultConfig }: { defaultConfig?: WorldConfig }) {
+export function WorldLobby({
+  defaultConfig,
+  ownerId,
+}: {
+  defaultConfig?: WorldConfig;
+  ownerId?: string;
+}) {
   const router = useRouter();
   const queryClient = useQueryClient();
   const [editing, setEditing] = useState<CreateWorkDraft | null>(null);
   const [error, setError] = useState("");
   const [pending, setPending] = useState(false);
   const [creatingBlank, setCreatingBlank] = useState(false);
+  const [openArchives, setOpenArchives] = useState(false);
+  const [books, setBooks] = useState<{ key: string; title: string }[]>([]);
+  const [archiveKey, setArchiveKey] = useState("");
+  useEffect(() => {
+    if (!ownerId || !openArchives) return;
+    const sub = observeLocalBooks(ownerId).subscribe({
+      next: setBooks,
+      error: () => setError("无法读取本机小说存档。"),
+    });
+    return () => sub.unsubscribe();
+  }, [ownerId, openArchives]);
   const actionsDisabled = pending || creatingBlank;
   const [workFilter, setWorkFilter] = useState<WorkFilter>("all");
   const rooms = useQuery({
@@ -87,13 +123,19 @@ export function WorldLobby({ defaultConfig }: { defaultConfig?: WorldConfig }) {
     });
   }, [localNovels, rooms.data?.rooms, workFilter]);
 
-  async function createStandaloneNovel(imported?: ImportedNovel) {
-    const config = standaloneNovelConfig(imported?.title ?? "", {
-      source: imported ? "import" : "blank",
-    });
-    const novel = imported
-      ? createImportedNovel(config, imported)
-      : createNovel(config);
+  async function createStandaloneNovel(
+    imported?: ImportedNovel,
+    recovered?: Novel,
+  ) {
+    const config = standaloneNovelConfig(
+      recovered?.title ?? imported?.title ?? "",
+      {
+        source: imported || recovered ? "import" : "blank",
+      },
+    );
+    const novel =
+      recovered ??
+      (imported ? createImportedNovel(config, imported) : createNovel(config));
     const { room } = await worldRequest<{ room: WorldRoom }>("rooms", "POST", {
       ...config,
       kind: "novel",
@@ -101,6 +143,7 @@ export function WorldLobby({ defaultConfig }: { defaultConfig?: WorldConfig }) {
     try {
       await addNovelCopy(`${room.ownerId}:${room.id}`, {
         ...novel,
+        ...(recovered ? { syncedAt: undefined } : {}),
         updatedAt: Date.now(),
       });
     } catch {
@@ -131,10 +174,30 @@ export function WorldLobby({ defaultConfig }: { defaultConfig?: WorldConfig }) {
     }
   }
 
+  async function purgeArchive(book: { key: string; title: string }) {
+    if (actionsDisabled || !ownerId || !book.key.startsWith(`${ownerId}:`))
+      return;
+    if (
+      !window.confirm(
+        `彻底清除《${book.title || "未命名小说"}》的本机存档？正文、所有版本、创作历史和草稿都将永久删除，无法撤销。服务器上的作品和 TXT 仍会保留。`,
+      )
+    )
+      return;
+    setPending(true);
+    setError("");
+    try {
+      await purgeLocalBook(book.key);
+    } catch (cause) {
+      setError(cause instanceof Error ? cause.message : "清除未完成，请重试。");
+    } finally {
+      setPending(false);
+    }
+  }
+
   async function remove(room: RoomListItem) {
     const message =
       room.kind === "novel"
-        ? "删除这部作品的世界记录后将无法再从作品列表打开小说。请先导出需要保留的正文和草稿。确定删除？"
+        ? "删除这部作品的世界记录后将无法再从作品列表打开小说。本机已有的作品版本可从「本机存档」另存为新作品。请先导出需要保留的草稿。确定删除？"
         : "删除这个世界及其全部存档？此操作不能撤销。";
     if (!window.confirm(message)) return;
     setPending(true);
@@ -155,6 +218,15 @@ export function WorldLobby({ defaultConfig }: { defaultConfig?: WorldConfig }) {
         <header className="flex min-h-10 flex-wrap items-center justify-between gap-3">
           <h1 className="font-serif text-2xl">我的作品</h1>
           <div className="flex flex-wrap items-center gap-2">
+            {ownerId && (
+              <Button
+                variant="outline"
+                onClick={() => setOpenArchives(!openArchives)}
+              >
+                <Archive className="size-4" />
+                本机存档
+              </Button>
+            )}
             <ImportNovelTemplateDialog
               disabled={actionsDisabled}
               onImport={createStandaloneNovel}
@@ -170,6 +242,69 @@ export function WorldLobby({ defaultConfig }: { defaultConfig?: WorldConfig }) {
             ) : null}
           </div>
         </header>
+        {ownerId && openArchives && (
+          <section className="overflow-hidden rounded-xl border border-border/60">
+            <h2 className="border-b border-border/60 bg-muted/30 px-4 py-3 text-sm font-medium">
+              本机小说存档
+            </h2>
+            <div className="grid max-h-72 gap-1 overflow-y-auto p-2 sm:grid-cols-2 lg:grid-cols-3">
+              {books.length ? (
+                books
+                  .filter((book) => book.key.startsWith(`${ownerId}:`))
+                  .map((book) => (
+                    <div key={book.key} className="flex min-w-0 items-center">
+                      <Button
+                        variant="ghost"
+                        className="group h-12 min-w-0 justify-start gap-3 rounded-md px-3 flex-1"
+                        disabled={actionsDisabled}
+                        onClick={async () => {
+                          try {
+                            await loadVersionedNovel(book.key, true);
+                            setArchiveKey(book.key);
+                          } catch {
+                            setError("无法打开本机存档。");
+                          }
+                        }}
+                      >
+                        <BookMarked className="size-4 shrink-0 text-muted-foreground" />
+                        <span className="min-w-0 flex-1 truncate text-left font-serif text-base">
+                          {book.title || "未命名小说"}
+                        </span>
+                        <ChevronRight className="size-4 shrink-0 text-muted-foreground group-hover:text-foreground" />
+                      </Button>
+                      <Button
+                        variant="ghost"
+                        size="icon"
+                        className="size-8 shrink-0 text-muted-foreground hover:text-destructive"
+                        title="彻底清除本机存档"
+                        aria-label={`彻底清除《${book.title || "未命名小说"}》的本机存档`}
+                        disabled={actionsDisabled}
+                        onClick={() => void purgeArchive(book)}
+                      >
+                        <Trash2 className="size-4" />
+                      </Button>
+                    </div>
+                  ))
+              ) : (
+                <p className="text-sm text-muted-foreground">
+                  当前账号在此浏览器暂无小说存档。
+                </p>
+              )}
+            </div>
+          </section>
+        )}
+        {ownerId && archiveKey.startsWith(`${ownerId}:`) && (
+          <BookVersionsDialog
+            asCopy
+            roomKey={archiveKey}
+            disabled={actionsDisabled}
+            onClose={() => setArchiveKey("")}
+            onRestore={async (number) => {
+              const { novel } = await readBookVersion(archiveKey, number);
+              await createStandaloneNovel(undefined, novel);
+            }}
+          />
+        )}
         {error || rooms.error || presets.error ? (
           <Alert className="text-destructive">
             <AlertDescription>

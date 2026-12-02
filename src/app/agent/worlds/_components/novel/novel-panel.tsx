@@ -464,10 +464,10 @@ export function NovelPanel({
     words: novel.words,
   };
   function updateGenerationOptions(options: ChapterGenerationOptions) {
-    writer.update({ ...novel, ...options });
+    writer.update({ ...novel, ...options }, { inputOnly: true });
   }
   function updateWritingSkills(skills: string[]) {
-    writer.update({ ...novel, skills });
+    writer.update({ ...novel, skills }, { versionLabel: "修改写作技法" });
   }
   function generateNextChapter() {
     if (newChapterLocked) return;
@@ -552,13 +552,20 @@ export function NovelPanel({
     if (chapterActionsLocked || !chapter) return;
     if (
       !window.confirm(
-        `删除“${chapter.title}”？删除前的正文可从「文件 → 恢复本地备份」找回。`,
+        `删除“${chapter.title}”？删除前的正文可从「文件 → 作品版本」找回。`,
       )
     )
       return;
     const index = novel.chapters.findIndex((item) => item.id === chapter.id);
     const next = removeChapter(novel, chapter.id);
-    if (await writer.update(next, { persistFirst: true, backupPrevious: true }))
+    if (
+      await writer.update(next, {
+        persistFirst: true,
+        backupPrevious: true,
+        expectedNovel: novel,
+        versionLabel: `删除章节 · ${chapter.title}`,
+      })
+    )
       setSelected(next.chapters[Math.max(0, index - 1)]?.id ?? null);
   }
   function download() {
@@ -599,7 +606,7 @@ export function NovelPanel({
     if (newChapterDraft) throw new Error("请先保存草稿。");
     if (
       !window.confirm(
-        "用服务器正文覆盖本地书名和章节。现在的本地正文会保留为唯一备份，更早的本地备份会被替换。文风和大纲会保留。",
+        "用服务器正文覆盖本地书名和章节。当前版本可从「文件 → 作品版本」恢复。文风和大纲会保留。",
       )
     )
       return;
@@ -607,7 +614,7 @@ export function NovelPanel({
   }
   async function restoreLocalBackup() {
     if (newChapterDraft) throw new Error("请先保存草稿。");
-    if (!window.confirm("恢复上一份本地备份。现在的本地正文会保留为唯一备份。"))
+    if (!window.confirm("恢复上一份本地备份。当前内容会保存在作品版本中。"))
       return null;
     await writer.restoreLocalBackup();
     return "已恢复本地备份。";
@@ -697,6 +704,7 @@ export function NovelPanel({
                     ),
                   expectedNovel: novel,
                   archiveChapterId: draft.id,
+                  versionLabel: `保存章节 · ${draft.title}`,
                 });
           if (saved) {
             setEditingChapter({
@@ -853,6 +861,16 @@ export function NovelPanel({
             onOpenContext={() => setContextOpen(true)}
             onSaveToServer={saveToServer}
             onSyncFromServer={syncFromServer}
+            onRestoreVersion={writer.restoreBookVersion}
+            restoreVersionDisabled={
+              chapterActionsLocked ||
+              Boolean(
+                newChapterDraft ||
+                  writer.rewriteReady ||
+                  writer.plotDraft ||
+                  draftTexts.size,
+              )
+            }
             onRestoreLocal={restoreLocalBackup}
             canRestoreLocal={writer.hasLocalBackup}
             syncPrompt={writer.syncPrompt}

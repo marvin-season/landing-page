@@ -29,6 +29,7 @@ import {
   replacePlotDraftText,
   splitPlotAtOffset,
 } from "./plot-edit";
+import { sanitizeThinkingTools } from "./thinking-history";
 import type { useNovelStorage } from "./use-novel-storage";
 
 export function createNovelChapterActions({
@@ -439,6 +440,30 @@ export function createNovelChapterActions({
           persistFirst: true,
           backupPrevious: true,
           chapterLineage: plotLineage(sources, plotDraft),
+          historyCommit: {
+            label: {
+              merge: "合并章节",
+              split: "拆分章节",
+              stitch: "剧情粘合",
+              insert: "剧情插入",
+            }[captured.plot.mode],
+            operation: {
+              kind: captured.plot.mode,
+              beforeId:
+                captured.plot.mode === "insert"
+                  ? captured.plot.beforeId
+                  : undefined,
+            },
+            question: captured.plotRequirements,
+            tools: sanitizeThinkingTools(getTools()),
+            sources:
+              captured.plot.mode === "stitch"
+                ? [captured.plot.pair.first, captured.plot.pair.second]
+                : sources,
+            results: plotDraft.chapters,
+            raw: plotDraft.chapters.map((chapter) => chapter.text).join("\n\n"),
+            incomplete: draftIncomplete || undefined,
+          },
           expectedNovel: captured.novel,
         }))
       ) {

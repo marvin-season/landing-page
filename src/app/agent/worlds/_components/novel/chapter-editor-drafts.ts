@@ -12,6 +12,10 @@ const db = new Dexie("world-novel-editor-drafts");
 db.version(1).stores({ drafts: "[roomKey+chapterId]" });
 const drafts: Table<EditorDraft, [string, string]> = db.table("drafts");
 
+export function deleteChapterEditorDrafts(roomKey: string) {
+  return drafts.where("roomKey").equals(roomKey).delete();
+}
+
 export function observeChapterEditorDrafts(roomKey: string) {
   return liveQuery(async () => {
     const rows = await drafts.where("roomKey").equals(roomKey).toArray();

@@ -37,6 +37,7 @@ import {
 import { createPortal } from "react-dom";
 import { UnifiedMarkdown } from "@/components/ui/unified-markdown";
 import { downloadText } from "@/lib/group-chat/client";
+import { BookVersionsDialog } from "./book-versions-dialog";
 import {
   type ImportedNovel,
   maxNovelFileBytes,
@@ -62,7 +63,7 @@ function syncPromptText(reason: NovelSyncDivergence) {
     both: "本地和服务器在上次同步之后都有修改。",
     unknown: "本地和服务器上的小说不一致。",
   }[reason];
-  return `${lead}请选择同步方向。被覆盖的一份会留下唯一备份，更早的备份会被删除。`;
+  return `${lead}请选择同步方向。本机覆盖前的内容可在作品版本中恢复；服务器仅保留上一份 TXT 备份。`;
 }
 
 export function NovelFileControls({
@@ -82,6 +83,8 @@ export function NovelFileControls({
   onOpenContext,
   onSaveToServer,
   onSyncFromServer,
+  onRestoreVersion,
+  restoreVersionDisabled,
   onRestoreLocal,
   canRestoreLocal,
   syncPrompt,
@@ -103,6 +106,8 @@ export function NovelFileControls({
   onOpenContext: () => void;
   onSaveToServer: () => Promise<void>;
   onSyncFromServer: () => Promise<void>;
+  onRestoreVersion: (number: number) => Promise<void>;
+  restoreVersionDisabled: boolean;
   onRestoreLocal: () => Promise<string | null>;
   canRestoreLocal: boolean;
   syncPrompt: NovelSyncDivergence | null;
@@ -111,6 +116,7 @@ export function NovelFileControls({
   onSummarize: () => void;
 }) {
   const router = useRouter();
+  const [versionsOpen, setVersionsOpen] = useState(false);
   const fileRef = useRef<HTMLInputElement>(null);
   const openContextAfterMenuClose = useRef(false);
   const [error, setError] = useState("");
@@ -342,6 +348,10 @@ export function NovelFileControls({
                     </DropdownMenuGroup>
                   </>
                 ) : null}
+                <DropdownMenuItem onSelect={() => setVersionsOpen(true)}>
+                  <History />
+                  作品版本
+                </DropdownMenuItem>
                 {canRestoreLocal ? (
                   <DropdownMenuGroup>
                     <DropdownMenuItem
@@ -358,6 +368,16 @@ export function NovelFileControls({
             toolbar,
           )
         : null}
+      {versionsOpen && (
+        <BookVersionsDialog
+          roomKey={roomKey}
+          onClose={() => setVersionsOpen(false)}
+          onRestore={onRestoreVersion}
+          disabled={
+            restoreVersionDisabled || Boolean(pending) || forking || importing
+          }
+        />
+      )}
       <input
         ref={fileRef}
         type="file"
