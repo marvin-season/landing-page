@@ -151,26 +151,24 @@ export function WritingInstructions({
   return (
     <div className="relative flex flex-col gap-2">
       {skillPicker && selected.length ? (
-        <div className="flex flex-wrap gap-2">
+        <div className="flex flex-wrap gap-1.5">
           {selected.map((skill) => (
             <span
               key={skill.id}
-              className="inline-flex max-w-full items-center gap-1.5 rounded-lg border border-border bg-muted/70 py-1 pr-1 pl-2.5 text-xs"
+              className="inline-flex max-w-full items-center gap-1 rounded-md border border-(--board-ink)/20 bg-(--board-selected) py-0.5 pr-0.5 pl-2 text-xs font-medium text-(--board-ink)"
             >
-              <span className="flex size-3.5 shrink-0 items-center justify-center text-muted-foreground">
-                <skill.icon className="size-3.5" aria-hidden />
-              </span>
+              <skill.icon className="size-3.5 shrink-0" aria-hidden />
               <span className="truncate">{skill.name}</span>
               <Button
                 type="button"
                 size="icon"
                 variant="ghost"
-                className="size-5"
+                className="size-4.5 shrink-0 rounded-sm text-(--board-ink)/75 hover:bg-(--board-ink)/15 hover:text-(--board-ink) shinchan:rounded-sm"
                 disabled={disabled}
                 aria-label={`移除技法 ${skill.name}`}
                 onClick={() => removeSkill(skill.id)}
               >
-                <X className="size-3" />
+                <X className="size-3" aria-hidden />
               </Button>
             </span>
           ))}
