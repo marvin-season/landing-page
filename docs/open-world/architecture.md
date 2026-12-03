@@ -5,16 +5,16 @@
 | 路由 | 组件 | 职责 |
 | --- | --- | --- |
 | `/agent/worlds` | [`WorldsPage`](../../src/app/agent/worlds/(lobby)/page.tsx) | 公开首页，介绍创作模式并链接到我的作品与预设模板 |
-| `/agent/worlds/works` | [`WorldLobby`](../../src/app/agent/worlds/_components/world-lobby.tsx) | 我的作品（全部 / 剧本 / 小说筛选；按房间与本机正文的最近修改时间倒序）、新建空白小说；导入小说和创建作品位于内容区标题旁 |
+| `/agent/worlds/works` | [`WorldLobby`](../../src/app/agent/worlds/_components/world-lobby.tsx) | 我的作品（按名称搜索和全部 / 剧本 / 小说筛选；按房间与本机正文的最近修改时间倒序）、新建空白小说；导入小说和创建作品位于内容区标题旁 |
 | `/agent/worlds/templates` | [`WorldTemplatesLobby`](../../src/app/agent/worlds/_components/world-templates-lobby.tsx) | 预设模板（`data/novels/template/*.json`）与世界 / 角色预设 |
 | `/agent/worlds/[roomId]` | [`WorldRoomView`](../../src/app/agent/worlds/_components/world-room/index.tsx) | 按房间 `kind` 渲染剧本对话区或 [`NovelPanel`](../../src/app/agent/worlds/_components/novel/novel-panel.tsx)，共用顶栏、世界侧栏和设定面板 |
 
-**创建作品**：作品页的「创建作品」以 `lion-and-mouse`（伊索寓言模板之一）为初始值；预设模板页的「使用模板」以所选模板派生，「我的预设 → 使用」以世界预设为初始值。创建面板顶部可切换剧本或小说，由 [`WorldEditor`](../../src/app/agent/worlds/_components/world-editor.tsx) 编辑设定，提交时 `POST /api/group-chat/rooms` 携带 `kind`，成功后进入详情。当前内置模板为 5 则可续写的伊索寓言（`data/novels/template/*.json`）。
+**创建作品**：作品页的「创建作品」以 `lion-and-mouse`（伊索寓言模板之一）为初始值；预设模板页的「使用模板」以所选模板派生，「我的模板 → 使用预设」以世界预设为初始值。创建面板顶部可切换剧本或小说，由 [`WorldEditor`](../../src/app/agent/worlds/_components/world-editor.tsx) 编辑设定，提交时 `POST /api/group-chat/rooms` 携带 `kind`，成功后进入详情。当前内置模板为 5 则可续写的伊索寓言（`data/novels/template/*.json`）。
 
 **详情页共用部分**：
 
 - [`RoomHeader`](../../src/app/agent/worlds/_components/world-room/room-header.tsx)：标题、运行状态、类型标签、世界侧栏开关和「设定」按钮。剧本运行中或小说生成中时「设定」不可用。剧本对话区和小说阅读区滚回顶部附近时展开房间顶栏，离开顶部一小段后再平滑收起（带滞回，避免贴顶抖动）。编辑小说章节或打开世界设定时，房间顶栏立即隐藏。
-- [`WorldNotes`](../../src/app/agent/worlds/_components/world-room/world-notes.tsx)：宽屏显示为右侧栏。窄屏时，小说以对话框打开，剧本以抽屉打开。展示角色公开资料、背景、前置剧情、场景、事实、规则；剧本另外显示系统操作者、旁白、剧情摘要、本批发言数与用量，并可点名角色。
+- [`WorldNotes`](../../src/app/agent/worlds/_components/world-room/world-notes.tsx)：宽屏显示为右侧栏。窄屏时，小说以对话框打开，剧本以抽屉打开。直接展示角色公开资料，背景、前置剧情、场景、事实和规则可分别展开，当前场景默认展开；剧本另外显示系统操作者、旁白、剧情摘要、本批发言数与用量，并可点名角色。
 - [`SettingsSheet`](../../src/app/agent/worlds/_components/world-room/settings-sheet.tsx)：上方是 [`ArchiveActions`](../../src/app/agent/worlds/_components/world-room/archive-actions.tsx)（导出对话 / 旁白 Markdown、复制世界、结束故事），下方是 `WorldEditor`。小说房间以对话框打开，剧本房间以右侧抽屉打开。故事结束后只保留存档操作。小说房间的编辑器额外显示小说名称、文风、大纲和每章字数，见[小说模式 · 设定来源](./novel-mode.md#3-设定来源)。
 
 ## 2. 模块分层
@@ -110,7 +110,7 @@
 
 ## 7. 模板、预设与复制
 
-- **预设模板**：`data/novels/template/*.json`，文件名就是模板 ID，不再区分内置 / 本地子目录。同目录里的 TXT 是模板附带的正文。角色头像仍在 `public/worlds/avatars`。扁平模板需同时通过 `configSchema` 和元数据（`description`、`details`、`gradient`）校验；可选 `kind`（`script` / `novel`，缺省为剧本；当前伊索寓言模板默认 `novel`，创建作品时可再切换）。`format` 为 `world-chat` 的备份也可以直接作为模板：世界设定取 `config`，作品类型取 `kind`；缺少卡片元数据时，说明用初始场景，细节用角色名，渐变按文件名生成。每个角色都要有 `avatar`；任一模板无效时页面加载失败。预设模板页上方平铺全部文件模板，下方是世界 / 角色预设。
+- **预设模板**：`data/novels/template/*.json`，文件名就是模板 ID，不再区分内置 / 本地子目录。同目录里的 TXT 是模板附带的正文。角色头像仍在 `public/worlds/avatars`。扁平模板需同时通过 `configSchema` 和元数据（`description`、`details`、`gradient`）校验；可选 `kind`（`script` / `novel`，缺省为剧本；当前伊索寓言模板默认 `novel`，创建作品时可再切换）。`format` 为 `world-chat` 的备份也可以直接作为模板：世界设定取 `config`，作品类型取 `kind`；缺少卡片元数据时，说明用初始场景，细节用角色名，渐变按文件名生成。每个角色都要有 `avatar`；任一模板无效时页面加载失败。模板页默认展示「预设模板」中的全部文件模板，切换到「我的模板」可查看账号保存的世界和角色预设。
 - **导入小说 / 模板派生**：作品页「导入小说」把 ≤2MB 的 TXT / Markdown 收录为独立小说作品（默认占位设定 + 本机 IndexedDB 正文），导入后直接打开作品。作品网格中的加号卡片以同一套默认角色和写作模型创建空白小说，也直接打开作品；列表不再提供「生成模板」。预设模板页「使用模板」或「创建作品」派生/创建小说时，除房间外还会写入本机空正文存档（避免一打开就误报缺存档），并在派生时写入 `sourceTemplateId`。作品右上角「设定」可手工改字段，或点「从正文更新设定」调用 `POST /api/group-chat/templates/extract` 回填表单（需再点保存）。新模板可由 `POST /api/group-chat/templates` 写入 `data/novels/template/`。提取超时最多 180 秒。实现见 [`ImportNovelTemplateDialog`](../../src/app/agent/worlds/_components/import-novel-template-dialog.tsx)、[`WorldEditor`](../../src/app/agent/worlds/_components/world-editor.tsx)。
 - **预设**：编辑器可把当前世界存为世界预设，或把单个角色存为角色预设，已选中的预设可以原地更新。套用世界预设时保留当前已填写的前置剧情。复用设定优先用预设，不再提供 `world-chat` JSON 备份的导入 / 导出入口。
 - **复制世界**：用当前配置和类型新建房间。剧本消息、小说章节都不复制。

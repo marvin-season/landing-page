@@ -1,6 +1,7 @@
 "use client";
 
 import { cn } from "@landing-page/utils";
+import { LayoutTemplate, LibraryBig, PanelsTopLeft } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
@@ -13,14 +14,17 @@ const items = [
   {
     href: worldsHomePath,
     label: "首页",
+    icon: PanelsTopLeft,
   },
   {
     href: worldsWorksPath,
     label: "我的作品",
+    icon: LibraryBig,
   },
   {
     href: worldsTemplatesPath,
-    label: "预设模板",
+    label: "模板",
+    icon: LayoutTemplate,
   },
 ] as const;
 
@@ -28,7 +32,7 @@ export function WorldLobbyNav({ signedIn }: { signedIn: boolean }) {
   const pathname = usePathname();
   return (
     <nav
-      className="col-span-2 row-start-2 grid grid-cols-3 rounded-lg bg-muted p-1 sm:col-span-1 sm:col-start-2 sm:row-start-1"
+      className="col-span-2 row-start-2 grid grid-cols-3 gap-1 sm:col-span-1 sm:col-start-2 sm:row-start-1"
       aria-label="开放世界分区"
     >
       {items.map((item) => {
@@ -41,12 +45,13 @@ export function WorldLobbyNav({ signedIn }: { signedIn: boolean }) {
             prefetch={!active && (signedIn || item.href === worldsHomePath)}
             aria-current={active ? "page" : undefined}
             className={cn(
-              "flex h-9 items-center justify-center whitespace-nowrap rounded-md px-3 text-sm font-medium transition-colors sm:min-w-24",
+              "flex h-9 items-center justify-center gap-2 whitespace-nowrap rounded-md px-3 text-sm font-medium transition-colors sm:min-w-24",
               active
-                ? "bg-background text-foreground shadow-sm"
-                : "text-muted-foreground hover:text-foreground",
+                ? "bg-(--board-selected) text-(--board-ink)"
+                : "text-muted-foreground hover:bg-(--board-hover) hover:text-(--board-ink)",
             )}
           >
+            <item.icon className="size-4" />
             {item.label}
           </Link>
         );

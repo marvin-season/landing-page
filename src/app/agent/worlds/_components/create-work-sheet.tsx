@@ -10,7 +10,6 @@ import {
 import { useQueryClient } from "@tanstack/react-query";
 import { useRouter } from "next/navigation";
 import type { Dispatch, SetStateAction } from "react";
-import { Tabs, TabsList, TabsTrigger } from "@/components/ui/shadcn-io/tabs";
 import { worldRequest } from "@/lib/group-chat/client";
 import type {
   WorldConfig,
@@ -20,6 +19,7 @@ import type {
 } from "@/lib/group-chat/model";
 import { createNovel } from "./novel/model";
 import { addNovelCopy } from "./novel/use-novel-storage";
+import { WorldChoice } from "./world-choice";
 import { WorldEditor } from "./world-editor";
 
 export type CreateWorkDraft = {
@@ -65,7 +65,10 @@ export function CreateWorkSheet({
         if (!open) setEditing(null);
       }}
     >
-      <SheetContent className="w-full gap-0 overflow-hidden sm:max-w-2xl">
+      <SheetContent
+        data-worlds-panel=""
+        className="w-full gap-0 overflow-hidden sm:max-w-2xl"
+      >
         <SheetHeader className="shrink-0 border-b border-border pr-12">
           <SheetTitle>
             {editing?.derived ? "从模板派生" : "创建作品"}
@@ -77,24 +80,25 @@ export function CreateWorkSheet({
         {editing ? (
           <>
             <div className="shrink-0 px-5 pt-3">
-              <Tabs
-                value={editing.kind}
-                onValueChange={(kind) => {
-                  if (kind !== "script" && kind !== "novel") return;
-                  setEditing((current) =>
-                    current ? { ...current, kind } : current,
-                  );
-                }}
+              <div
+                role="group"
+                aria-label="作品类型"
+                className="flex items-center gap-1"
               >
-                <TabsList aria-label="作品类型">
-                  <TabsTrigger type="button" value="script">
-                    剧本
-                  </TabsTrigger>
-                  <TabsTrigger type="button" value="novel">
-                    小说
-                  </TabsTrigger>
-                </TabsList>
-              </Tabs>
+                {(["script", "novel"] as const).map((kind) => (
+                  <WorldChoice
+                    key={kind}
+                    selected={editing.kind === kind}
+                    onSelect={() =>
+                      setEditing((current) =>
+                        current ? { ...current, kind } : current,
+                      )
+                    }
+                  >
+                    {kind === "script" ? "剧本" : "小说"}
+                  </WorldChoice>
+                ))}
+              </div>
             </div>
             <WorldEditor
               initial={editing.config}

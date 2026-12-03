@@ -133,7 +133,7 @@ export function FloatingComposer({
           if (next) requestAnimationFrame(() => focusInput.current());
         }}
         className={cn(
-          "relative mx-auto min-h-11 w-full rounded-xl border border-border/60 bg-background/65 shadow-md transition-[max-width] duration-200 ease-out motion-reduce:transition-none pointer-events-auto backdrop-blur-md backdrop-saturate-150",
+          "relative mx-auto min-h-11 w-full rounded-(--board-paper-radius) border border-(--board-line) bg-card/95 shadow-(--board-paper-shadow) transition-[max-width] duration-200 ease-out motion-reduce:transition-none pointer-events-auto backdrop-blur-sm focus-within:border-(--board-ink)",
           open ? "max-w-3xl" : "max-w-sm",
         )}
       >
@@ -143,14 +143,11 @@ export function FloatingComposer({
             variant="ghost"
             aria-label={label}
             className={cn(
-              "absolute inset-x-0 top-0 h-11 w-full min-w-0 justify-start gap-2.5 rounded-xl px-3.5 font-normal transition-opacity duration-150 motion-reduce:transition-none",
+              "absolute inset-x-0 top-0 h-11 w-full min-w-0 justify-start gap-2.5 rounded-(--board-paper-radius) px-3.5 text-sm font-normal hover:bg-(--board-hover) transition-opacity duration-150 motion-reduce:transition-none",
               open && "invisible pointer-events-none opacity-0",
             )}
           >
-            <PenLine
-              data-icon="inline-start"
-              className="text-muted-foreground"
-            />
+            <PenLine data-icon="inline-start" className="text-(--board-ink)" />
             <span className={cn("truncate", !draft && "text-muted-foreground")}>
               {draft || label}
             </span>
@@ -161,7 +158,9 @@ export function FloatingComposer({
           inert={!open}
           className="data-[state=open]:[&>[data-slot=collapsible-body]]:overflow-visible"
         >
-          <div className="relative flex flex-col gap-2 p-3">{children}</div>
+          <div className="relative flex flex-col gap-3 p-3 sm:px-4">
+            {children}
+          </div>
         </CollapsibleContent>
       </Collapsible>
     </div>

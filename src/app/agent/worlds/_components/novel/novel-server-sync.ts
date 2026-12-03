@@ -19,6 +19,8 @@ export type NovelServerSyncHost = {
   update: (
     novel: Novel,
     options?: {
+      versionLabel?: string;
+      expectedNovel?: Novel;
       persistFirst?: boolean;
       touch?: boolean;
       restoreCheckpoint?: boolean;
@@ -98,7 +100,13 @@ export function saveNovelToServer(host: NovelServerSyncHost) {
       updatedAt: data.updatedAt,
       syncedAt: data.updatedAt,
     };
-    if (!(await host.update(next, { touch: false, persistFirst: true }))) {
+    if (
+      !(await host.update(next, {
+        touch: false,
+        persistFirst: true,
+        expectedNovel: current,
+      }))
+    ) {
       host.publish(host.novel());
       throw new Error("服务器已写入，但本机同步时间未能保存。");
     }
@@ -127,7 +135,14 @@ export function syncNovelFromServer(host: NovelServerSyncHost) {
       updatedAt: server.updatedAt,
       syncedAt: server.updatedAt,
     };
-    if (!(await host.update(next, { touch: false, persistFirst: true }))) {
+    if (
+      !(await host.update(next, {
+        touch: false,
+        persistFirst: true,
+        expectedNovel: current,
+        versionLabel: "从服务器同步",
+      }))
+    ) {
       host.rememberBackup(prior);
       host.publish(host.novel());
       throw new Error("服务器内容未能写入本机，本地正文仍保留。");
@@ -156,6 +171,8 @@ export function restoreNovelBackup(host: NovelServerSyncHost) {
         touch: false,
         persistFirst: true,
         restoreCheckpoint: true,
+        expectedNovel: current,
+        versionLabel: "恢复本地备份",
       }))
     ) {
       host.rememberBackup(previous);

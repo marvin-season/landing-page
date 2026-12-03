@@ -23,7 +23,6 @@ export function isLocale(value: string): value is Locale {
 
 const unlocalizedRoots = new Set([
   "agent",
-  "agui",
   "api",
   "pdfjs",
   "saltline-fable-5.2",

@@ -62,7 +62,7 @@ function RoomTitle({
           <Input
             ref={focusNovelTitle}
             aria-label="小说名称"
-            className="h-8 w-56 font-serif"
+            className="h-8 w-56 max-w-full font-book"
             maxLength={maxNovelTitleLength}
             readOnly={saving}
             value={draft}
@@ -116,7 +116,7 @@ function RoomTitle({
   }
 
   return (
-    <h1 className="truncate font-serif text-lg font-normal">
+    <h1 className="truncate font-(family-name:--board-script) text-xl font-normal">
       {onRename ? (
         <Button
           type="button"
@@ -176,8 +176,8 @@ export function RoomHeader({
 }) {
   const notesSidebarLabel = notesSidebarOpen ? "收起世界侧栏" : "展开世界侧栏";
   return (
-    <header className="flex shrink-0 flex-wrap items-center justify-between gap-3 border-b border-border px-4 py-3 sm:px-6">
-      <div className="flex min-w-0 items-center gap-2">
+    <header className="flex shrink-0 flex-wrap items-center justify-between gap-2 px-3 py-2 sm:px-5">
+      <div className="flex min-w-0 max-w-full items-center gap-2 rounded-xl border border-(--board-line) bg-card px-2 py-1.5 shadow-sm">
         <Button asChild variant="ghost" size="icon">
           <Link href={worldsWorksPath} aria-label="返回我的作品">
             <ArrowLeft />
@@ -201,7 +201,7 @@ export function RoomHeader({
           </p>
         </div>
       </div>
-      <div className="flex flex-wrap items-center justify-end gap-2">
+      <div className="flex min-w-0 flex-wrap items-center gap-1 rounded-xl border border-(--board-line) bg-card p-1.5 shadow-sm">
         {fileToolbarRef ? (
           <div
             ref={fileToolbarRef}
@@ -211,7 +211,7 @@ export function RoomHeader({
         ) : null}
         {showThinkingHistory ? <NovelThinkingHistoryButton /> : null}
         <Button
-          variant="outline"
+          variant="ghost"
           size="sm"
           onClick={onOpenNotes}
           className="xl:hidden"
@@ -220,9 +220,9 @@ export function RoomHeader({
           世界
         </Button>
         <Button
-          variant="outline"
+          variant="ghost"
           size="icon"
-          className="hidden size-8 xl:inline-flex"
+          className="hidden size-8 aria-expanded:bg-(--board-selected) xl:inline-flex"
           onClick={onToggleNotesSidebar}
           aria-expanded={notesSidebarOpen}
           aria-label={notesSidebarLabel}
@@ -231,7 +231,7 @@ export function RoomHeader({
           {notesSidebarOpen ? <PanelRightClose /> : <PanelRightOpen />}
         </Button>
         <Button
-          variant="outline"
+          variant="ghost"
           size="sm"
           disabled={running || actionPending}
           onClick={onEdit}

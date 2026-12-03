@@ -3,6 +3,7 @@ import type { Metadata, Viewport } from "next";
 import { type PropsWithChildren, Suspense } from "react";
 import { getBookkeepingAlternates } from "@/lib/bookkeeping-seo";
 import { getI18nInstance, type PageLangParam } from "@/lib/i18n/appRouterI18n";
+import { siteFavicons } from "@/lib/site";
 import { getSiteOrigin } from "@/lib/site-origin";
 import { App } from "./_components/app/app";
 import { MobileNav } from "./_components/app/mobile-nav";
@@ -51,24 +52,7 @@ export async function generateMetadata({
       statusBarStyle: "default",
     },
     icons: {
-      icon: [
-        {
-          url: "/bbq-pwa/icon-16.png?v=luji-1",
-          sizes: "16x16",
-          type: "image/png",
-        },
-        {
-          url: "/bbq-pwa/icon-32.png?v=luji-1",
-          sizes: "32x32",
-          type: "image/png",
-        },
-        {
-          url: "/bbq-pwa/icon-192.png?v=luji-1",
-          sizes: "192x192",
-          type: "image/png",
-        },
-      ],
-      shortcut: "/bbq-pwa/icon-32.png?v=luji-1",
+      ...siteFavicons,
       apple: [
         { url: "/bbq-pwa/apple-touch-icon.png?v=luji-1", sizes: "180x180" },
       ],

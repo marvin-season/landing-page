@@ -6,14 +6,15 @@ import {
   CollapsibleTrigger,
 } from "@landing-page/design-system";
 import { cn } from "@landing-page/utils";
-import { Check, ChevronDown, LoaderCircle } from "lucide-react";
+import { Check, ChevronDown, LoaderCircle, Sparkles } from "lucide-react";
 import { useEffect, useState } from "react";
 import { ToolBlock } from "@/app/agent/_components/ToolBlock";
 import type {
   NovelRunPhase,
   NovelRunToolCall,
 } from "@/lib/group-chat/novel-run-contract";
-import { WritingSkillIcon } from "./writing-skill-icons";
+import { NovelWaitingDots } from "./novel-waiting-dots";
+import { writingSkills } from "./writing-skills";
 
 function skillNameFromTool(tool: NovelRunToolCall) {
   const output = tool.output;
@@ -80,15 +81,19 @@ function AppliedSkillChips({
       )}
     >
       <span>已挂技法</span>
-      {applied.map((skill) => (
-        <span
-          key={skill.id || skill.name}
-          className="inline-flex items-center gap-1 rounded-md border border-border bg-muted/60 px-2 py-0.5"
-        >
-          {skill.id ? <WritingSkillIcon id={skill.id} /> : null}
-          {skill.name}
-        </span>
-      ))}
+      {applied.map((skill) => {
+        const Icon =
+          writingSkills.find(({ id }) => id === skill.id)?.icon ?? Sparkles;
+        return (
+          <span
+            key={skill.id || skill.name}
+            className="inline-flex items-center gap-1 rounded-md border border-border bg-muted/60 px-2 py-0.5"
+          >
+            {skill.id ? <Icon className="size-3.5" aria-hidden /> : null}
+            {skill.name}
+          </span>
+        );
+      })}
     </div>
   );
 }
@@ -297,10 +302,10 @@ export function NovelComposerThinking({
     >
       <CollapsibleTrigger
         type="button"
-        className="flex w-full items-start gap-2 px-3 py-2.5 text-left text-sm font-medium text-foreground outline-none hover:bg-muted/50"
+        className="flex w-full items-start gap-2 px-3 py-2.5 text-left text-sm font-medium text-foreground outline-none hover:bg-(--board-hover)"
       >
         {active ? (
-          <LoaderCircle className="size-3.5 shrink-0 animate-spin motion-reduce:animate-none" />
+          !hasProse && <NovelWaitingDots />
         ) : (
           <Check className="size-3.5 shrink-0 text-primary" />
         )}

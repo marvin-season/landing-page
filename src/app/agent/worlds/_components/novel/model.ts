@@ -87,6 +87,7 @@ export function createNovel(config: WorldConfig): Novel {
 
 const newChapterOutput =
   "用具体场景、动作和自然对白呈现变化，避免流水账、重复桥段和旁白点破潜台词；章末停在具体情境，不作总结或预告。篇幅围绕 task.targetWords 展开，严格不超过 task.maxCharacters 字符。只输出一章纯正文，不添加章名、分章符、说明、预告、创作计划、技法/工具说明或代码围栏。";
+export const firstChapterGoal = "序言";
 const defaultChapterRequirement = "承接前文与大纲，推进下一阶段情节。";
 
 export function novelCheckpointCount(novel: Novel) {
@@ -194,7 +195,7 @@ export function chapterPrompt(
       targetWords: Number(novel.words),
       maxCharacters: maxChapterLength,
       instructions: `创作 task.chapter 对应的一章。承接目标章之前的剧情，按大纲和本次要求推进；有 followingChapter 时，让结尾接得上其开头，不复述或提前写入后续事件。${newChapterOutput}`,
-      requirements: novel.chapterGoal || defaultChapterRequirement,
+      requirements: novel.chapterGoal.trim() || defaultChapterRequirement,
     },
   });
 }

@@ -83,7 +83,7 @@ function EditorSection({
         <CollapsibleTrigger variant="flush" className="min-w-0 flex-1">
           <Icon data-icon="inline-start" aria-hidden="true" />
           <CollapsibleTitle>
-            <span className="block truncate font-serif text-base font-normal">
+            <span className="block truncate font-(family-name:--board-script) text-lg font-medium">
               {title}
             </span>
             <span className="mt-0.5 block truncate text-xs font-normal text-muted-foreground group-data-[state=open]/collapsible-trigger:hidden">
@@ -249,15 +249,34 @@ export function WorldEditor({
           fileName: `${saved.novel.title || config.title}.txt`,
         },
       );
-      setConfig(structuredClone(result.template.config));
+      const extracted = result.template.config;
+      setConfig((current) => {
+        const next = { ...extracted };
+        // Edits made while extraction was running take precedence, including
+        // replacement of the character list or application of a preset.
+        for (const field of Object.keys(current) as (keyof WorldConfig)[]) {
+          if (current[field] !== config[field])
+            Object.assign(next, { [field]: current[field] });
+        }
+        return next;
+      });
       if (novelContext) {
-        setNovelContext({
-          ...novelContext,
-          title: result.template.config.title || novelContext.title,
-          outline: result.template.config.storyGoal || novelContext.outline,
-        });
+        setNovelContext(
+          (current) =>
+            current && {
+              ...current,
+              title:
+                current.title === novelContext.title
+                  ? extracted.title || current.title
+                  : current.title,
+              outline:
+                current.outline === novelContext.outline
+                  ? extracted.storyGoal || current.outline
+                  : current.outline,
+            },
+        );
       }
-      setConnection("已从正文提取设定，请检查后保存。");
+      setConnection("设定已填入，提取期间编辑的字段已保留。请检查后保存。");
     } catch (e) {
       setError(e instanceof Error ? e.message : "从正文更新设定失败");
     } finally {
@@ -269,7 +288,7 @@ export function WorldEditor({
       className="flex min-h-0 flex-1 flex-col"
       onSubmit={(e) => {
         e.preventDefault();
-        if (pending || importing || filling) return;
+        if (pending || importing) return;
         void action(async () => {
           const writingContext = novel ? novelContext : undefined;
           if (writingContext && !writingContext.title.trim())
@@ -294,7 +313,7 @@ export function WorldEditor({
         }
       >
         <fieldset
-          disabled={pending || importing || filling}
+          disabled={pending || importing}
           className="flex min-w-0 flex-col gap-3 disabled:opacity-60"
         >
           {!lockedMembers && presets.some((p) => p.kind === "world") ? (
@@ -699,6 +718,7 @@ export function WorldEditor({
                           </Button>
                           {!lockedMembers ? (
                             <Button
+                              data-worlds-danger=""
                               type="button"
                               size="sm"
                               variant="ghost"
@@ -823,12 +843,12 @@ export function WorldEditor({
             <Button
               type="button"
               variant="ghost"
-              disabled={pending || importing || filling}
+              disabled={pending || importing}
               onClick={() => void savePreset()}
             >
               {presetId ? "更新世界预设" : "保存为世界预设"}
             </Button>
-            <Button type="submit" disabled={pending || importing || filling}>
+            <Button type="submit" disabled={pending || importing}>
               {pending
                 ? "正在保存…"
                 : submitLabel || (lockedMembers ? "保存设定" : "创建世界")}

@@ -104,7 +104,10 @@ export function ImportNovelTemplateDialog({
           if (!next) reset();
         }}
       >
-        <DialogContent className="max-h-[min(90dvh,32rem)] gap-0 sm:max-w-lg">
+        <DialogContent
+          data-worlds-panel=""
+          className="max-h-[min(90dvh,32rem)] gap-0 sm:max-w-lg"
+        >
           <DialogHeader className="shrink-0 border-b border-border pr-12">
             <DialogTitle>导入小说</DialogTitle>
             <DialogDescription>

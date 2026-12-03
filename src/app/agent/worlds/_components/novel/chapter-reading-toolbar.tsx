@@ -59,7 +59,7 @@ export function ChapterReadingToolbar({
 }) {
   const openPlotAfterMenuClose = useRef(false);
   return (
-    <div className="sticky top-0 z-10 flex flex-wrap items-center gap-x-3 gap-y-2 p-2 -mx-2 backdrop-blur-xs">
+    <div className="sticky top-0 z-10 flex flex-wrap items-center gap-x-3 gap-y-2 rounded-xl border border-(--board-line) bg-card p-2 shadow-sm">
       <ChapterIndex
         chapters={chapterEntries}
         value={chapterId}
@@ -69,7 +69,7 @@ export function ChapterReadingToolbar({
       {chapter && !thinking && !showingNewDraft ? (
         <p
           className={cn(
-            "shrink-0 whitespace-nowrap text-xs tabular-nums",
+            "min-w-0 text-xs tabular-nums",
             chapterLengthShortfall(
               chapter.text.length,
               chapter.targetWords ?? "",
@@ -80,7 +80,7 @@ export function ChapterReadingToolbar({
         >
           {formatChapterLength(chapter.text.length, chapter.targetWords ?? "")}
           {hasDraft ? (
-            <span className="ml-2 font-medium text-destructive">
+            <span className="inline-block font-medium text-destructive">
               草稿未同步，点击「编辑本章」进入
             </span>
           ) : null}
@@ -116,7 +116,7 @@ export function ChapterReadingToolbar({
                 <Button
                   ref={menuTrigger}
                   size="sm"
-                  variant="outline"
+                  variant="ghost"
                   className="h-9"
                   disabled={actionsLocked}
                 >
@@ -125,6 +125,7 @@ export function ChapterReadingToolbar({
                 </Button>
               </DropdownMenuTrigger>
               <DropdownMenuContent
+                data-worlds-menu=""
                 align="end"
                 className="min-w-44"
                 onCloseAutoFocus={(event) => {

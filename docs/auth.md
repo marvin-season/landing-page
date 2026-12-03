@@ -66,7 +66,7 @@ Locale 规则（与授权无关，但和回跳地址叠在一起）：
 - 其他语言 `/{lang}/...` 直接放行。
 - 无语言前缀的页面（如 `/auth`、`/admin`、`/resume`）**rewrite** 到 `/en/...`。
 
-`/api`、`/agui`、静态资源不进 matcher，**页面门闩管不到 API**。API 各自再调 `auth()`。
+`/api`、静态资源不进 matcher，**页面门闩管不到 API**。API 各自再调 `auth()`。
 
 `/resume` 与 `/admin` 的响应会额外带 `Cache-Control: private, no-store` 和 `X-Robots-Tag: noindex, nofollow, noarchive`。`/agent` 不带这组头。
 

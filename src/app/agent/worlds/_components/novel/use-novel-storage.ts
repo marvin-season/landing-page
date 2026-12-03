@@ -29,9 +29,12 @@ import type { ChapterLineage } from "./novel-history-apply";
 import type { HistoryCommit } from "./novel-history-commit";
 import {
   changedInAnotherTab,
+  createNovelRecord,
   flushSavedChapterHistory,
+  loadVersionedNovel,
   novels,
   persistNovelRecord,
+  readBookVersion,
 } from "./novel-local-store";
 import {
   loadServerNovel,
@@ -45,6 +48,7 @@ import {
   createPendingResultBackup,
   type PendingResultBackup,
 } from "./pending-result-backup";
+import { novelArchiveLock, purgeNovelArchive } from "./purge-novel-archive";
 import {
   type RestoredPendingState,
   restorePendingResult,
@@ -54,7 +58,10 @@ const chapterHistoryWriteError =
   "正文已保存。历史记录暂未写入，下次打开作品会重试。";
 
 /** 刚写入的空存档：下一次打开同 key 时跳过骨架屏，直接进空状态。 */
-const primedEmptyNovels = new Map<string, { novel: Novel; version: string }>();
+const primedEmptyNovels = new Map<
+  string,
+  { novel: Novel; version: string; showQuickStarts: boolean }
+>();
 
 function peekPrimedEmptyNovel(key: string) {
   return primedEmptyNovels.get(key);
@@ -64,11 +71,32 @@ function clearPrimedEmptyNovel(key: string) {
   primedEmptyNovels.delete(key);
 }
 
-export async function addNovelCopy(key: string, novel: Novel) {
+export async function purgeLocalBook(key: string) {
+  async function purge() {
+    await purgeNovelArchive(key, window.localStorage);
+    clearPrimedEmptyNovel(key);
+  }
+  if (!navigator.locks) return purge();
+  await navigator.locks.request(
+    novelArchiveLock(key),
+    { ifAvailable: true },
+    async (lock) => {
+      if (!lock)
+        throw new Error("请先关闭正在打开这部小说的页面，再彻底清除本机存档。");
+      await purge();
+    },
+  );
+}
+
+export async function addNovelCopy(
+  key: string,
+  novel: Novel,
+  { showQuickStarts = false }: { showQuickStarts?: boolean } = {},
+) {
   const version = crypto.randomUUID();
-  await novels.add({ key, novel, version });
+  await createNovelRecord({ key, novel, version });
   if (novel.chapters.length === 0) {
-    primedEmptyNovels.set(key, { novel, version });
+    primedEmptyNovels.set(key, { novel, version, showQuickStarts });
   }
 }
 
@@ -120,7 +148,25 @@ export function useNovelStorage(
   },
 ) {
   const key = `${room.ownerId}:${room.id}`;
+  useEffect(() => {
+    if (!navigator.locks) return;
+    const controller = new AbortController();
+    const held = new Promise<void>((resolve) =>
+      controller.signal.addEventListener("abort", () => resolve(), {
+        once: true,
+      }),
+    );
+    void navigator.locks.request(
+      novelArchiveLock(key),
+      { mode: "shared" },
+      () => held,
+    );
+    return () => controller.abort();
+  }, [key]);
   const [initialEmpty] = useState(() => peekPrimedEmptyNovel(key));
+  const [showQuickStarts, setShowQuickStarts] = useState(
+    initialEmpty?.showQuickStarts ?? false,
+  );
   const [novel, setNovel] = useState(
     () => initialEmpty?.novel ?? createNovel(room.config),
   );
@@ -181,30 +227,41 @@ export function useNovelStorage(
   }
   useEffect(() => {
     let active = true;
+    // Server TXT is optional. Compare it against the latest local manuscript
+    // when it arrives, even if the author has already started editing.
+    const serverAtOpen = serverCopy.current;
+    const serverRead = isDevelopment
+      ? loadServerNovel(roomIdRef.current).catch(() => {
+          if (active) setSyncReadFailed(true);
+          return null;
+        })
+      : null;
+    function checkServer(missingVersion?: string) {
+      void serverRead?.then((server) => {
+        if (
+          !active ||
+          serverSync.current ||
+          serverCopy.current !== serverAtOpen
+        )
+          return;
+        serverCopy.current = server;
+        const current = latest.current;
+        const status = novelSyncStatus(current, server, exportNovel(current));
+        setMissingLocal(
+          Boolean(
+            missingVersion &&
+              storageVersion.current === missingVersion &&
+              server?.text.trim(),
+          ),
+        );
+        setSyncPrompt(status.kind === "diverged" ? status.reason : null);
+        setServerSynced(status.kind === "match");
+      });
+    }
     if (skipInitialLoad.current) {
       skipInitialLoad.current = false;
-      // 延后清预热，避免 React Strict Mode 重挂载时又变回骨架屏。
-      const releasePrimed = window.setTimeout(() => {
-        clearPrimedEmptyNovel(key);
-      }, 0);
-      if (isDevelopment) {
-        void loadServerNovel(roomIdRef.current).then(
-          (server) => {
-            if (!active) return;
-            serverCopy.current = server;
-            const status = novelSyncStatus(
-              latest.current,
-              server,
-              exportNovel(latest.current),
-            );
-            setSyncPrompt(status.kind === "diverged" ? status.reason : null);
-            setServerSynced(status.kind === "match");
-          },
-          () => {
-            if (active) setSyncReadFailed(true);
-          },
-        );
-      }
+      clearPrimedEmptyNovel(key);
+      checkServer();
       void flushSavedChapterHistory(key).then(
         () => {
           if (active) setChapterHistoryError("");
@@ -215,30 +272,17 @@ export function useNovelStorage(
       );
       return () => {
         active = false;
-        window.clearTimeout(releasePrimed);
       };
     }
-    Promise.all([
-      novels.get(key),
-      isDevelopment
-        ? loadServerNovel(roomIdRef.current).catch(() => {
-            if (active) setSyncReadFailed(true);
-            return null;
-          })
-        : null,
-    ])
-      .then(async ([saved, server]) => {
+    loadVersionedNovel(key)
+      .then(async (saved) => {
         if (!active) return;
         let novel = saved?.novel ?? createNovel(configRef.current);
-        const serverHasText = Boolean(server?.text.trim());
-        // 仅当本机没有记录、但服务器已有正文时，才提示可能在其他设备写过。
-        // 新建/模板派生的空书应静默建立本机存档，不误导用户去「导入」。
-        setMissingLocal(!saved && serverHasText);
+        let missingVersion: string | undefined;
         setLineage(saved?.lineage ?? []);
         storageVersion.current = saved?.version;
         previousRef.current = saved?.previous;
         setHasLocalBackup(Boolean(saved?.previous));
-        serverCopy.current = server;
         if (!saved) {
           const version = crypto.randomUUID();
           const seeded = {
@@ -246,9 +290,10 @@ export function useNovelStorage(
             updatedAt: novel.updatedAt ?? Date.now(),
           };
           try {
-            await novels.add({ key, novel: seeded, version });
+            await createNovelRecord({ key, novel: seeded, version });
             if (!active) return;
             novel = seeded;
+            missingVersion = version;
             storageVersion.current = version;
           } catch {
             const raced = await novels.get(key);
@@ -262,24 +307,11 @@ export function useNovelStorage(
             setMissingLocal(false);
           }
         }
-        const status = novelSyncStatus(novel, server, exportNovel(novel));
-        if (
-          status.kind === "match" &&
-          (novel.updatedAt !== status.updatedAt ||
-            novel.syncedAt !== status.updatedAt)
-        ) {
-          novel = {
-            ...novel,
-            updatedAt: status.updatedAt,
-            syncedAt: status.updatedAt,
-          };
-        }
         if (!active) return;
         latest.current = novel;
         committed.current = novel;
         setNovel(novel);
-        setSyncPrompt(status.kind === "diverged" ? status.reason : null);
-        setServerSynced(status.kind === "match");
+        checkServer(missingVersion);
         const restored = await backup.read();
         if (!active) return;
         let restoredEditor = false;
@@ -366,6 +398,9 @@ export function useNovelStorage(
       backupPrevious = false,
       restoreCheckpoint = false,
       chapterLineage,
+      versionLabel,
+      restoredLineage,
+      inputOnly,
       expectedNovel,
       archiveChapterId,
       historyCommit,
@@ -375,6 +410,9 @@ export function useNovelStorage(
       backupPrevious?: boolean;
       restoreCheckpoint?: boolean;
       chapterLineage?: ChapterLineage[];
+      inputOnly?: boolean;
+      versionLabel?: string;
+      restoredLineage?: ChapterLineage[];
       expectedNovel?: Novel;
       archiveChapterId?: string;
       historyCommit?: HistoryCommit;
@@ -402,13 +440,18 @@ export function useNovelStorage(
         { key, novel: next, previous, version },
         {
           expectedVersion: storageVersion.current,
+          versionLabel,
+          restoredLineage,
+          inputOnly,
           chapterLineage,
           archiveChapterId,
           historyCommit,
           isCurrent: () => !expectedNovel || expectedNovel === latest.current,
         },
       );
-      if (chapterLineage?.length && nextLineage) setLineage(nextLineage);
+      if ((chapterLineage?.length || restoredLineage) && nextLineage)
+        setLineage(nextLineage);
+      if (next.chapters.length) setShowQuickStarts(false);
       committed.current = next;
       storageVersion.current = version;
       previousRef.current = previous;
@@ -416,7 +459,7 @@ export function useNovelStorage(
       setMissingLocal(false);
       if (persistFirst) publish();
       if (latest.current === next) setSaving(false);
-      if (archiveChapterId) {
+      if (archiveChapterId || historyCommit) {
         await flushSavedChapterHistory(key).then(
           () => setChapterHistoryError(""),
           () => setChapterHistoryError(chapterHistoryWriteError),
@@ -439,12 +482,15 @@ export function useNovelStorage(
   function updateChapterGoal(chapterGoal: string) {
     const current = latest.current;
     if (current.chapterGoal === chapterGoal) return Promise.resolve(true);
-    return update({ ...current, chapterGoal });
+    return update(
+      { ...current, chapterGoal },
+      { versionLabel: "复用续写要求" },
+    );
   }
   function renameChapter(chapterId: string, title: string) {
     const next = renameStoredChapter(latest.current, chapterId, title);
     if (!next || next === latest.current) return Promise.resolve(true);
-    return update(next);
+    return update(next, { versionLabel: "重命名章节" });
   }
   function updateContext(
     context: NovelWritingContext | Pick<NovelWritingContext, "title">,
@@ -455,7 +501,11 @@ export function useNovelStorage(
       if (generating.current || saving) return Promise.resolve(false);
       return update(
         { ...current, title: context.title },
-        { persistFirst: true, expectedNovel: current },
+        {
+          persistFirst: true,
+          expectedNovel: current,
+          versionLabel: "重命名小说",
+        },
       );
     }
     return update(
@@ -463,7 +513,11 @@ export function useNovelStorage(
         ...current,
         ...novelWritingContext(context),
       },
-      { persistFirst: true },
+      {
+        persistFirst: true,
+        expectedNovel: current,
+        versionLabel: "修改创作设定",
+      },
     );
   }
 
@@ -501,6 +555,7 @@ export function useNovelStorage(
     ready,
     /** 刚创建的空存档：无需等生成任务检查，可直接进空状态。 */
     assumeIdle: Boolean(initialEmpty),
+    showQuickStarts,
     loadFailed: loadStatus === "failed",
     saving,
     syncPrompt,
@@ -508,6 +563,35 @@ export function useNovelStorage(
     hasLocalBackup,
     saveToServer: () => saveNovelToServer(syncHost),
     syncFromServer: () => syncNovelFromServer(syncHost),
+    async restoreBookVersion(number: number) {
+      const current = latest.current;
+      if (generating.current || saving || serverSync.current)
+        throw new Error("请等待当前操作结束。");
+      const snapshot = await readBookVersion(key, number);
+      const server = serverCopy.current;
+      const matchesServer =
+        server && exportNovel(snapshot.novel) === server.text;
+      if (
+        generating.current ||
+        serverSync.current ||
+        !(await update(
+          {
+            ...snapshot.novel,
+            updatedAt: matchesServer ? server.updatedAt : Date.now(),
+            syncedAt: matchesServer ? server.updatedAt : current.syncedAt,
+          },
+          {
+            persistFirst: true,
+            expectedNovel: current,
+            restoredLineage: snapshot.lineage,
+            restoreCheckpoint: true,
+            backupPrevious: true,
+            versionLabel: `恢复至 V${number}`,
+          },
+        ))
+      )
+        throw new Error("恢复未完成，请核对当前作品后重试。");
+    },
     restoreLocalBackup: () => restoreNovelBackup(syncHost),
     draftBackupFailed,
     backup,

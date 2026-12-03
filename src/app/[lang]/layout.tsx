@@ -11,6 +11,7 @@ import {
   type PageLangParam,
 } from "@/lib/i18n/appRouterI18n";
 import { locales } from "@/lib/i18n/locales";
+import { siteFavicons } from "@/lib/site";
 import "@/styles/globals.css";
 import { LocatorRuntime } from "@/components/locator-runtime";
 import { PageFade } from "@/components/page-transition/page-fade";
@@ -35,6 +36,7 @@ export async function generateMetadata(props: PageLangParam) {
       msg`A mischievous five-year-old who turns everyday life into an adventure.`,
     ),
     applicationName: siteName,
+    icons: siteFavicons,
   };
 }
 

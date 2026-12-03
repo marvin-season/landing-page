@@ -106,14 +106,6 @@ test("plot edits require adjacent chapters and treat the selection in book order
       /两个相邻/,
     );
   }
-  assert.throws(
-    () => preparePlotEdit(config, novel, ["b", "c"], "stitch", " "),
-    /剧情要求/,
-  );
-  assert.throws(
-    () => preparePlotEdit(config, novel, ["b", "c"], "insert", ""),
-    /剧情要求/,
-  );
   const edit = preparePlotEdit(config, novel, ["c", "b"], "merge", "");
   assert.ok(edit.mode === "merge");
   assert.deepEqual(
@@ -125,6 +117,53 @@ test("plot edits require adjacent chapters and treat the selection in book order
     () => preparePlotEdit(config, novel, ["b", "c", "d"], "merge", ""),
     /填写正文/,
   );
+});
+
+test("merge limits the total source text to 16000 and the resulting chapter to 8000", () => {
+  const novel = book();
+  const ids = ["b", "c"];
+  for (const [first, second] of [
+    [8000, 8000],
+    [5000, 3000],
+  ]) {
+    novel.chapters[1].text = "甲".repeat(first);
+    novel.chapters[2].text = "乙".repeat(second);
+    const edit = preparePlotEdit(config, novel, ids, "merge", "");
+    assert.equal(
+      readPlotDraft(edit, "文".repeat(8000)).chapters[0].text.length,
+      8000,
+    );
+    assert.throws(() => readPlotDraft(edit, "文".repeat(8001)), /8000/);
+  }
+  novel.chapters[3].text = "丙".repeat(8000);
+  preparePlotEdit(config, novel, [...ids, "d"], "merge", "");
+  novel.chapters[2].text += "字";
+  assert.throws(
+    () => preparePlotEdit(config, novel, [...ids, "d"], "merge", ""),
+    /16000/,
+  );
+});
+
+test("plot edits accept empty and whitespace-only writing instructions", () => {
+  const novel = book();
+  for (const input of ["", "  \n "]) {
+    for (const mode of ["merge", "split", "stitch", "insert"] as const) {
+      const ids = mode === "split" ? ["b"] : ["b", "c"];
+      const { prompt } = preparePlotEdit(config, novel, ids, mode, input);
+      const { task } = JSON.parse(prompt);
+      assert.equal(
+        task.requirements,
+        mode === "insert"
+          ? "补写一章，保留前后章节的既有剧情和伏笔。"
+          : undefined,
+      );
+    }
+    const opening = preparePlotEdit(config, novel, ["a"], "insert", input);
+    assert.equal(
+      JSON.parse(opening.prompt).task.requirements,
+      "根据世界设定与大纲创作开篇。",
+    );
+  }
 });
 
 test("stitch changes only the transition and keeps both chapter IDs and titles", () => {

@@ -57,13 +57,13 @@ export function ChapterReading({
   }
 
   return (
-    <article className="flex flex-col gap-4 pb-8 motion-safe:animate-in motion-safe:fade-in-0 motion-safe:slide-in-from-bottom-1 motion-safe:duration-200 motion-safe:ease-out">
-      <div className="flex flex-wrap items-center justify-between gap-2">
+    <article className="mx-auto flex w-full max-w-3xl xl:max-w-4xl flex-col gap-7 rounded-(--board-paper-radius) border border-(--board-line) bg-card px-4 pb-8 pt-6 shadow-(--board-paper-shadow) sm:gap-10 sm:px-12 sm:pt-10 motion-safe:animate-in motion-safe:fade-in-0 motion-safe:slide-in-from-bottom-1 motion-safe:duration-200 motion-safe:ease-out">
+      <header className="flex flex-wrap items-baseline justify-between gap-2 border-b border-foreground/25 pb-5">
         {editingTitle ? (
           <Input
             ref={titleInput}
             aria-label="章名"
-            className="h-auto max-w-xl font-serif text-xl"
+            className="h-auto font-book text-3xl md:text-4xl"
             maxLength={maxChapterTitleLength}
             value={titleDraft}
             onChange={(event) => setTitleDraft(event.target.value)}
@@ -82,10 +82,13 @@ export function ChapterReading({
             }}
           />
         ) : (
-          <h3 ref={heading} className="font-serif text-xl">
+          <h3
+            ref={heading}
+            className="min-w-0 font-book text-3xl leading-snug sm:text-4xl"
+          >
             <button
               type="button"
-              className="rounded-sm px-1 -mx-1 text-left enabled:hover:bg-muted/60 disabled:cursor-default"
+              className="max-w-full wrap-anywhere rounded-sm px-1 -mx-1 text-left enabled:hover:bg-(--board-hover) disabled:cursor-default"
               disabled={renameDisabled || !onRename}
               title={renameDisabled ? undefined : "修改章名"}
               onClick={() => {
@@ -103,9 +106,12 @@ export function ChapterReading({
             已应用润色
           </span>
         ) : null}
-      </div>
+      </header>
+      <MarkdownProse className="min-w-0 wrap-break-word font-book text-[1.0625rem] leading-[1.95] text-foreground sm:text-lg sm:leading-[1.95] prose-p:my-4 [&_[data-rewrite-mark]]:bg-emerald-400/30 [&_[data-rewrite-mark]]:text-inherit">
+        {content}
+      </MarkdownProse>
       {brief ? (
-        <div className="flex flex-col gap-2 rounded-md border border-border/70 bg-muted/40 px-3 py-2">
+        <div className="flex flex-col gap-2 rounded-sm border-l-2 border-(--board-line) bg-(--board-note) p-4">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <p className="text-xs font-medium text-muted-foreground">
               本章要求
@@ -114,7 +120,7 @@ export function ChapterReading({
               <Button
                 type="button"
                 size="sm"
-                variant="outline"
+                variant="ghost"
                 disabled={reuseDisabled}
                 onClick={() => onReuseBrief(brief)}
               >
@@ -122,14 +128,11 @@ export function ChapterReading({
               </Button>
             ) : null}
           </div>
-          <p className="whitespace-pre-wrap text-sm leading-6">{brief}</p>
+          <p className="wrap-anywhere whitespace-pre-wrap text-sm leading-6 text-muted-foreground">
+            {brief}
+          </p>
         </div>
       ) : null}
-      <div>
-        <MarkdownProse className="[&_[data-rewrite-mark]]:bg-emerald-400/30 [&_[data-rewrite-mark]]:text-inherit">
-          {content}
-        </MarkdownProse>
-      </div>
     </article>
   );
 }

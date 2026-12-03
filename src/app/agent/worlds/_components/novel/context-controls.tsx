@@ -18,7 +18,7 @@ import {
   Input,
   Progress,
 } from "@landing-page/design-system";
-import { LoaderCircle, Minimize2, Square } from "lucide-react";
+import { Minimize2, Square } from "lucide-react";
 import { useId, useMemo, useState } from "react";
 import { UnifiedMarkdown } from "@/components/ui/unified-markdown";
 import type { WorldRoom } from "@/lib/group-chat/model";
@@ -34,6 +34,7 @@ import {
 } from "./context-compression";
 import { chapterPrompt, novelCheckpointCount } from "./model";
 import { localActionHint, NovelActionButton } from "./novel-action-tooltip";
+import { NovelWaitingDots } from "./novel-waiting-dots";
 import type { useNovel } from "./use-novel";
 
 const number = new Intl.NumberFormat("zh-CN");
@@ -52,6 +53,7 @@ export function ContextControls({
     | "busy"
     | "error"
     | "compressing"
+    | "compressionText"
     | "compressContext"
     | "stop"
     | "checkpointCandidate"
@@ -82,14 +84,12 @@ export function ContextControls({
   const canCompress = chapterCount > 0 && room.status !== "ended";
   const pending = writer.busy;
   return (
-    <Dialog
-      open={open}
-      onOpenChange={(next) => {
-        if (pending) return;
-        onOpenChange(next);
-      }}
-    >
-      <DialogContent className="gap-0" onCloseAutoFocus={onCloseAutoFocus}>
+    <Dialog open={open} onOpenChange={onOpenChange}>
+      <DialogContent
+        data-worlds-panel=""
+        className="gap-0"
+        onCloseAutoFocus={onCloseAutoFocus}
+      >
         <DialogHeader className="shrink-0 border-b border-border pr-12">
           <DialogTitle>续写上下文</DialogTitle>
           <DialogDescription>书末续写</DialogDescription>
@@ -171,11 +171,14 @@ export function ContextControls({
             </fieldset>
           ) : null}
           {writer.compressing ? (
-            <p className="flex items-center gap-2 text-sm text-muted-foreground">
-              <LoaderCircle className="size-4 animate-spin" />
+            <div className="flex items-center gap-2 text-sm text-muted-foreground">
+              {!writer.compressionText && <NovelWaitingDots />}
               正在压缩模型上下文…
-            </p>
+            </div>
           ) : null}
+          {writer.compressing && writer.compressionText && (
+            <UnifiedMarkdown content={writer.compressionText} hasNextChunk />
+          )}
           {writer.error ? (
             <Alert>
               <AlertDescription>{writer.error}</AlertDescription>

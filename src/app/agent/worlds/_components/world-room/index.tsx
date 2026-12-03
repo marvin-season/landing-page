@@ -310,32 +310,34 @@ export function WorldRoomView({ roomId }: { roomId: string }) {
           !settingsHintDismissed &&
           !room.sourceTemplateId &&
           isStandaloneNovelPlaceholder(loaded.config) ? (
-            <Alert className="rounded-none border-x-0 border-t-0">
-              <AlertDescription className="flex flex-wrap items-center justify-between gap-2">
-                <span>
-                  {novelChapterStatus?.count
-                    ? "当前使用默认设定，可以完善世界与角色，或从正文更新。"
-                    : "当前使用默认设定，可以直接写第一章，也可以先完善世界与角色。"}
-                </span>
-                <span className="flex shrink-0 items-center gap-2">
-                  <Button
-                    size="sm"
-                    variant="outline"
-                    disabled={running || novelBusy || actionPending}
-                    onClick={() => void edit()}
-                  >
-                    去设定
-                  </Button>
-                  <Button
-                    size="sm"
-                    variant="ghost"
-                    onClick={dismissSettingsHint}
-                  >
-                    知道了
-                  </Button>
-                </span>
-              </AlertDescription>
-            </Alert>
+            <div className="mx-auto w-full max-w-5xl xl:max-w-7xl px-5 pt-1 sm:px-8">
+              <Alert className="mx-auto max-w-2xl xl:max-w-4xl rounded-(--board-paper-radius) border-(--board-line) bg-card px-4 py-3 sm:px-5">
+                <AlertDescription className="flex flex-col items-start gap-2 leading-6 sm:flex-row sm:items-center sm:justify-between sm:gap-4">
+                  <span>
+                    {novelChapterStatus?.count
+                      ? "当前使用默认设定，可以完善世界与角色，或从正文更新。"
+                      : "当前使用默认设定，可以直接写第一章，也可以先完善世界与角色。"}
+                  </span>
+                  <span className="flex shrink-0 items-center gap-1">
+                    <Button
+                      size="sm"
+                      variant="outline"
+                      disabled={running || novelBusy || actionPending}
+                      onClick={() => void edit()}
+                    >
+                      去设定
+                    </Button>
+                    <Button
+                      size="sm"
+                      variant="ghost"
+                      onClick={dismissSettingsHint}
+                    >
+                      知道了
+                    </Button>
+                  </span>
+                </AlertDescription>
+              </Alert>
+            </div>
           ) : null}
           {novelMode && chat.error ? (
             <Alert>
@@ -349,12 +351,6 @@ export function WorldRoomView({ roomId }: { roomId: string }) {
                   className="relative isolate flex min-h-0 flex-1 flex-col"
                   inert={actionPending}
                 >
-                  <div
-                    aria-hidden="true"
-                    className="pointer-events-none absolute inset-0 -z-10 overflow-hidden"
-                  >
-                    {/* <div className="absolute inset-4 scale-70 bg-[url('/images/18/nekocosplay/01-go-play-yeri.webp')] bg-cover bg-top opacity-15 blur-xs" /> */}
-                  </div>
                   <NovelPanel
                     key={room.id}
                     room={room}
@@ -421,7 +417,7 @@ export function WorldRoomView({ roomId }: { roomId: string }) {
               )}
             </div>
             {notesSidebarOpen ? (
-              <aside className="hidden w-80 shrink-0 overflow-y-auto border-l border-border px-4 py-5 xl:block">
+              <aside className="my-3 mr-3 hidden w-72 shrink-0 overflow-y-auto rounded-xl border border-(--board-line) bg-card px-4 py-5 shadow-sm xl:block">
                 <WorldNotes
                   room={room}
                   onMention={novelMode ? undefined : addMention}

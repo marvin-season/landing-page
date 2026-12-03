@@ -17,7 +17,6 @@ import {
   Combine,
   Link2,
   ListPlus,
-  LoaderCircle,
   Scissors,
   Square,
   WandSparkles,
@@ -35,8 +34,11 @@ import {
   plotHint,
   stopGenerationHint,
 } from "./novel-action-tooltip";
+import { NovelWaitingDots } from "./novel-waiting-dots";
 import {
   canSplitChapter,
+  maxMergeSourceLength,
+  mergeSourceLength,
   type PlotMode,
   type PlotSelection,
   resolveChapterRange,
@@ -70,6 +72,8 @@ export function PlotSheet({
   onCloseAutoFocus: (event: Event) => void;
   writer: Pick<
     ReturnType<typeof useNovel>,
+    | "preview"
+    | "activePlotMode"
     | "editPlot"
     | "applyPlot"
     | "discardRewrite"
@@ -129,11 +133,15 @@ export function PlotSheet({
       : explicitSelection;
   const range = resolveChapterRange(chapters, selected);
   const selectedCount = range?.chapters.length ?? 0;
+  const sourceLength =
+    mode === "merge" && range ? mergeSourceLength(range.chapters) : 0;
   const hasValidRange =
     range &&
     (splitting
       ? selectedCount === 1 && canSplitChapter(range.chapters[0].text)
-      : (mode === "merge" ? selectedCount >= 2 : selectedCount === 2) &&
+      : (mode === "merge"
+          ? selectedCount >= 2 && sourceLength <= maxMergeSourceLength
+          : selectedCount === 2) &&
         range.chapters.every(({ text }) => text.trim()));
   const target: PlotSelection | null =
     atStart && firstChapter
@@ -141,7 +149,6 @@ export function PlotSheet({
       : hasValidRange
         ? range.chapters.map(({ id }) => id)
         : null;
-  const requiresInstructions = mode === "stitch" || mode === "insert";
   const splitChapter =
     splitting && range?.chapters.length === 1 ? range.chapters[0] : undefined;
   const splitOffset =
@@ -153,18 +160,8 @@ export function PlotSheet({
       splitChapter.text.slice(splitOffset).trim(),
   );
   const canStart = Boolean(
-    target &&
-      (splitting && manualSplit
-        ? validSplitPoint
-        : !requiresInstructions || requirements.trim()),
+    target && (!splitting || !manualSplit || validSplitPoint),
   );
-  const sourceLength =
-    mode === "merge"
-      ? (range?.chapters.reduce(
-          (sum, chapter) => sum + chapter.text.length,
-          0,
-        ) ?? 0)
-      : 0;
 
   useEffect(() => {
     if (!restored) return;
@@ -208,14 +205,22 @@ export function PlotSheet({
     <Dialog
       open={open}
       onOpenChange={(next) => {
-        if (!next && !writer.busy && !applying) {
+        if (!next && !applying) {
+          if (writer.busy) {
+            onOpenChange(false);
+            return;
+          }
           if (draft && !window.confirm("剧情草稿尚未应用，确定丢弃吗？"))
             return;
           close();
         }
       }}
     >
-      <DialogContent className="gap-0" onCloseAutoFocus={onCloseAutoFocus}>
+      <DialogContent
+        data-worlds-panel=""
+        className="gap-0"
+        onCloseAutoFocus={onCloseAutoFocus}
+      >
         <DialogHeader className="shrink-0 border-b border-border pr-12 py-3">
           <DialogTitle>剧情整理</DialogTitle>
           <DialogDescription className="sr-only">
@@ -236,7 +241,7 @@ export function PlotSheet({
               );
           }}
         >
-          {!draft ? (
+          {!draft && !writer.busy ? (
             <>
               <fieldset disabled={locked}>
                 <legend className="sr-only">整理方式</legend>
@@ -351,7 +356,13 @@ export function PlotSheet({
                         size="icon"
                         variant={active ? "default" : "outline"}
                         className="h-8 w-full min-w-0 rounded-md px-1 text-xs tabular-nums"
-                        disabled={!available}
+                        disabled={
+                          !available ||
+                          (mode === "merge" &&
+                            !active &&
+                            sourceLength + chapter.text.length >
+                              maxMergeSourceLength)
+                        }
                         aria-disabled={insideRange || undefined}
                         aria-pressed={active}
                         aria-label={`第 ${index + 1} 章：${chapter.title}`}
@@ -426,7 +437,7 @@ export function PlotSheet({
                     className="text-xs font-medium"
                   >
                     {splitting ? "本次拆分要求" : "本次写作要求"}
-                    {requiresInstructions ? " *" : "（选填）"}
+                    （选填）
                   </label>
                   <Textarea
                     id={requirementsId}
@@ -434,7 +445,6 @@ export function PlotSheet({
                     onChange={(event) => setRequirements(event.target.value)}
                     maxLength={4000}
                     rows={2}
-                    required={requiresInstructions}
                   />
                   <div className="self-start">
                     <NovelThinkingHistoryButton />
@@ -444,22 +454,29 @@ export function PlotSheet({
               {mode === "merge" ? (
                 <Alert className="px-2 py-1.5">
                   <AlertDescription className="text-xs">
-                    仅合并为一章，最多{" "}
-                    {maxChapterLength.toLocaleString("zh-CN")}{" "}
-                    字，正文可能大幅缩短。
+                    所选正文合计最多{" "}
+                    {maxMergeSourceLength.toLocaleString("zh-CN")}{" "}
+                    字，合并为一章后最多{" "}
+                    {maxChapterLength.toLocaleString("zh-CN")} 字。
                   </AlertDescription>
                 </Alert>
               ) : null}
             </>
           ) : null}
           {writer.busy ? (
-            <p
+            <div
               role="status"
               className="flex items-center gap-2 text-sm text-muted-foreground"
             >
-              <LoaderCircle className="size-4 animate-spin motion-reduce:animate-none" />
+              {!writer.preview && <NovelWaitingDots />}
               正在生成剧情草稿…
-            </p>
+            </div>
+          ) : null}
+          {writer.busy &&
+          writer.preview &&
+          (writer.activePlotMode === "merge" ||
+            writer.activePlotMode === "insert") ? (
+            <UnifiedMarkdown content={writer.preview} hasNextChunk />
           ) : null}
           {draft ? (
             <div className="flex flex-col gap-3">
@@ -511,19 +528,30 @@ export function PlotSheet({
         </form>
         <DialogFooter className="shrink-0 border-t border-border flex-row flex-wrap justify-end px-3 py-2">
           {writer.busy ? (
-            <NovelActionButton
-              hint={stopGenerationHint}
-              type="button"
-              size="sm"
-              variant="outline"
-              onClick={writer.stop}
-            >
-              <Square data-icon="inline-start" />
-              停止生成
-            </NovelActionButton>
+            <>
+              <Button
+                type="button"
+                size="sm"
+                variant="ghost"
+                onClick={() => onOpenChange(false)}
+              >
+                返回阅读
+              </Button>
+              <NovelActionButton
+                hint={stopGenerationHint}
+                type="button"
+                size="sm"
+                variant="outline"
+                onClick={writer.stop}
+              >
+                <Square data-icon="inline-start" />
+                停止生成
+              </NovelActionButton>
+            </>
           ) : draft ? (
             <>
               <NovelActionButton
+                data-worlds-danger=""
                 hint={localActionHint("丢弃本次整理生成的草稿，保留原章节。")}
                 type="button"
                 size="sm"
