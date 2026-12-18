@@ -1,8 +1,17 @@
 "use client";
 
-import { Button } from "@landing-page/design-system";
+import {
+  Button,
+  Dialog,
+  DialogClose,
+  DialogDescription,
+  DialogOverlay,
+  DialogPopup,
+  DialogPortal,
+  DialogTitle,
+  DialogTrigger,
+} from "@landing-page/design-system";
 import { Trans, useLingui } from "@lingui/react/macro";
-import * as Dialog from "@radix-ui/react-dialog";
 import { Smartphone, X } from "lucide-react";
 import {
   createContext,
@@ -103,8 +112,8 @@ export function InstallButton() {
   }
 
   return (
-    <Dialog.Root open={open} onOpenChange={setOpen}>
-      <Dialog.Trigger asChild>
+    <Dialog open={open} onOpenChange={setOpen}>
+      <DialogTrigger asChild>
         <Button
           type="button"
           variant="outline"
@@ -117,15 +126,15 @@ export function InstallButton() {
           <Smartphone className="size-4" aria-hidden="true" />
           <Trans>安装应用</Trans>
         </Button>
-      </Dialog.Trigger>
-      <Dialog.Portal>
-        <Dialog.Overlay className="fixed inset-0 z-110 bg-black/50" />
-        <Dialog.Content className="fixed top-1/2 left-1/2 z-110 max-h-[calc(100dvh-2rem)] w-[calc(100%-2rem)] max-w-sm -translate-x-1/2 -translate-y-1/2 overflow-auto overscroll-contain rounded-xl border bg-card p-4 text-foreground shadow-lg focus:outline-none">
+      </DialogTrigger>
+      <DialogPortal>
+        <DialogOverlay className="fixed inset-0 z-110 bg-black/50" />
+        <DialogPopup className="fixed top-1/2 left-1/2 z-110 max-h-[calc(100dvh-2rem)] w-[calc(100%-2rem)] max-w-sm -translate-x-1/2 -translate-y-1/2 overflow-auto overscroll-contain rounded-xl border bg-card p-4 text-foreground shadow-lg focus:outline-none">
           <div className="flex items-center justify-between gap-3">
-            <Dialog.Title className="text-base font-semibold">
+            <DialogTitle className="text-base font-semibold">
               <Trans>安装记露</Trans>
-            </Dialog.Title>
-            <Dialog.Close asChild>
+            </DialogTitle>
+            <DialogClose asChild>
               <Button
                 type="button"
                 variant="ghost"
@@ -135,11 +144,11 @@ export function InstallButton() {
               >
                 <X className="size-4" aria-hidden="true" />
               </Button>
-            </Dialog.Close>
+            </DialogClose>
           </div>
-          <Dialog.Description className="mt-2 text-sm text-muted-foreground">
+          <DialogDescription className="mt-2 text-sm text-muted-foreground">
             <Trans>添加到主屏幕后，可通过专属图标直接打开记账页面。</Trans>
-          </Dialog.Description>
+          </DialogDescription>
           <ul className="mt-4 space-y-3 text-sm">
             <li>
               <Trans>
@@ -163,8 +172,8 @@ export function InstallButton() {
               网站地址。首次联网完成离线准备后，可离线启动和记账；数据保存在本机，迁移设备或浏览器前请导出备份。
             </Trans>
           </p>
-        </Dialog.Content>
-      </Dialog.Portal>
-    </Dialog.Root>
+        </DialogPopup>
+      </DialogPortal>
+    </Dialog>
   );
 }

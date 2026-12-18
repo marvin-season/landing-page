@@ -1,5 +1,5 @@
+import { Slot } from "@landing-page/design-system";
 import { cn } from "@landing-page/utils";
-import { Slot } from "@radix-ui/react-slot";
 import type { ComponentProps } from "react";
 
 export function BookkeepingPage({

@@ -1,8 +1,16 @@
 "use client";
 
-import { Button } from "@landing-page/design-system";
+import {
+  Button,
+  Dialog,
+  DialogClose,
+  DialogDescription,
+  DialogOverlay,
+  DialogPopup,
+  DialogPortal,
+  DialogTitle,
+} from "@landing-page/design-system";
 import { Trans, useLingui } from "@lingui/react/macro";
-import * as Dialog from "@radix-ui/react-dialog";
 import { Camera, CheckCircle2, Pencil, RotateCcw, X } from "lucide-react";
 import Image from "next/image";
 import { useRef, useState } from "react";
@@ -141,27 +149,27 @@ export function OrderDetail({
           </Button>
         </div>
       </div>
-      <Dialog.Root
+      <Dialog
         open={previewPhoto !== null}
         onOpenChange={(open) => {
           if (!open) setPreviewPhoto(null);
         }}
       >
-        <Dialog.Portal>
-          <Dialog.Overlay className="fixed inset-0 z-110 bg-black/80" />
-          <Dialog.Content
+        <DialogPortal>
+          <DialogOverlay className="fixed inset-0 z-110 bg-black/80" />
+          <DialogPopup
             className="fixed top-1/2 left-1/2 z-110 flex max-h-[calc(100dvh-2rem)] w-[calc(100%-2rem)] max-w-4xl -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-xl bg-background p-2 pt-14 shadow-lg focus:outline-none"
             onCloseAutoFocus={(event) => {
               event.preventDefault();
               photoTriggerRef.current?.focus();
             }}
           >
-            <Dialog.Title className="absolute top-4 left-4 text-sm font-medium">
+            <DialogTitle className="absolute top-4 left-4 text-sm font-medium">
               <Trans>记录留存照片</Trans>
-            </Dialog.Title>
-            <Dialog.Description className="sr-only">
+            </DialogTitle>
+            <DialogDescription className="sr-only">
               <Trans>记录的照片大图，可按 Esc 或关闭按钮返回记录详情</Trans>
-            </Dialog.Description>
+            </DialogDescription>
             {previewPhoto ? (
               <Image
                 src={previewPhoto.dataUrl}
@@ -172,7 +180,7 @@ export function OrderDetail({
                 className="max-h-[calc(100dvh-7rem)] w-auto max-w-full object-contain"
               />
             ) : null}
-            <Dialog.Close asChild>
+            <DialogClose asChild>
               <Button
                 type="button"
                 variant="ghost"
@@ -182,10 +190,10 @@ export function OrderDetail({
               >
                 <X className="size-4" aria-hidden="true" />
               </Button>
-            </Dialog.Close>
-          </Dialog.Content>
-        </Dialog.Portal>
-      </Dialog.Root>
+            </DialogClose>
+          </DialogPopup>
+        </DialogPortal>
+      </Dialog>
     </>
   );
 }

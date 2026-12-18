@@ -1,7 +1,16 @@
 "use client";
 
+import {
+  Dialog,
+  DialogClose,
+  DialogDescription,
+  DialogOverlay,
+  DialogPopup,
+  DialogPortal,
+  DialogTitle,
+  DialogTrigger,
+} from "@landing-page/design-system";
 import { Trans, useLingui } from "@lingui/react/macro";
-import * as Dialog from "@radix-ui/react-dialog";
 import { X } from "lucide-react";
 import dynamic from "next/dynamic";
 import { type ReactElement, useState } from "react";
@@ -32,16 +41,16 @@ export function BusinessDayCalendar({
   const [open, setOpen] = useState(false);
 
   return (
-    <Dialog.Root open={open} onOpenChange={setOpen}>
-      <Dialog.Trigger asChild>{children}</Dialog.Trigger>
-      <Dialog.Portal>
-        <Dialog.Overlay className="fixed inset-0 z-110 bg-black/50" />
-        <Dialog.Content className="fixed top-1/2 left-1/2 z-110 max-h-[calc(100dvh-2rem)] w-[calc(100%-2rem)] max-w-sm -translate-x-1/2 -translate-y-1/2 overflow-auto overscroll-contain rounded-xl border bg-card p-4 text-foreground shadow-lg focus:outline-none">
+    <Dialog open={open} onOpenChange={setOpen}>
+      <DialogTrigger asChild>{children}</DialogTrigger>
+      <DialogPortal>
+        <DialogOverlay className="fixed inset-0 z-110 bg-black/50" />
+        <DialogPopup className="fixed top-1/2 left-1/2 z-110 max-h-[calc(100dvh-2rem)] w-[calc(100%-2rem)] max-w-sm -translate-x-1/2 -translate-y-1/2 overflow-auto overscroll-contain rounded-xl border bg-card p-4 text-foreground shadow-lg focus:outline-none">
           <div className="flex items-center justify-between gap-3">
-            <Dialog.Title className="text-base font-semibold">
+            <DialogTitle className="text-base font-semibold">
               <Trans>记账时段日历</Trans>
-            </Dialog.Title>
-            <Dialog.Close asChild>
+            </DialogTitle>
+            <DialogClose asChild>
               <CalendarControl
                 type="button"
                 variant="ghost"
@@ -51,14 +60,14 @@ export function BusinessDayCalendar({
               >
                 <X className="size-4" aria-hidden="true" />
               </CalendarControl>
-            </Dialog.Close>
+            </DialogClose>
           </div>
-          <Dialog.Description className="mt-1 text-xs text-muted-foreground">
+          <DialogDescription className="mt-1 text-xs text-muted-foreground">
             <Trans>选择日期查看记录 · 记账时段 06:00 至次日 03:00</Trans>
-          </Dialog.Description>
+          </DialogDescription>
           {open ? <CalendarContent day={day} /> : null}
-        </Dialog.Content>
-      </Dialog.Portal>
-    </Dialog.Root>
+        </DialogPopup>
+      </DialogPortal>
+    </Dialog>
   );
 }

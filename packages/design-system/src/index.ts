@@ -1,4 +1,5 @@
 // biome-ignore lint/performance/noBarrelFile: package public API entrypoint.
+export { Slot } from "@radix-ui/react-slot";
 export { toast } from "sonner";
 export { Alert, AlertDescription, AlertTitle } from "./alert";
 export { Button, type ButtonProps, buttonVariants } from "./button";
@@ -26,6 +27,9 @@ export {
   DialogDescription,
   DialogFooter,
   DialogHeader,
+  DialogOverlay,
+  DialogPopup,
+  DialogPortal,
   DialogTitle,
   DialogTrigger,
 } from "./dialog";

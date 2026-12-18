@@ -62,12 +62,6 @@ importers:
       '@mastra/observability':
         specifier: 1.1.0
         version: 1.1.0(@mastra/core@1.1.0(@cfworker/json-schema@4.1.1)(zod-to-json-schema@3.25.2(zod@4.6.2))(zod@4.6.2))
-      '@radix-ui/react-dialog':
-        specifier: ^1.1.23
-        version: 1.1.23(@types/react-dom@19.3.0(@types/react@19.3.0))(@types/react@19.3.0)(react-dom@19.3.0(react@19.3.0))(react@19.3.0)
-      '@radix-ui/react-slot':
-        specifier: ^1.3.3
-        version: 1.3.3(@types/react@19.3.0)(react@19.3.0)
       '@tanstack/react-query':
         specifier: ^5.102.8
         version: 5.102.8(react@19.3.0)

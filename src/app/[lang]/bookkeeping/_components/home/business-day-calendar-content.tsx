@@ -1,7 +1,7 @@
 "use client";
 
+import { DialogClose } from "@landing-page/design-system";
 import { Trans, useLingui } from "@lingui/react/macro";
-import * as Dialog from "@radix-ui/react-dialog";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { useEffect, useState } from "react";
 import {
@@ -149,7 +149,7 @@ export function CalendarContent({ day }: { day: string }) {
           const count = counts?.get(key) ?? 0;
           const selected = key === day;
           return (
-            <Dialog.Close key={dateKey} asChild>
+            <DialogClose key={dateKey} asChild>
               <CalendarDate
                 state={selected ? "selected" : count > 0 ? "recorded" : "empty"}
                 today={dateKey === today}
@@ -166,7 +166,7 @@ export function CalendarContent({ day }: { day: string }) {
                   </span>
                 </Link>
               </CalendarDate>
-            </Dialog.Close>
+            </DialogClose>
           );
         })}
       </div>
@@ -175,7 +175,7 @@ export function CalendarContent({ day }: { day: string }) {
           {error ??
             (counts ? t`有记录的日期显示记录数` : t`读取记账时段记录中…`)}
         </p>
-        <Dialog.Close asChild>
+        <DialogClose asChild>
           <CalendarControl
             asChild
             variant="ghost"
@@ -190,7 +190,7 @@ export function CalendarContent({ day }: { day: string }) {
               <Trans>回到当前时段</Trans>
             </Link>
           </CalendarControl>
-        </Dialog.Close>
+        </DialogClose>
       </div>
     </div>
   );
