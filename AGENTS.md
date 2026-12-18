@@ -10,9 +10,9 @@ Use `ni` from `@antfu/ni` instead of invoking `pnpm` directly. `ni` detects the 
 
 - `ni`: install dependencies, equivalent to `pnpm install` in this project.
 - `nci`: perform a frozen clean install, equivalent to `pnpm install --frozen-lockfile`.
-- `nr dev`: run the Next.js dev server on `http://localhost:3001`.
+- `nr dev`: run the Next.js dev server on `http://localhost:9000`.
 - `nr build`: create a production build.
-- `nr start`: serve the production build on port `3001`.
+- `nr start`: serve the production build on port `9000`.
 - `nr check`: run Biome checks.
 - `nr lint`: run `biome check --write` to lint, format, and organize imports.
 - `nr format`: format supported files with Biome.

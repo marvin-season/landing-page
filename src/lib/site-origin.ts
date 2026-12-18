@@ -5,7 +5,7 @@ export async function getSiteOrigin(): Promise<string> {
   const host = firstHeaderValue(
     headerList.get("x-forwarded-host") ?? headerList.get("host"),
   );
-  if (!host) return "http://localhost:3001";
+  if (!host) return "http://localhost:9000";
   const forwardedProto = firstHeaderValue(headerList.get("x-forwarded-proto"));
   const proto =
     forwardedProto ||

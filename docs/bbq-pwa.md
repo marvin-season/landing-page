@@ -52,7 +52,7 @@ nr test:bbq
 nr test:bookkeeping-pwa
 ```
 
-默认离线测试包含 8 项自动检查，另有 1 项需要运行中的生产服务，默认跳过。验证生产产物时，停止占用 3001 端口的开发服务，在一个终端运行：
+默认离线测试包含 8 项自动检查，另有 1 项需要运行中的生产服务，默认跳过。验证生产产物时，停止占用 9000 端口的开发服务，在一个终端运行：
 
 ```bash
 nr build
@@ -62,7 +62,7 @@ nr start
 另一个终端运行：
 
 ```bash
-BOOKKEEPING_PWA_TEST_ORIGIN=http://localhost:3001 nr test:bookkeeping-pwa
+BOOKKEEPING_PWA_TEST_ORIGIN=http://localhost:9000 nr test:bookkeeping-pwa
 ```
 
 该集成测试读取生成的 `public/bbq-pwa/sw.js`，从本机生产服务获取真实资源，分别安装中文、英文的缓存，然后模拟断网访问未打开过的记录网址。它使用 Node 中的 Worker/CacheStorage 测试环境，不会操作浏览器界面或用户的 IndexedDB。

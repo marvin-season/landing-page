@@ -63,7 +63,7 @@ ni
 nr dev
 ```
 
-开发服务默认在 [http://localhost:3001](http://localhost:3001)。
+开发服务默认在 [http://localhost:9000](http://localhost:9000)。
 
 也可以直接用 pnpm：
 

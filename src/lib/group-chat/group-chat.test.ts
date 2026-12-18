@@ -1187,10 +1187,10 @@ test("HTTP handlers enforce authentication, origin and ownership and stream a re
     path: string[],
     method = "GET",
     data?: unknown,
-    origin = "http://localhost:3001",
+    origin = "http://localhost:9000",
   ) =>
     handle(
-      new Request(`http://localhost:3001/api/group-chat/${path.join("/")}`, {
+      new Request(`http://localhost:9000/api/group-chat/${path.join("/")}`, {
         method,
         headers: { Origin: origin, "Content-Type": "application/json" },
         body: data === undefined ? undefined : JSON.stringify(data),
