@@ -29,8 +29,9 @@
 | **tRPC**                   | 类型安全 API   |
 | **next-auth**          | 5.0.0-beta.32，认证 |
 | **Zod**                    | 数据验证       |
-| **@mastra/libsql**         | LibSQL 数据库 |
-| **@libsql/client**         | Turso 账号表   |
+| **@mastra/libsql**         | Mastra 自己的 LibSQL 存储 |
+| **Prisma**                 | 应用表：账号、记账公告、小说额度 |
+| **@libsql/client**         | Prisma 的 Turso 驱动，以及开放世界存档 |
 
 
 ## UI 组件

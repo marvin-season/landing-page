@@ -1,0 +1,43 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../generated/prisma"
+}
+
+datasource db {
+  provider = "sqlite"
+}
+
+model AuthUser {
+  username     String @id
+  passwordHash String @map("password_hash")
+  role         String
+  updatedAt    String @map("updated_at")
+
+  @@map("auth_users")
+}
+
+model BookkeepingAnnouncement {
+  id          String @id
+  title       String
+  body        String
+  publishedAt String @map("published_at")
+  published   Int
+  pinned      Int    @default(0)
+  createdAt   String @map("created_at")
+  updatedAt   String @map("updated_at")
+  updatedBy   String @map("updated_by")
+
+  @@index([published, pinned(sort: Desc), publishedAt(sort: Desc), id(sort: Desc)], map: "bookkeeping_announcements_public_pinned")
+  @@index([pinned(sort: Desc), publishedAt(sort: Desc), id(sort: Desc)], map: "bookkeeping_announcements_timeline_pinned")
+  @@map("bookkeeping_announcements")
+}
+
+model NovelFingerprintQuota {
+  fingerprint String
+  day         String
+  chars       Int    @default(0)
+  updatedAt   String @map("updated_at")
+
+  @@id([fingerprint, day])
+  @@map("novel_fingerprint_quota")
+}

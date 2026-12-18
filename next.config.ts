@@ -25,6 +25,7 @@ if (process.env.NODE_ENV !== "production") {
 const nextConfig: NextConfig = {
   /* config options here */
   reactCompiler: true,
+  serverExternalPackages: ["@prisma/client", "@prisma/adapter-libsql"],
   transpilePackages: [
     "@landing-page/biz-ui",
     "@landing-page/design-system",

@@ -1,13 +1,16 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { createClient } from "@libsql/client";
+import { createMemoryPrisma } from "~/server/db/memory";
+import {
+  createNovelQuotaStore,
+  NovelQuotaError,
+} from "~/server/db/novel-quota";
 import { novelDailyCharLimit } from "./limits";
-import { createNovelQuotaStore, NovelQuotaError } from "./store";
 
 test("novel quota reserves input and rejects over-limit prompts", async (t) => {
-  const db = createClient({ url: ":memory:" });
+  const db = await createMemoryPrisma();
   t.after(() => db.close());
-  const quota = createNovelQuotaStore(() => db);
+  const quota = createNovelQuotaStore(() => db.prisma);
   const day = new Date("2026-03-27T12:00:00.000Z");
 
   const first = await quota.reserveInput("fp-guest-1", 4_000, day);
@@ -28,9 +31,9 @@ test("novel quota reserves input and rejects over-limit prompts", async (t) => {
 });
 
 test("novel quota resets on the next UTC day", async (t) => {
-  const db = createClient({ url: ":memory:" });
+  const db = await createMemoryPrisma();
   t.after(() => db.close());
-  const quota = createNovelQuotaStore(() => db);
+  const quota = createNovelQuotaStore(() => db.prisma);
 
   await quota.reserveInput(
     "fp-guest-2",

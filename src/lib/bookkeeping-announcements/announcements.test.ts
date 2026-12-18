@@ -1,19 +1,23 @@
 import assert from "node:assert/strict";
 import { afterEach, test } from "node:test";
-import { type Client, createClient } from "@libsql/client";
+import { createAnnouncementStore } from "~/server/db/announcements";
+import { createMemoryPrisma } from "~/server/db/memory";
 import { getBuiltinAnnouncements } from "./builtin";
 import { createAnnouncementHandlers } from "./http";
 import { listInputSchema } from "./model";
-import { createAnnouncementStore } from "./store";
 
-const clients: Client[] = [];
-afterEach(() => {
-  for (const client of clients.splice(0)) client.close();
+const opened: Array<{ close: () => Promise<void> }> = [];
+afterEach(async () => {
+  for (const db of opened.splice(0)) await db.close();
 });
-function setup() {
-  const db = createClient({ url: ":memory:" });
-  clients.push(db);
-  return { db, store: createAnnouncementStore(() => db) };
+async function setup() {
+  const memory = await createMemoryPrisma();
+  opened.push(memory);
+  return {
+    db: memory.client,
+    prisma: memory.prisma,
+    store: createAnnouncementStore(() => memory.prisma),
+  };
 }
 const input = {
   title: "公告",
@@ -25,7 +29,7 @@ const futureNow = "2090-01-01T00:00:00.000Z";
 const listInput = { cursor: null, q: "", locale: "zh", now: futureNow };
 
 test("merges built-ins with the database in pages of ten, including tied dates", async () => {
-  const { store } = setup();
+  const { store } = await setup();
   for (let i = 0; i < 25; i++)
     await store.save(
       {
@@ -61,7 +65,7 @@ test("merges built-ins with the database in pages of ten, including tied dates",
 });
 
 test("drafts and scheduled announcements are private, including forged future cursors", async () => {
-  const { db, store } = setup();
+  const { db, store } = await setup();
   const draft = await store.save({ ...input, published: false }, "admin");
   const scheduled = await store.save(
     { ...input, publishedAt: "2099-01-01T00:00:00.000Z" },
@@ -107,7 +111,7 @@ test("drafts and scheduled announcements are private, including forged future cu
 });
 
 test("snapshot excludes records created after the first page, including backdated inserts", async () => {
-  const { db, store } = setup();
+  const { db, store } = await setup();
   for (let i = 0; i < 12; i++) await store.save(input, "admin");
   const first = await store.list(listInput);
   assert.ok(first.nextCursor);
@@ -127,7 +131,7 @@ test("snapshot excludes records created after the first page, including backdate
 });
 
 test("search includes both sources and treats SQL wildcards as literal text", async () => {
-  const { store } = setup();
+  const { store } = await setup();
   await store.save({ ...input, title: "100%_完成" }, "admin");
   await store.save({ ...input, title: "10000完成" }, "admin");
   assert.equal((await store.list({ ...listInput, q: "%_" })).items.length, 1);
@@ -146,7 +150,7 @@ test("search includes both sources and treats SQL wildcards as literal text", as
 });
 
 test("validates writes, keeps built-ins immutable, and reports deleted records", async () => {
-  const { store } = setup();
+  const { store } = await setup();
   await assert.rejects(store.save({ ...input, title: " " }, "admin"));
   await assert.rejects(
     store.save({ ...input, publishedAt: "not a date" }, "admin"),
@@ -175,7 +179,7 @@ function request(
 
 for (const role of [null, "guest", "admin", "super_admin"]) {
   test(`admin API authorizes every operation for role ${role}`, async () => {
-    const { store } = setup();
+    const { store } = await setup();
     const routes = createAnnouncementHandlers({
       store,
       getActor: async () => (role ? { id: "person", role } : null),
@@ -206,7 +210,7 @@ for (const role of [null, "guest", "admin", "super_admin"]) {
 }
 
 test("rejects cross-origin writes and malformed payloads/cursors without exposing internals", async () => {
-  const { store } = setup();
+  const { store } = await setup();
   const routes = createAnnouncementHandlers({
     store,
     getActor: async () => ({ id: "admin", role: "admin" }),
@@ -260,7 +264,7 @@ test("rejects cross-origin writes and malformed payloads/cursors without exposin
 });
 
 test("public reads do not require auth and cannot mutate data", async () => {
-  const { store } = setup();
+  const { store } = await setup();
   const routes = createAnnouncementHandlers({
     store,
     getActor: async () => {
@@ -271,28 +275,26 @@ test("public reads do not require auth and cannot mutate data", async () => {
   assert.equal((await routes.publicList(request("POST", input))).status, 405);
 });
 
-test("migrates existing tables without changing records and can initialize repeatedly", async () => {
-  const { db, store } = setup();
-  await db.execute(`CREATE TABLE bookkeeping_announcements (
-    id TEXT PRIMARY KEY NOT NULL, title TEXT NOT NULL, body TEXT NOT NULL,
-    published_at TEXT NOT NULL, published INTEGER NOT NULL DEFAULT 0,
-    created_at TEXT NOT NULL, updated_at TEXT NOT NULL, updated_by TEXT NOT NULL
-  )`);
+test("reading an existing row does not rewrite it", async () => {
+  const { db, store, prisma } = await setup();
   const id = `db:${crypto.randomUUID()}`;
   await db.execute({
-    sql: "INSERT INTO bookkeeping_announcements VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
+    sql: `INSERT INTO bookkeeping_announcements
+      (id, title, body, published_at, published, pinned, created_at, updated_at, updated_by)
+      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`,
     args: [
       id,
       "旧公告",
       "保留内容",
       input.publishedAt,
       1,
+      0,
       input.publishedAt,
       input.publishedAt,
       "original-admin",
     ],
   });
-  for (const reader of [store, createAnnouncementStore(() => db)]) {
+  for (const reader of [store, createAnnouncementStore(() => prisma)]) {
     const page = await reader.list({ ...listInput, admin: true });
     assert.equal(page.items[0].id, id);
     assert.equal(page.items[0].pinned, false);
@@ -309,7 +311,7 @@ test("migrates existing tables without changing records and can initialize repea
 });
 
 test("pinned announcements span pages before newer regular and built-in announcements", async () => {
-  const { store } = setup();
+  const { store } = await setup();
   const pinnedIds = new Set<string>();
   for (let i = 0; i < 12; i++) {
     const saved = await store.save(
@@ -342,7 +344,7 @@ test("pinned announcements span pages before newer regular and built-in announce
 });
 
 test("pinning and unpinning preserve publication times and never publish private announcements", async () => {
-  const { store } = setup();
+  const { store } = await setup();
   const saved = await store.save({ ...input, pinned: true }, "admin");
   assert.equal((await store.list(listInput)).items[0].id, saved.id);
   await store.save({ ...input, pinned: false }, "admin", saved.id);

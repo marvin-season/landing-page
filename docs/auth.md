@@ -11,7 +11,7 @@
 | NextAuth 配置 | `src/auth.ts` | Credentials 登录、JWT session、导出 `auth` / `signIn` / `signOut` / `handlers` |
 | HTTP 入口 | `src/app/api/auth/[...nextauth]/route.ts` | 把 `handlers` 挂成 `GET` / `POST` |
 | 页面门闩 | `src/lib/page-auth.ts` + `src/proxy.ts` | 声明受保护路径；未登录时跳到对应语言的 `/auth?returnTo=...` |
-| 账号与角色 | `src/lib/auth-users/store.ts` | Turso `auth_users` 表：校验密码、读写角色 |
+| 账号与角色 | `server/db/auth-users.ts` | Turso `auth_users` 表：校验密码、读写角色 |
 
 `page-auth` **不创建 session**。它只决定「哪些页面要登录」以及「登录页 URL / 回跳是否安全」。
 
@@ -138,11 +138,11 @@ Agent 侧边栏与开放世界大厅顶栏（首页 / 我的作品 / 预设模�
 
 ## 6. 账号与角色
 
-存储：Turso，表 `auth_users`（`username` PK、`password_hash`、`role`、`updated_at`）。
+存储：Turso，表 `auth_users`（`username` PK、`password_hash`、`role`、`updated_at`）。Prisma 模型在 `prisma/schema.prisma`，客户端在 `server/db`。
 
-环境变量：`TURSO_DATABASE_URL`（必须）、`TURSO_DATABASE_AUTH_TOKEN`。缺 URL 时 store 抛 `storage_not_configured`；登录校验捕获后当作失败。
+环境变量：`TURSO_DATABASE_URL`（必须）、`TURSO_DATABASE_AUTH_TOKEN`。缺 URL 时 store 抛 `storage_not_configured`；登录校验捕获后当作失败。表结构用 `nr db:push` 同步到 Turso。
 
-空表时写入种子超级管理员：用户名 `marvin`，角色 `super_admin`。密码在 `src/lib/auth-users/store.ts` 的常量里，只用于首次初始化。
+空表时写入种子超级管理员：用户名 `marvin`，角色 `super_admin`。密码在 `server/db/auth-users.ts` 的常量里，只用于首次初始化。
 
 角色：
 
@@ -192,10 +192,10 @@ Admin 页面本身不调 `auth()`；靠 proxy 挡未登录访问。
 | `src/app/[lang]/auth/page.tsx` | 唯一登录页 |
 | `src/app/[lang]/auth/signin/page.tsx` | 兼容跳转 |
 | `src/app/[lang]/auth/resume/page.tsx` | 兼容跳转（默认回简历） |
-| `src/lib/auth-users/store.ts` | Turso 账号 CRUD / 校验 |
+| `server/db/auth-users.ts` | Turso 账号 CRUD / 校验 |
 | `src/lib/auth-users/roles.ts` | 角色枚举 |
 | `src/lib/auth-users/password.ts` | 密码哈希 |
-| `src/lib/novel-quota/` | 小说模式按浏览器指纹的每日字数额度（Turso） |
+| `src/lib/novel-quota/` | 小说额度规则；读写在 `server/db/novel-quota.ts` |
 | `server/trpc.ts` | tRPC session 上下文与 `protectedProcedure` |
 | `server/user/index.ts` | 用户列表与超级管理员写操作 |
 | `src/app/api/chat/route.ts` | 聊天流式接口的 session 校验 |

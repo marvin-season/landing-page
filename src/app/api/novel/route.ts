@@ -1,11 +1,11 @@
 import { after } from "next/server";
 import { auth } from "@/auth";
-import { getUserRole } from "@/lib/auth-users/store";
 import { createNovelHandlers } from "@/lib/group-chat/novel";
 import { createNovelRunStore } from "@/lib/group-chat/novel-run-store";
 import { getWorldDatabase, worldStore } from "@/lib/group-chat/store";
-import { novelQuotaStore } from "@/lib/novel-quota/store";
 import { mastra } from "~/mastra-server";
+import { getUserRole } from "~/server/db/auth-users";
+import { novelQuotaStore } from "~/server/db/novel-quota";
 
 export const runtime = "nodejs";
 export const maxDuration = 300;

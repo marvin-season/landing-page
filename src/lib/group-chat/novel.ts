@@ -12,7 +12,7 @@ import { providerError } from "@/lib/group-chat/provider";
 import { worldSessionId } from "@/lib/group-chat/session";
 import { novelFingerprintSchema } from "@/lib/novel-quota/fingerprint";
 import { isNovelQuotaExempt } from "@/lib/novel-quota/limits";
-import { NovelQuotaError, type NovelQuotaStore } from "@/lib/novel-quota/store";
+import { NovelQuotaError, type NovelQuotaStore } from "~/server/db/novel-quota";
 import { novelConversationMessages } from "./novel-conversation";
 import type {
   NovelRunPhase,

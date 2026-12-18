@@ -1,6 +1,6 @@
 import NextAuth from "next-auth";
 import Credentials from "next-auth/providers/credentials";
-import { verifyCredentials } from "@/lib/auth-users/store";
+import { verifyCredentials } from "~/server/db/auth-users";
 
 const nextAuth = NextAuth({
   providers: [

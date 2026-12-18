@@ -1,7 +1,7 @@
 import { auth } from "@/auth";
-import { getUserRole } from "@/lib/auth-users/store";
 import { createAnnouncementHandlers } from "@/lib/bookkeeping-announcements/http";
-import { announcementStore } from "@/lib/bookkeeping-announcements/store";
+import { announcementStore } from "~/server/db/announcements";
+import { getUserRole } from "~/server/db/auth-users";
 
 export const runtime = "nodejs";
 const handler = createAnnouncementHandlers({

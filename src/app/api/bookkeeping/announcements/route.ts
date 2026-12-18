@@ -1,5 +1,5 @@
 import { createAnnouncementHandlers } from "@/lib/bookkeeping-announcements/http";
-import { announcementStore } from "@/lib/bookkeeping-announcements/store";
+import { announcementStore } from "~/server/db/announcements";
 
 export const runtime = "nodejs";
 export const GET = createAnnouncementHandlers({

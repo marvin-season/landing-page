@@ -44,7 +44,7 @@ flowchart TB
 | `src/styles/` | 全局样式入口、主题（light / dark / shinchan / apple）与页面特征样式 |
 | `src/lib/` | 工具函数、i18n 封装、chat/stream、tRPC 客户端封装等 |
 | `src/locales/` | Lingui 编译产物与 `.po` 源（按语言分文件） |
-| `server/` | tRPC `appRouter` 及各子路由（user / model / thread） |
+| `server/` | tRPC `appRouter`，以及 `server/db` 里的 Prisma 数据访问 |
 | `mastra-server/` | Mastra 单例、agents、tools、storage |
 | `docs/` | 补充文档（i18n、技术栈、本文档等） |
 
@@ -118,7 +118,7 @@ flowchart TB
 ### 4.1 tRPC
 
 - **入口**：`src/app/api/trpc/[trpc]/route.ts` → `fetchRequestHandler` + `appRouter`。
-- **聚合路由**：`server/index.ts` 组合 `user`（Turso 账号列表与是否可管理 / 创建 / 改密）、`model`、`thread`。
+- **聚合路由**：`server/index.ts` 组合 `user`（Turso 账号列表与是否可管理 / 创建 / 改密）、`model`、`thread`。账号、记账公告和小说额度的读写在 `server/db`，通过 Prisma Client 和 `@prisma/adapter-libsql` 连接 `TURSO_DATABASE_URL`。表结构在 `prisma/schema.prisma`，用 `nr db:push` 同步。Mastra 仍用自己的 LibSQLStore；开放世界仍用 `GROUP_CHAT_DATABASE_URL`。
 - **上下文**：`server/trpc.ts` 的 `createTRPCContext` 注入 `next-auth` 的 `session`；`protectedProcedure` 要求已登录用户。
 - **客户端**：`src/lib/trpc.ts` 使用 `@trpc/tanstack-react-query` 的 `TRPCProvider` / `useTRPC`；在 Agent 布局中挂载。
 

@@ -3,13 +3,14 @@ import { test } from "node:test";
 import { createClient } from "@libsql/client";
 import { Mastra } from "@mastra/core/mastra";
 import { novelRequest } from "@/app/agent/worlds/_components/novel/model";
-import { createNovelQuotaStore } from "@/lib/novel-quota/store";
 import {
   rewriteInstructions,
   summaryInstructions,
   writerInstructions,
 } from "~/mastra-server/agents/novel-instructions";
 import { worldAgents } from "~/mastra-server/agents/world-agents";
+import { createMemoryPrisma } from "~/server/db/memory";
+import { createNovelQuotaStore } from "~/server/db/novel-quota";
 import { WorldError, type WorldRoom } from "./model";
 import { createNovelHandlers } from "./novel";
 import { createNovelRunStore, novelRunTimeoutMs } from "./novel-run-store";
@@ -78,15 +79,15 @@ function statusRequest({ roomId, runId }: TestRun, method = "GET") {
   );
 }
 
-function fixture(t: import("node:test").TestContext, now?: () => number) {
+async function fixture(t: import("node:test").TestContext, now?: () => number) {
   const db = createClient({ url: ":memory:" });
-  const quotaDb = createClient({ url: ":memory:" });
-  t.after(() => {
+  const quotaDb = await createMemoryPrisma();
+  t.after(async () => {
     db.close();
-    quotaDb.close();
+    await quotaDb.close();
   });
   const runs = createNovelRunStore(() => db, now);
-  const quota = createNovelQuotaStore(() => quotaDb);
+  const quota = createNovelQuotaStore(() => quotaDb.prisma);
   const jobs: Array<() => Promise<void>> = [];
   return {
     runs,
@@ -101,7 +102,7 @@ const mastra = new Mastra({ agents: worldAgents });
 
 test("novel tasks select the right agent and replay ordered conversation turns", async (t) => {
   const saved = room();
-  const ctx = fixture(t);
+  const ctx = await fixture(t);
   const bodies: Array<{
     messages: Array<{ role: string; content: string }>;
     tool_choice?: unknown;
@@ -267,7 +268,7 @@ test("novel tasks select the right agent and replay ordered conversation turns",
 });
 
 test("novel endpoint rejects anonymous, cross-origin, invalid and inaccessible room requests before calling a model", async (t) => {
-  const ctx = fixture(t);
+  const ctx = await fixture(t);
   let reads = 0;
   const store = {
     get: async () => {
@@ -304,7 +305,7 @@ test("novel endpoint rejects anonymous, cross-origin, invalid and inaccessible r
 });
 
 test("novel endpoint accepts only novel rooms that have not ended", async (t) => {
-  const ctx = fixture(t);
+  const ctx = await fixture(t);
   const saved = room();
   const body = runRequest(saved.id, "上下文");
   const handle = createNovelHandlers({
@@ -325,7 +326,7 @@ test("novel endpoint accepts only novel rooms that have not ended", async (t) =>
 });
 
 test("another request can resume a live run and cancellation keeps its last published text", async (t) => {
-  const ctx = fixture(t);
+  const ctx = await fixture(t);
   const saved = room();
   const run = runRequest(saved.id, "续写");
   const started = Promise.withResolvers<AbortSignal>();
@@ -395,7 +396,7 @@ test("another request can resume a live run and cancellation keeps its last publ
 
 test("stop before acceptance prevents a late POST from starting the model and expired workers retain partial output", async (t) => {
   let time = 10;
-  const ctx = fixture(t, () => time);
+  const ctx = await fixture(t, () => time);
   const saved = room();
   const handle = createNovelHandlers({
     getUser: async () => "alice",
@@ -423,7 +424,7 @@ test("stop before acceptance prevents a late POST from starting the model and ex
 });
 
 test("guest novel runs require fingerprint and enforce daily character quota", async (t) => {
-  const ctx = fixture(t);
+  const ctx = await fixture(t);
   const saved = room();
   t.mock.method(
     globalThis,

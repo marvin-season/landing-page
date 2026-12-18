@@ -9,7 +9,7 @@ import {
   loadAuthUsers,
   updateUserPassword,
   updateUserRole,
-} from "@/lib/auth-users/store";
+} from "~/server/db/auth-users";
 import { protectedProcedure, router } from "~/server/trpc";
 
 const AUTH_STORE_TRPC: Record<

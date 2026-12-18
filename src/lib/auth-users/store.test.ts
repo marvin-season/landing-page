@@ -1,30 +1,34 @@
 import assert from "node:assert/strict";
 import { afterEach, describe, it } from "node:test";
-import { createClient } from "@libsql/client";
 import {
   createUser,
   getUserRole,
   listPublicUsers,
   loadAuthUsers,
   SUPER_ADMIN_USERNAME,
-  setAuthDb,
   updateUserPassword,
   verifyCredentials,
-} from "./store";
+} from "~/server/db/auth-users";
+import { setPrisma } from "~/server/db/client";
+import { createMemoryPrisma } from "~/server/db/memory";
 
-function useMemoryDb() {
-  const client = createClient({ url: ":memory:" });
-  setAuthDb(client);
-  return client;
+const opened: Array<{ close: () => Promise<void> }> = [];
+
+async function useMemoryDb() {
+  const memory = await createMemoryPrisma();
+  opened.push(memory);
+  setPrisma(memory.prisma);
+  return memory;
 }
 
-afterEach(() => {
-  setAuthDb(undefined);
+afterEach(async () => {
+  setPrisma(undefined);
+  for (const memory of opened.splice(0)) await memory.close();
 });
 
 describe("auth user store", () => {
   it("seeds the super admin on first load", async () => {
-    useMemoryDb();
+    await useMemoryDb();
     const users = await loadAuthUsers();
     assert.deepEqual(
       users.map((user) => user.username),
@@ -37,23 +41,14 @@ describe("auth user store", () => {
   });
 
   it("does not replace an existing user document with the seed", async () => {
-    const client = useMemoryDb();
-    await client.execute(`
-      CREATE TABLE auth_users (
-        username TEXT PRIMARY KEY NOT NULL,
-        password_hash TEXT NOT NULL,
-        role TEXT NOT NULL,
-        updated_at TEXT NOT NULL
-      )
-    `);
-    await client.execute({
-      sql: "INSERT INTO auth_users (username, password_hash, role, updated_at) VALUES (?, ?, ?, ?)",
-      args: [
-        "existing",
-        "scrypt$keep",
-        "super_admin",
-        "2026-01-01T00:00:00.000Z",
-      ],
+    const { prisma } = await useMemoryDb();
+    await prisma.authUser.create({
+      data: {
+        username: "existing",
+        passwordHash: "scrypt$keep",
+        role: "super_admin",
+        updatedAt: "2026-01-01T00:00:00.000Z",
+      },
     });
 
     const users = await loadAuthUsers();
@@ -65,14 +60,14 @@ describe("auth user store", () => {
   });
 
   it("rejects the wrong password and empty credentials", async () => {
-    useMemoryDb();
+    await useMemoryDb();
     assert.equal(await verifyCredentials("marvin", "wrong"), false);
     assert.equal(await verifyCredentials("", ""), false);
     assert.equal(await verifyCredentials("missing", "super_marvin"), false);
   });
 
   it("updates a password and invalidates the old one", async () => {
-    useMemoryDb();
+    await useMemoryDb();
     await loadAuthUsers();
     const updated = await updateUserPassword("marvin", "new-secret");
     assert.equal(updated.username, "marvin");
@@ -81,13 +76,19 @@ describe("auth user store", () => {
   });
 
   it("rejects a missing user or empty password", async () => {
-    useMemoryDb();
-    await assert.rejects(() => updateUserPassword("nobody", "x"), /not found/i);
-    await assert.rejects(() => updateUserPassword("marvin", ""), /empty/i);
+    await useMemoryDb();
+    await assert.rejects(
+      () => updateUserPassword("nobody", "x"),
+      /user_not_found/,
+    );
+    await assert.rejects(
+      () => updateUserPassword("marvin", ""),
+      /password_empty/,
+    );
   });
 
   it("creates admin and guest users", async () => {
-    useMemoryDb();
+    await useMemoryDb();
     await loadAuthUsers();
 
     const admin = await createUser("alice", "alice-pass", "admin");
@@ -113,7 +114,7 @@ describe("auth user store", () => {
   });
 
   it("keeps the original role when updating a password", async () => {
-    useMemoryDb();
+    await useMemoryDb();
     await loadAuthUsers();
     await createUser("alice", "alice-pass", "admin");
     const updated = await updateUserPassword("alice", "next-pass");
@@ -122,23 +123,23 @@ describe("auth user store", () => {
   });
 
   it("rejects creating a super admin or a duplicate username", async () => {
-    useMemoryDb();
+    await useMemoryDb();
     await loadAuthUsers();
     await assert.rejects(
       () => createUser("eve", "eve-pass", "super_admin"),
-      /not creatable/i,
+      /role_not_creatable/,
     );
     await assert.rejects(
       () => createUser("marvin", "other-pass", "admin"),
-      /already exists/i,
+      /user_already_exists/,
     );
     await assert.rejects(
       () => createUser("  ", "x", "guest"),
-      /username is empty/i,
+      /username_empty/,
     );
     await assert.rejects(
       () => createUser("carol", "", "guest"),
-      /password is empty/i,
+      /password_empty/,
     );
   });
 });

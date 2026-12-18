@@ -12,7 +12,8 @@
       "packages/**/*.{ts,tsx,js,jsx,json,css}",
       "{server,mastra-server}/**/*.{ts,js}",
       "scripts/**/*.{ts,mjs,js}",
-      "next.config.ts"
+      "next.config.ts",
+      "prisma.config.ts"
     ]
   },
   "formatter": {
