@@ -1,11 +1,13 @@
 import { createHash } from "node:crypto";
-import { mkdir, readFile, readdir } from "node:fs/promises";
+import { mkdir, readdir, readFile } from "node:fs/promises";
 import path from "node:path";
 import { injectManifest } from "@serwist/build";
 import { build } from "esbuild";
 
 const root = process.cwd();
-const buildId = (await readFile(path.join(root, ".next/BUILD_ID"), "utf8")).trim();
+const buildId = (
+  await readFile(path.join(root, ".next/BUILD_ID"), "utf8")
+).trim();
 const output = path.join(root, "public/bbq-pwa/sw.js");
 const bundled = path.join(root, ".next/bookkeeping-worker.js");
 const publicAssets = [];
@@ -13,7 +15,9 @@ const publicAssets = [];
 for (const directory of ["bbq-pwa"]) {
   for (const file of await readdir(path.join(root, "public", directory))) {
     const needed =
-      /^(?:icon-[\w-]+\.png|apple-touch-icon\.png|manifest\.webmanifest)$/.test(file);
+      /^(?:icon-[\w-]+\.png|apple-touch-icon\.png|manifest\.webmanifest)$/.test(
+        file,
+      );
     if (!needed) continue;
     const bytes = await readFile(path.join(root, "public", directory, file));
     publicAssets.push({
@@ -50,4 +54,6 @@ const result = await injectManifest({
   maximumFileSizeToCacheInBytes: 8 * 1024 * 1024,
 });
 if (result.warnings.length) throw new Error(result.warnings.join("\n"));
-console.log(`Bookkeeping offline: ${result.count} assets, ${(result.size / 1024 / 1024).toFixed(1)} MB of build assets.`);
+console.log(
+  `Bookkeeping offline: ${result.count} assets, ${(result.size / 1024 / 1024).toFixed(1)} MB of build assets.`,
+);

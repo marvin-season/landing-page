@@ -45,7 +45,7 @@ flowchart TB
 | `src/lib/` | 工具函数、i18n 封装、chat/stream、tRPC 客户端封装等 |
 | `src/locales/` | Lingui 编译产物与 `.po` 源（按语言分文件） |
 | `server/` | tRPC `appRouter` 及各子路由（user / model / thread） |
-| `mastra-server/` | Mastra 单例、agents、tools、workflows、storage |
+| `mastra-server/` | Mastra 单例、agents、tools、storage |
 | `docs/` | 补充文档（i18n、技术栈、本文档等） |
 
 ### 路径别名（`tsconfig.json`）
@@ -140,7 +140,7 @@ flowchart TB
 
 详见 [mastra-server/README.md](../mastra-server/README.md)。要点：
 
-- `mastra-server/index.ts` 注册 agents（如 general、knowledge）、workflow、LibSQL storage、日志与 observability。
+- `mastra-server/index.ts` 注册 agents（如 general、knowledge）、LibSQL storage、日志与 observability。天气和股票仍是 general agent 的工具，没有单独注册的 workflow。
 - 与 Next 进程**同一 Node 运行时**内 import，无单独 HTTP 端口要求。
 
 ## 6. 前端状态与流式 UI

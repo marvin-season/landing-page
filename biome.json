@@ -11,6 +11,7 @@
       "src/**/*.{ts,tsx,js,jsx,json,css}",
       "packages/**/*.{ts,tsx,js,jsx,json,css}",
       "{server,mastra-server}/**/*.{ts,js}",
+      "scripts/**/*.{ts,mjs,js}",
       "next.config.ts"
     ]
   },

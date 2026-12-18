@@ -7,7 +7,10 @@ const rules: Record<string, TurbopackRuleConfigCollection> = {
     loaders: ["@lingui/loader"],
     as: "*.js",
   },
-  "**/*.{tsx,jsx}": {
+};
+
+if (process.env.NODE_ENV !== "production") {
+  rules["**/*.{tsx,jsx}"] = {
     loaders: [
       {
         loader: "@locator/webpack-loader",
@@ -16,8 +19,8 @@ const rules: Record<string, TurbopackRuleConfigCollection> = {
         },
       },
     ],
-  },
-};
+  };
+}
 
 const nextConfig: NextConfig = {
   /* config options here */

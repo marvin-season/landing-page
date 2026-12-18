@@ -10,10 +10,8 @@ import { storage } from "~/mastra-server/storage";
 import { generalAgent } from "./agents/general-agent";
 import { knowledgeAgent } from "./agents/knowledge-agent";
 import { worldAgents } from "./agents/world-agents";
-import { weatherWorkflow } from "./workflows/weather-workflow";
 
 export const mastra = new Mastra({
-  workflows: { weatherWorkflow },
   agents: {
     [AgentConstant.GENERAL_AGENT]: generalAgent,
     [AgentConstant.KNOWLEDGE_AGENT]: knowledgeAgent,
