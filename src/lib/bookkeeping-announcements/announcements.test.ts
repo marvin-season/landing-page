@@ -58,8 +58,11 @@ test("merges built-ins with the database in pages of ten, including tied dates",
     const before = all[i - 1],
       after = all[i];
     assert.ok(
-      before.publishedAt > after.publishedAt ||
-        (before.publishedAt === after.publishedAt && before.id > after.id),
+      (before.pinned && !after.pinned) ||
+        (before.pinned === after.pinned &&
+          (before.publishedAt > after.publishedAt ||
+            (before.publishedAt === after.publishedAt &&
+              before.id > after.id))),
     );
   }
 });
@@ -143,10 +146,7 @@ test("search includes both sources and treats SQL wildcards as literal text", as
     (await store.list({ ...listInput, q: "' OR 1=1 --" })).items.length,
     0,
   );
-  assert.equal(
-    getBuiltinAnnouncements("ja")[0].title,
-    "記帳データは端末に保存されます",
-  );
+  assert.equal(getBuiltinAnnouncements("zh")[0].title, "使用提醒");
 });
 
 test("validates writes, keeps built-ins immutable, and reports deleted records", async () => {
@@ -338,15 +338,17 @@ test("pinned announcements span pages before newer regular and built-in announce
   }
   assert.equal(all.length, 28);
   assert.equal(new Set(all.map((item) => item.id)).size, 28);
-  assert.deepEqual(new Set(all.slice(0, 12).map((item) => item.id)), pinnedIds);
-  assert.ok(all.slice(12).every((item) => !item.pinned));
-  assert.equal(all[12].source, "builtin");
+  assert.equal(all[0].id, "builtin:local-data-backup");
+  assert.deepEqual(new Set(all.slice(1, 13).map((item) => item.id)), pinnedIds);
+  assert.ok(all.slice(13).every((item) => !item.pinned));
 });
 
 test("pinning and unpinning preserve publication times and never publish private announcements", async () => {
   const { store } = await setup();
   const saved = await store.save({ ...input, pinned: true }, "admin");
-  assert.equal((await store.list(listInput)).items[0].id, saved.id);
+  const pinned = await store.list(listInput);
+  assert.equal(pinned.items[0].id, "builtin:local-data-backup");
+  assert.equal(pinned.items[1].id, saved.id);
   await store.save({ ...input, pinned: false }, "admin", saved.id);
   const unpinned = await store.list(listInput);
   assert.equal(unpinned.items[0].source, "builtin");

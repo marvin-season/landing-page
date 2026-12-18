@@ -50,10 +50,14 @@ test("lost submission responses are retried using the same run ID", async () => 
       onUpdate: (snapshot) => assert.equal(snapshot.text, "完成的正文"),
       onConnection: () => {},
       delay: async () => {},
+      getFingerprint: async () => "visitor-test",
       fetcher: async (_url, init) => {
         methods.push(init?.method);
         if (init?.method === "POST") {
-          assert.deepEqual(JSON.parse(String(init.body)), request);
+          assert.deepEqual(JSON.parse(String(init.body)), {
+            ...request,
+            fingerprint: "visitor-test",
+          });
           if (++posts === 1) throw new TypeError("Lost acknowledgement");
           return new Response(null, { status: 202 });
         }

@@ -66,6 +66,7 @@ async function requestNovelRun(
   method: "GET" | "POST" | "DELETE",
   signal: AbortSignal,
   fetcher: typeof fetch,
+  getFingerprint: () => Promise<string> = getBrowserFingerprint,
 ) {
   const url =
     method === "POST"
@@ -75,7 +76,7 @@ async function requestNovelRun(
   if (method === "POST") {
     let fingerprint: string | undefined;
     try {
-      fingerprint = await getBrowserFingerprint();
+      fingerprint = await getFingerprint();
     } catch {
       throw new RunHttpError(
         400,
@@ -131,6 +132,7 @@ export async function followNovelRun(
     onConnection,
     fetcher = fetch,
     delay = wait,
+    getFingerprint = getBrowserFingerprint,
   }: {
     signal: AbortSignal;
     resumed: boolean;
@@ -138,6 +140,7 @@ export async function followNovelRun(
     onConnection: (reconnecting: boolean) => void;
     fetcher?: typeof fetch;
     delay?: typeof wait;
+    getFingerprint?: () => Promise<string>;
   },
 ) {
   const maySubmit = () => Date.now() - entry.createdAt < 10 * 60 * 1000;
@@ -150,7 +153,13 @@ export async function followNovelRun(
     let snapshot: NovelRunStatus;
     try {
       if (needsSubmit) {
-        await requestNovelRun(entry.request, "POST", signal, fetcher);
+        await requestNovelRun(
+          entry.request,
+          "POST",
+          signal,
+          fetcher,
+          getFingerprint,
+        );
         needsSubmit = false;
         known = true;
       }

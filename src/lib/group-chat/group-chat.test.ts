@@ -19,9 +19,9 @@ import {
 } from "./model";
 import type { Complete, ModelMessage } from "./provider";
 import { eligibleCharacters, fallbackSpeaker } from "./schedule";
+import { scriptWorld as exampleWorld } from "./script-world-fixture";
 import { worldSessionId } from "./session";
 import { appendMessage, createWorldStore } from "./store";
-import { exampleWorld } from "./world-templates";
 
 function contextData(messages: ModelMessage[]) {
   const parts = messages

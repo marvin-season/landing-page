@@ -8,6 +8,7 @@ import {
   continuationIndex,
   createBackground,
   createNovel,
+  defaultChapterTarget,
   exportNovel,
   formatChapterLength,
   insertChapterBefore,
@@ -211,7 +212,7 @@ test("inserting before chapter five preserves the original sequence, IDs, prose,
   assert.deepEqual(task, {
     mode: "insert",
     chapter: 5,
-    targetWords: 4000,
+    targetWords: defaultChapterTarget,
     maxCharacters: 8000,
     requirements: "补上旅途",
   });
@@ -293,35 +294,15 @@ test("opening insertion sends prior context and only the original opening excerp
       novel: { title: novel.title, style: novel.style, outline: novel.outline },
       skillCatalog: [
         {
-          id: "scene-driven",
-          name: "场景驱动",
-          description: "用具体场景、动作和感官推进，少写总结式旁白。",
-        },
-        {
-          id: "dialogue-first",
-          name: "对白优先",
-          description: "信息差与潜台词走对白，避免作者替角色点破。",
-        },
-        {
-          id: "chapter-hook",
-          name: "章末钩子",
-          description: "章末停在未决情境，不作总结或预告下一章。",
-        },
-        {
-          id: "prose-imagery",
-          name: "意象与余韵",
-          description: "偏散文：以感官意象与氛围收束，少硬推情节。",
-        },
-        {
-          id: "bilingual-preserve",
-          name: "双语保真",
-          description: "扩写/润色时保留原文双语排版与对应关系，不压成单语。",
+          id: "immersive-continuity",
+          name: "沉浸推进",
+          description: "不跳戏；对白只据角色已知信息，叙事自然沉浸。",
         },
       ],
       task: {
         mode: "insert",
         chapter: 1,
-        targetWords: 4000,
+        targetWords: defaultChapterTarget,
         maxCharacters: 8000,
         requirements: "从下雨的早晨写起",
       },
