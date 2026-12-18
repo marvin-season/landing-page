@@ -2,7 +2,6 @@
 
 import { Button } from "@landing-page/design-system";
 import { Trans, useLingui } from "@lingui/react/macro";
-import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import {
   FileText,
   FolderOpen,
@@ -11,6 +10,7 @@ import {
   Upload,
   X,
 } from "lucide-react";
+import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { useCallback, useRef, useState } from "react";
 import { DocumentChat } from "./document/chat";
 import {

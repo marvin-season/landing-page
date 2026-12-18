@@ -8,7 +8,6 @@ import {
 } from "@landing-page/biz-ui";
 import { Button, Switch } from "@landing-page/design-system";
 import { Trans, useLingui } from "@lingui/react/macro";
-import { useReducedMotion } from "framer-motion";
 import {
   ArrowDown,
   Bot,
@@ -19,6 +18,7 @@ import {
   Quote,
   X,
 } from "lucide-react";
+import { useReducedMotion } from "motion/react";
 import dynamic from "next/dynamic";
 import {
   type Ref,

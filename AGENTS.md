@@ -48,7 +48,7 @@ Biome is the source of truth for formatting and linting. It uses 2-space indenta
 
 ## Testing Guidelines
 
-No JavaScript test runner is currently configured in `package.json`. For now, run `nr check` before submitting changes. Do not run `nr build` unless it is specifically requested, required to verify high-risk changes, or needed to diagnose a build-only failure, because production builds are time-consuming in this project. If adding tests, colocate them near the module or use a clear `*.test.ts` / `*.test.tsx` naming pattern, and add the runner command to `package.json`.
+Run `nr test` for the Node test runner (`node --import tsx --test` over `src/**/*.test.ts(x)` and `packages/**/*.test.ts(x)`). Run `nr check` before submitting changes. Do not run `nr build` unless it is specifically requested, required to verify high-risk changes, or needed to diagnose a build-only failure, because production builds are time-consuming in this project. If adding tests, colocate them near the module or use a clear `*.test.ts` / `*.test.tsx` naming pattern, and add the runner command to `package.json`.
 
 ## Commit & Pull Request Guidelines
 

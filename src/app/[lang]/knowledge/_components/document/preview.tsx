@@ -2,8 +2,8 @@
 
 import { Button } from "@landing-page/design-system";
 import { Trans, useLingui } from "@lingui/react/macro";
-import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { Languages, Loader2, Quote, Text, X } from "lucide-react";
+import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import dynamic from "next/dynamic";
 import { useEffect, useRef, useState } from "react";
 import {

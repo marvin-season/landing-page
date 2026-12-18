@@ -1,6 +1,7 @@
 "use client";
 
 import { Trans, useLingui } from "@lingui/react/macro";
+import { ArrowUp, ChevronDown } from "lucide-react";
 import {
   motion,
   useMotionValueEvent,
@@ -8,8 +9,7 @@ import {
   useScroll,
   useSpring,
   useTransform,
-} from "framer-motion";
-import { ArrowUp, ChevronDown } from "lucide-react";
+} from "motion/react";
 import { type ReactNode, useRef, useState } from "react";
 import { KnowledgeWorkspace } from "./knowledge-workspace";
 

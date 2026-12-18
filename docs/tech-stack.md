@@ -20,7 +20,6 @@
 | **@ai-sdk/react**      | AI SDK React 集成 |
 | **@ag-ui/client**      | Agent UI 组件     |
 | **CopilotKit**         | AI Copilot 集成   |
-| **ollama-ai-provider** | Ollama 本地 LLM   |
 | **@ai-sdk/deepseek**   | DeepSeek 模型     |
 
 
@@ -43,7 +42,7 @@
 | ----------------- | -------------- |
 | **Radix UI**      | 无样式组件库         |
 | **Tailwind CSS**  | 4.1.17 原子化 CSS |
-| **Framer Motion** | 动画             |
+| **Motion**        | 动画             |
 | **GSAP**          | 高级动画           |
 | **shadcn/ui**     | UI 组件库         |
 | **Lucide React**  | 图标             |
@@ -72,7 +71,6 @@
 | ------------- | --------- |
 | **XYFlow**    | 流程图/节点编辑器 |
 | **KaTeX**     | 数学公式渲染    |
-| **Shiki**     | 代码高亮      |
 | **RxJS**      | 响应式编程     |
 | **Day.js**    | 日期处理      |
 | **Sonner**    | Toast 通知  |
@@ -90,7 +88,7 @@
 
 - 🤖 **Mastra** AI Agent 框架
 - 💬 **CopilotKit** AI 对话界面
-- 🎨 **GSAP + Framer Motion** 高级动画
+- 🎨 **Motion** 动画
 - 🌐 **Lingui** 国际化
 - 📱 **Tailwind CSS 4** + **shadcn/ui** 现代 UI
 

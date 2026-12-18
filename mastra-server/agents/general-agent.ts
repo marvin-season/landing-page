@@ -17,8 +17,6 @@ export const generalAgent = new Agent({
       - When the user asks to send an email, call the send-email tool with the exact recipient, subject, and body they specified. Do not invent recipients.
 
 `,
-  // model: "ollama/qwen2.5:7b",
-  //   model: ollama("qwen2.5:7b"),
   model: "deepseek/deepseek-chat",
   tools: { weatherTool, stockQuoteTool, sendEmailTool },
 
