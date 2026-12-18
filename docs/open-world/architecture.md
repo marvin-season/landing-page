@@ -118,10 +118,11 @@
 ## 8. 验证
 
 ```sh
-nr test:group-chat   # src/lib/group-chat/*.test.ts：存档、权限、上下文隔离、调度、接续、幂等、暂停竞态、摘要、provider、会话、Writer 接口、模板、从小说提取模板、开发模式小说 TXT 落盘
-nr test:novel        # novel/*.test.ts：上下文、导入导出、剧情整理、摘要归档、Fork、章节文本、Markdown 位置映射、差异
+nr test
 nr check
 node_modules/.bin/tsc --noEmit --incremental false
 ```
+
+`nr test` 包含 `src/lib/group-chat` 与 `src/app/agent/worlds/_components/novel` 的测试。
 
 单元测试覆盖控制流、存档与协议边界，不验证真实代理连通性、IndexedDB 恢复或模型生成质量。UI 由用户手工验收。
