@@ -22,4 +22,4 @@
 
 ## 别名
 
-`tsconfig` 中配置了 `$`、`$/*` 指向 `mastra-server`，引用示例：`~/mastra-server`、`~/mastra-server/constant`。
+`tsconfig` 的 `~/*` 指向仓库根目录，引用示例：`~/mastra-server`、`~/mastra-server/constant`。

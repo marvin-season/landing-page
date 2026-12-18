@@ -1,8 +1,8 @@
-import SceneLayout from "@app/_components/scene-layout";
 import { msg } from "@lingui/core/macro";
 import type { PropsWithChildren } from "react";
 import { FireworksBackground } from "@/components/ui/shadcn-io/fireworks-background";
 import { getI18nInstance, type PageLangParam } from "@/lib/i18n/appRouterI18n";
+import SceneLayout from "../_components/scene-layout";
 
 export async function generateMetadata(props: PageLangParam) {
   const { lang } = await props.params;

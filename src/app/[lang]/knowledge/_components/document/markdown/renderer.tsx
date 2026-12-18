@@ -1,15 +1,19 @@
 "use client";
 
-import { Streamdown } from "streamdown";
+import { UnifiedMarkdown } from "@/components/ui/unified-markdown";
 
-export default function DocumentMarkdown({ content }: { content: string }) {
+export default function DocumentMarkdown({
+  content,
+  hasNextChunk = false,
+}: {
+  content: string;
+  hasNextChunk?: boolean;
+}) {
   return (
-    <Streamdown
-      mode="static"
-      controls={false}
-      className="prose prose-sm dark:prose-invert max-w-none break-words prose-headings:scroll-mt-6 prose-pre:overflow-x-auto prose-table:block prose-table:overflow-x-auto [&_img]:max-w-full"
-    >
-      {content}
-    </Streamdown>
+    <UnifiedMarkdown
+      content={content}
+      hasNextChunk={hasNextChunk}
+      className="prose-sm break-words prose-headings:scroll-mt-6 prose-pre:overflow-x-auto prose-table:block prose-table:overflow-x-auto [&_img]:max-w-full"
+    />
   );
 }

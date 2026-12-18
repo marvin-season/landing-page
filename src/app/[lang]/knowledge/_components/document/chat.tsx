@@ -271,7 +271,7 @@ export function DocumentChat({
                   <Bot className="size-3.5" />
                   <Trans>Assistant</Trans>
                 </p>
-                <DocumentMarkdown content={streamingText} />
+                <DocumentMarkdown content={streamingText} hasNextChunk />
               </div>
             ) : (
               <p

@@ -61,7 +61,3 @@ next-env.d.ts
 cache
 __pycache__
 .pyc
-
-.nx/cache
-.nx/workspace-data
-.nx/migrate-runs
