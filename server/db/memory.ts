@@ -2,8 +2,7 @@ import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { createClient } from "@libsql/client";
-import { PrismaLibSql } from "@prisma/adapter-libsql";
-import { PrismaClient } from "../../generated/prisma/client";
+import { createPrismaClient } from "./client";
 
 const SCHEMA = [
   `CREATE TABLE IF NOT EXISTS auth_users (
@@ -17,7 +16,7 @@ const SCHEMA = [
     title TEXT NOT NULL,
     body TEXT NOT NULL,
     published_at TEXT NOT NULL,
-    published INTEGER NOT NULL DEFAULT 0,
+    published INTEGER NOT NULL,
     pinned INTEGER NOT NULL DEFAULT 0,
     created_at TEXT NOT NULL,
     updated_at TEXT NOT NULL,
@@ -43,11 +42,12 @@ export async function createMemoryPrisma() {
   } finally {
     setup.close();
   }
-  const prisma = new PrismaClient({ adapter: new PrismaLibSql({ url }) });
+  const prisma = createPrismaClient(url);
   const client = createClient({ url });
   return {
     prisma,
     client,
+    url,
     async close() {
       client.close();
       await prisma.$disconnect();

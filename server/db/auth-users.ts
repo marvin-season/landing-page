@@ -4,7 +4,7 @@ import {
   isUserRole,
   type UserRole,
 } from "@/lib/auth-users/roles";
-import type { PrismaClient } from "../../generated/prisma/client";
+import { Prisma, type PrismaClient } from "../../generated/prisma/client";
 import { DatabaseNotConfigured, getPrisma } from "./client";
 
 export type AuthStoreErrorCode =
@@ -69,19 +69,24 @@ export function listPublicUsers(users: AuthUser[]): PublicAuthUser[] {
   }));
 }
 
+function isPrismaError(error: unknown, code: string) {
+  return (
+    error instanceof Prisma.PrismaClientKnownRequestError && error.code === code
+  );
+}
+
 async function seedIfEmpty(prisma: PrismaClient) {
   const existing = await prisma.authUser.findFirst({
     select: { username: true },
   });
   if (existing) return;
-  await prisma.authUser.create({
-    data: {
-      username: SUPER_ADMIN_USERNAME,
-      passwordHash: await hashPassword(SUPER_ADMIN_PASSWORD),
-      role: "super_admin",
-      updatedAt: new Date().toISOString(),
-    },
-  });
+  const passwordHash = await hashPassword(SUPER_ADMIN_PASSWORD);
+  // One statement so two instances cannot both insert the seed user.
+  await prisma.$executeRaw(Prisma.sql`
+    INSERT INTO auth_users (username, password_hash, role, updated_at)
+    SELECT ${SUPER_ADMIN_USERNAME}, ${passwordHash}, ${"super_admin"}, ${new Date().toISOString()}
+    WHERE NOT EXISTS (SELECT 1 FROM auth_users)
+  `);
 }
 
 async function database() {
@@ -148,21 +153,22 @@ export async function createUser(
   if (!isCreatableRole(role)) throw new AuthStoreError("role_not_creatable");
 
   const prisma = await database();
-  const existing = await prisma.authUser.findUnique({
-    where: { username: name },
-    select: { username: true },
-  });
-  if (existing) throw new AuthStoreError("user_already_exists");
-
   const updatedAt = new Date().toISOString();
-  await prisma.authUser.create({
-    data: {
-      username: name,
-      passwordHash: await hashPassword(password),
-      role,
-      updatedAt,
-    },
-  });
+  try {
+    await prisma.authUser.create({
+      data: {
+        username: name,
+        passwordHash: await hashPassword(password),
+        role,
+        updatedAt,
+      },
+    });
+  } catch (error) {
+    if (isPrismaError(error, "P2002")) {
+      throw new AuthStoreError("user_already_exists");
+    }
+    throw error;
+  }
 
   return {
     username: name,
@@ -175,26 +181,26 @@ export async function updateUserPassword(username: string, password: string) {
   if (!password) throw new AuthStoreError("password_empty");
 
   const prisma = await database();
-  const existing = await prisma.authUser.findUnique({
-    where: { username },
-    select: { role: true },
-  });
-  if (!existing) throw new AuthStoreError("user_not_found");
-
   const updatedAt = new Date().toISOString();
-  await prisma.authUser.update({
-    where: { username },
-    data: {
-      passwordHash: await hashPassword(password),
+  try {
+    const existing = await prisma.authUser.update({
+      where: { username },
+      data: {
+        passwordHash: await hashPassword(password),
+        updatedAt,
+      },
+      select: { role: true },
+    });
+    return {
+      username,
+      role: parseUserRole(existing.role),
       updatedAt,
-    },
-  });
-
-  return {
-    username,
-    role: parseUserRole(existing.role),
-    updatedAt,
-  } satisfies PublicAuthUser;
+    } satisfies PublicAuthUser;
+  } catch (error) {
+    if (isPrismaError(error, "P2025"))
+      throw new AuthStoreError("user_not_found");
+    throw error;
+  }
 }
 
 export async function updateUserRole(username: string, role: UserRole) {

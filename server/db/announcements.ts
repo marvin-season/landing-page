@@ -7,7 +7,7 @@ import {
   databaseIdSchema,
   paginateAnnouncements,
 } from "@/lib/bookkeeping-announcements/model";
-import type { PrismaClient } from "../../generated/prisma/client";
+import { Prisma, type PrismaClient } from "../../generated/prisma/client";
 import { getPrisma } from "./client";
 
 export class AnnouncementNotFound extends Error {}
@@ -49,33 +49,24 @@ export function createAnnouncementStore(
       now?: string;
     }) {
       const asOf = cursor && cursor.asOf < now ? cursor.asOf : now;
-      const where = ["created_at <= ?"];
-      const args: Array<string | number> = [asOf];
+      const where: Prisma.Sql[] = [Prisma.sql`created_at <= ${asOf}`];
       if (!admin) {
-        where.push("published = 1 AND published_at <= ?");
-        args.push(asOf);
+        where.push(Prisma.sql`published = 1 AND published_at <= ${asOf}`);
       }
       if (cursor) {
         const pinned = Number(cursor.pinned);
-        where.push(
-          "(pinned < ? OR (pinned = ? AND (published_at < ? OR (published_at = ? AND id < ?))))",
-        );
-        args.push(
-          pinned,
-          pinned,
-          cursor.publishedAt,
-          cursor.publishedAt,
-          cursor.id,
-        );
+        where.push(Prisma.sql`
+          (pinned < ${pinned} OR (pinned = ${pinned} AND (published_at < ${cursor.publishedAt} OR (published_at = ${cursor.publishedAt} AND id < ${cursor.id}))))
+        `);
       }
       if (q) {
-        where.push("(title LIKE ? ESCAPE '\\' OR body LIKE ? ESCAPE '\\')");
         const pattern = `%${q.replace(/[\\%_]/g, "\\$&")}%`;
-        args.push(pattern, pattern);
+        where.push(
+          Prisma.sql`(title LIKE ${pattern} ESCAPE '\\' OR body LIKE ${pattern} ESCAPE '\\')`,
+        );
       }
-      args.push(ANNOUNCEMENT_PAGE_SIZE + 1);
       // Prisma's SQLite filters do not keep this keyset order or LIKE ESCAPE.
-      const rows = await getClient().$queryRawUnsafe<
+      const rows = await getClient().$queryRaw<
         Array<{
           id: string;
           title: string;
@@ -84,10 +75,13 @@ export function createAnnouncementStore(
           published: number;
           pinned: number;
         }>
-      >(
-        `SELECT id, title, body, published_at AS publishedAt, published, pinned FROM bookkeeping_announcements WHERE ${where.join(" AND ")} ORDER BY pinned DESC, published_at DESC, id DESC LIMIT ?`,
-        ...args,
-      );
+      >(Prisma.sql`
+        SELECT id, title, body, published_at AS publishedAt, published, pinned
+        FROM bookkeeping_announcements
+        WHERE ${Prisma.join(where, " AND ")}
+        ORDER BY pinned DESC, published_at DESC, id DESC
+        LIMIT ${ANNOUNCEMENT_PAGE_SIZE + 1}
+      `);
       const builtin = admin
         ? []
         : getBuiltinAnnouncements(locale).filter(

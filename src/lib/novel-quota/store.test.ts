@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
+import { createPrismaClient } from "~/server/db/client";
 import { createMemoryPrisma } from "~/server/db/memory";
 import {
   createNovelQuotaStore,
@@ -28,6 +29,35 @@ test("novel quota reserves input and rejects over-limit prompts", async (t) => {
 
   const afterOutput = await quota.addOutput("fp-guest-1", 1_500, day);
   assert.equal(afterOutput.used, 5_500);
+});
+
+test("novel quota keeps concurrent reserves from separate connections", async (t) => {
+  const db = await createMemoryPrisma();
+  const other = createPrismaClient(db.url);
+  t.after(async () => {
+    await other.$disconnect();
+    await db.close();
+  });
+  const day = new Date("2026-03-27T12:00:00.000Z");
+  const left = createNovelQuotaStore(() => db.prisma);
+  const right = createNovelQuotaStore(() => other);
+
+  const summed = await Promise.all([
+    left.reserveInput("fp-race-sum", 4_000, day),
+    right.reserveInput("fp-race-sum", 4_000, day),
+  ]);
+  assert.equal(Math.max(...summed.map((item) => item.used)), 8_000);
+  assert.equal((await left.readUsage("fp-race-sum", "2026-03-27")).used, 8_000);
+
+  const settled = await Promise.allSettled([
+    left.reserveInput("fp-race-cap", 6_000, day),
+    right.reserveInput("fp-race-cap", 6_000, day),
+  ]);
+  assert.equal(settled.filter((item) => item.status === "fulfilled").length, 1);
+  const rejected = settled.find((item) => item.status === "rejected");
+  assert.ok(rejected?.status === "rejected");
+  assert.ok(rejected.reason instanceof NovelQuotaError);
+  assert.equal((await left.readUsage("fp-race-cap", "2026-03-27")).used, 6_000);
 });
 
 test("novel quota resets on the next UTC day", async (t) => {
