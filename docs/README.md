@@ -21,3 +21,4 @@
 | [.cursor/skills/pretext/reference.md](../.cursor/skills/pretext/reference.md) | Agent | Pretext 参考 |
 | [.cursor/skills/pdf-citation-highlight/SKILL.md](../.cursor/skills/pdf-citation-highlight/SKILL.md) | Agent | PDF 引用高亮 |
 | [.agents/skills/content-driven-split-pane/SKILL.md](../.agents/skills/content-driven-split-pane/SKILL.md) | Agent | 内容驱动的双栏高度。Cursor 与 Codex 都读 `.agents/skills/` |
+| [.agents/skills/fiction-humanizer-zh/SKILL.md](../.agents/skills/fiction-humanizer-zh/SKILL.md) | Agent | 中文小说去 AI 味。Cursor 与 Codex 都读 `.agents/skills/` |
