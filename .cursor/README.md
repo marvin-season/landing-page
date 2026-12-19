@@ -21,6 +21,10 @@
   - [`skills/pdf-citation-highlight/`](skills/pdf-citation-highlight/)：PDF 引用高亮
 - Cursor 和 Codex 都会加载仓库里的 `.agents/skills/`。两边都要用的技能只放那里，不要在 `.cursor/skills/` 再放同名副本。
   - [`../.agents/skills/content-driven-split-pane/`](../.agents/skills/content-driven-split-pane/)：内容驱动的双栏高度
+  - [`../.agents/skills/natural-dialogue-techniques/`](../.agents/skills/natural-dialogue-techniques/)：自然对话写作技巧
+  - [`../.agents/skills/scene-structure-techniques/`](../.agents/skills/scene-structure-techniques/)：场景结构写作技巧
+  - [`../.agents/skills/sumeru-polish/`](../.agents/skills/sumeru-polish/)：小说文笔与对白润色
+  - [`../.agents/skills/fiction-humanizer-zh/`](../.agents/skills/fiction-humanizer-zh/)：中文小说去 AI 味
 
 不要将整块 Skill 合并进单条 `.mdc`，以免上下文膨胀；优先保持 Skill 目录结构。
 

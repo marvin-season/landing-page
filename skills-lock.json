@@ -1,0 +1,37 @@
+{
+  "skills": {
+    "fiction-humanizer-zh": {
+      "commit": "859a3fda0ddb03cafe2fc08455c9865c62f033c6",
+      "computedHash": "2556c636999747cd56cfddbe151de661a99bb6ae6d51cd1fca7f28bd80428f5b",
+      "installMode": "copy",
+      "skillPath": "SKILL.md",
+      "source": "deedeekong07-alt/fiction-humanizer-zh",
+      "sourceType": "github"
+    },
+    "natural-dialogue-techniques": {
+      "commit": "5bc9b373ff609e8910e0e8d179e4a697bf2b1268",
+      "computedHash": "89540708b39349fc3de7a426e402e5771528badc3284b1bfe8af7fb78ecacf64",
+      "installMode": "copy",
+      "skillPath": "templates/skills/writing-techniques/dialogue-techniques/SKILL.md",
+      "source": "wordflowlab/novel-writer-skills",
+      "sourceType": "github"
+    },
+    "scene-structure-techniques": {
+      "commit": "5bc9b373ff609e8910e0e8d179e4a697bf2b1268",
+      "computedHash": "bbbe50e0bf63bef9cef053924c6aafc8b0dbbff52a9d806d9091436244ea3f6c",
+      "installMode": "copy",
+      "skillPath": "templates/skills/writing-techniques/scene-structure/SKILL.md",
+      "source": "wordflowlab/novel-writer-skills",
+      "sourceType": "github"
+    },
+    "sumeru-polish": {
+      "commit": "ac32d4a5d68bb30583f34867cb972da415e6badc",
+      "computedHash": "715b4fbb86b86f3d1130cd0aa443646d22ad624aeb7483023df17bec2db1c962",
+      "installMode": "copy",
+      "skillPath": "skills/sumeru-polish/SKILL.md",
+      "source": "xindoo/sumeru",
+      "sourceType": "github"
+    }
+  },
+  "version": 2
+}
