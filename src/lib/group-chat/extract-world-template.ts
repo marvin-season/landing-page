@@ -83,6 +83,61 @@ function stripJsonFence(text: string) {
   return text.trim().replace(/^```(?:json)?\s*|\s*```$/g, "");
 }
 
+const extractedTextFields = [
+  "description",
+  "details",
+  "title",
+  "background",
+  "scene",
+  "rules",
+  "facts",
+  "storyGoal",
+] as const;
+
+const extractedCharacterTextFields = [
+  "name",
+  "identity",
+  "personality",
+  "goal",
+  "publicInfo",
+  "privateInfo",
+  "style",
+] as const;
+
+function joinExtractedText(value: unknown) {
+  if (Array.isArray(value) && value.every((item) => typeof item === "string")) {
+    return value
+      .map((item) => item.trim())
+      .filter(Boolean)
+      .join("\n");
+  }
+  return value;
+}
+
+function normalizeExtractedPayload(raw: unknown) {
+  if (!raw || typeof raw !== "object" || Array.isArray(raw)) return raw;
+  const payload = { ...(raw as Record<string, unknown>) };
+  for (const field of extractedTextFields) {
+    payload[field] = joinExtractedText(payload[field]);
+  }
+  if (Array.isArray(payload.characters)) {
+    payload.characters = payload.characters.map((character) => {
+      if (
+        !character ||
+        typeof character !== "object" ||
+        Array.isArray(character)
+      )
+        return character;
+      const next = { ...(character as Record<string, unknown>) };
+      for (const field of extractedCharacterTextFields) {
+        next[field] = joinExtractedText(next[field]);
+      }
+      return next;
+    });
+  }
+  return payload;
+}
+
 function uniqueCharacterIds(
   characters: z.infer<typeof extractCharacterSchema>[],
 ) {
@@ -121,7 +176,7 @@ export function parseExtractedWorldTemplate(
   } catch {
     throw new WorldError("invalid_template", "模型未返回有效的模板 JSON", 502);
   }
-  const parsed = extractPayloadSchema.safeParse(raw);
+  const parsed = extractPayloadSchema.safeParse(normalizeExtractedPayload(raw));
   if (!parsed.success) {
     throw new WorldError(
       "invalid_template",

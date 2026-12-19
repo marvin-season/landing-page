@@ -69,6 +69,28 @@ test("parses extracted world template json", () => {
   assert.equal(templateToFile(template).kind, "novel");
 });
 
+test("joins extracted rules and facts when the model returns string arrays", () => {
+  const payload = JSON.parse(sampleJson) as Record<string, unknown>;
+  payload.rules = [
+    "角色均为成年人，场景以校园与周边日常为主。",
+    "关系推进应循序渐进，尊重对方明确表达的意愿。",
+  ];
+  payload.facts = ["周强是处男，正在复习高等数学。", "室友随时可能推门回来。"];
+  const template = parseExtractedWorldTemplate(JSON.stringify(payload), {
+    kind: "novel",
+    model: defaultWorldCharacterModel,
+    reservedIds: [],
+  });
+  assert.equal(
+    template.config.rules,
+    "角色均为成年人，场景以校园与周边日常为主。\n关系推进应循序渐进，尊重对方明确表达的意愿。",
+  );
+  assert.equal(
+    template.config.facts,
+    "周强是处男，正在复习高等数学。\n室友随时可能推门回来。",
+  );
+});
+
 test("rejects oversized novel text", () => {
   assert.throws(
     () => assertNovelTextForTemplate("a".repeat(maxTemplateNovelFileBytes + 1)),
