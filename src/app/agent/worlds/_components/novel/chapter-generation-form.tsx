@@ -1,6 +1,6 @@
 import { Button, Input, Switch } from "@landing-page/design-system";
 import { cn } from "@landing-page/utils";
-import { PenLine, Sparkles, Trash2, WandSparkles } from "lucide-react";
+import { ArrowUpRight, PenLine, Trash2, WandSparkles } from "lucide-react";
 import { type ReactNode, type Ref, useLayoutEffect, useRef } from "react";
 import {
   isChapterTargetValid,
@@ -16,6 +16,7 @@ import {
   nextChapterActionHint,
   rewriteHint,
 } from "./novel-action-tooltip";
+import { NovelEmptyState } from "./novel-state";
 import { WritingInstructions } from "./writing-instructions";
 
 export type ChapterGenerationOptions = {
@@ -48,59 +49,61 @@ export const emptyNovelQuickStarts = [
 ] as const;
 
 export function EmptyNovelContinuation({
+  showQuickStarts,
   disabled,
   onOpen,
   onSelectExample,
 }: {
   disabled: boolean;
   onOpen: () => void;
+  showQuickStarts: boolean;
   onSelectExample: (prompt: string) => void;
 }) {
   return (
-    <div className="mx-auto flex w-full max-w-2xl flex-col items-center gap-5 py-10 text-center">
-      <div className="space-y-2">
-        <p className="text-sm text-muted-foreground">
-          还没有章节。写下下一章要求开始续写，或从下方案例快速开始。
-        </p>
-        <p className="text-xs text-muted-foreground">
-          也可从文件菜单导入已有小说。
-        </p>
-      </div>
-      <div className="w-full space-y-2 rounded-lg border bg-card p-3 text-left">
-        <div className="flex items-center gap-2 px-1 text-xs font-medium text-muted-foreground">
-          <Sparkles className="size-3.5" />
-          快速开始
+    <div className="mx-auto w-full max-w-2xl xl:max-w-4xl">
+      {showQuickStarts ? (
+        <div className="w-full rounded-(--board-paper-radius) border border-(--board-line) bg-card px-5 py-5 text-left shadow-(--board-paper-shadow) sm:grid sm:grid-cols-[1fr_2fr] sm:gap-6 sm:py-6">
+          <h2 className="mb-3 font-(family-name:--board-script) text-3xl leading-tight sm:mb-0">
+            快速开始
+          </h2>
+          <div className="grid divide-y divide-border">
+            {emptyNovelQuickStarts.map((example) => (
+              <Button
+                key={example.id}
+                type="button"
+                variant="ghost"
+                disabled={disabled}
+                onClick={() => onSelectExample(example.prompt)}
+                className="group h-auto min-w-0 justify-start gap-2 rounded-none px-1 py-3 text-left whitespace-normal"
+              >
+                <span className="font-book text-xl">{example.title}</span>
+                <span className="ml-auto text-xs font-normal text-muted-foreground">
+                  {example.description}
+                </span>
+                <ArrowUpRight className="size-4 text-muted-foreground group-hover:text-(--board-ink)" />
+              </Button>
+            ))}
+          </div>
         </div>
-        <div className="grid gap-2 sm:grid-cols-3">
-          {emptyNovelQuickStarts.map((example) => (
-            <Button
-              key={example.id}
-              type="button"
-              variant="ghost"
-              disabled={disabled}
-              onClick={() => onSelectExample(example.prompt)}
-              className="h-auto flex-col items-start gap-1 px-3 py-3 text-left"
-            >
-              <span className="text-sm font-medium">{example.title}</span>
-              <span className="text-xs font-normal text-muted-foreground">
-                {example.description}
-              </span>
-            </Button>
-          ))}
-        </div>
-      </div>
-      <NovelActionButton
-        hint={localActionHint(
-          "展开下一章要求，填写后可手动写作或发起 AI 续写。",
-        )}
-        type="button"
-        size="sm"
-        disabled={disabled}
-        onClick={onOpen}
-      >
-        <PenLine data-icon="inline-start" />
-        填写下一章要求
-      </NovelActionButton>
+      ) : (
+        <NovelEmptyState
+          title="写下第一章"
+          description="可以自己动笔，也可以让 AI 起草。已有书稿可从文件菜单导入。"
+        >
+          <NovelActionButton
+            hint={localActionHint(
+              "展开写作面板，可直接手动写作或发起 AI 续写。",
+            )}
+            type="button"
+            size="sm"
+            disabled={disabled}
+            onClick={onOpen}
+          >
+            <PenLine data-icon="inline-start" />
+            写第一章
+          </NovelActionButton>
+        </NovelEmptyState>
+      )}
     </div>
   );
 }
@@ -171,7 +174,7 @@ export function ChapterGenerationForm({
       <WritingInstructions
         ref={inputRef}
         plain={embedded}
-        label="下一章要求"
+        label="下一章要求（选填）"
         value={options.chapterGoal}
         disabled={disabled}
         skills={skills}
@@ -181,7 +184,12 @@ export function ChapterGenerationForm({
           onChange({ ...options, chapterGoal: event.target.value })
         }
       />
-      <div className="flex min-h-8 flex-wrap items-center justify-between gap-x-3 gap-y-1">
+      <div
+        className={cn(
+          "flex min-h-8 flex-wrap items-center justify-between gap-x-3 gap-y-1",
+          embedded && "border-t border-dashed border-(--board-line) pt-2",
+        )}
+      >
         <label className="flex items-center gap-2 text-xs text-muted-foreground">
           每章字数
           <Input
@@ -307,7 +315,12 @@ export function ChapterRewriteForm({
           if (!disabled && event.key === "Escape") onCancel?.();
         }}
       />
-      <div className="flex min-h-8 flex-wrap items-center justify-between gap-x-3 gap-y-1">
+      <div
+        className={cn(
+          "flex min-h-8 flex-wrap items-center justify-between gap-x-3 gap-y-1",
+          embedded && "border-t border-dashed border-(--board-line) pt-2",
+        )}
+      >
         <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
           <NovelActionTooltip hint={compactContextHint(isPassage)}>
             <label className="flex items-center gap-2 text-xs text-muted-foreground">
@@ -344,6 +357,7 @@ export function ChapterRewriteForm({
               size="icon"
               variant="ghost"
               className="size-8"
+              data-worlds-danger=""
               aria-label="删除选区"
               disabled={disabled}
               onClick={onDelete}

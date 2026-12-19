@@ -1,0 +1,76 @@
+/* The drafting surface is shared by the lobby, manuscript and script room. */
+[data-worlds-board],
+[data-worlds-panel],
+[data-worlds-menu] {
+  --board-paper-radius: 6px 12px 7px 9px;
+  --board-paper-shadow: 2px 3px 0 var(--board-line);
+  --board-line: color-mix(in srgb, var(--foreground) 22%, transparent);
+  --board-dot: color-mix(in srgb, var(--foreground) 14%, transparent);
+  --board-selected: light-dark(#e9e5ff, #393252);
+  --board-hover: color-mix(in srgb, var(--board-selected) 60%, var(--card));
+  --board-ink: light-dark(#55439a, #d4c8ff);
+  --board-note: light-dark(#fff1b8, #403922);
+  --board-mint: light-dark(#dcefe5, #283e37);
+  --board-script: "Kaiti SC", "STKaiti", KaiTi, "Songti SC", Georgia, serif;
+  font-family: system-ui, sans-serif;
+}
+
+[data-worlds-board] {
+  background-color: var(--background);
+  background-image: radial-gradient(var(--board-dot) 0.9px, transparent 1px);
+  background-size: 19px 19px;
+}
+:where(.dark) [data-worlds-board],
+:where(.dark) [data-worlds-panel],
+:where(.dark) [data-worlds-menu] {
+  color-scheme: dark;
+}
+
+[data-worlds-panel] {
+  border-color: var(--board-line);
+  box-shadow: var(--board-paper-shadow);
+}
+[data-worlds-panel][data-slot="dialog-content"] {
+  border-radius: var(--board-paper-radius);
+}
+[data-worlds-panel] :is([data-slot="sheet-title"], [data-slot="dialog-title"]) {
+  font-family: var(--board-script);
+  font-size: 1.4rem;
+}
+
+[data-worlds-menu] {
+  --accent: var(--board-hover);
+  --accent-foreground: var(--board-ink);
+}
+
+@media (hover: hover) {
+  :where([data-worlds-board], [data-worlds-panel]) {
+    :is(
+        [data-button-variant="ghost"],
+        [data-button-variant="outline"],
+        [data-button-variant="text"],
+        [data-button-variant="soft"],
+        [data-button-variant="subtle"],
+        [data-slot="select-trigger"],
+        [data-slot="collapsible-trigger"]
+      ):not(
+        :disabled,
+        [aria-disabled="true"],
+        [aria-pressed="true"],
+        [aria-current="page"],
+        [aria-expanded="true"],
+        [data-worlds-danger]
+      ):hover {
+      background-color: var(--board-hover);
+      color: var(--board-ink);
+    }
+    [data-button-variant="outline"]:enabled:hover {
+      border-color: var(--board-line);
+      box-shadow: none;
+    }
+    [data-worlds-danger]:enabled:hover {
+      background-color: color-mix(in srgb, var(--destructive) 10%, transparent);
+      color: var(--destructive);
+    }
+  }
+}

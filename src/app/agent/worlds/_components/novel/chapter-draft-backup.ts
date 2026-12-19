@@ -42,6 +42,10 @@ db.version(1).stores({ continuations: "roomKey" });
 const continuations: Table<ChapterDraftBackup & { roomKey: string }, string> =
   db.table("continuations");
 
+export function deleteContinuationDraft(roomKey: string) {
+  return continuations.delete(roomKey);
+}
+
 export function createChapterDraftBackup(
   roomKey: string,
   onError: (failed: boolean) => void,

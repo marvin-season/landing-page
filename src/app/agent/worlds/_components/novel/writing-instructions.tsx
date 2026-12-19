@@ -10,7 +10,6 @@ import {
   useRef,
   useState,
 } from "react";
-import { WritingSkillIcon } from "./writing-skill-icons";
 import {
   applyWritingSkillSlash,
   filterWritingSkills,
@@ -152,26 +151,24 @@ export function WritingInstructions({
   return (
     <div className="relative flex flex-col gap-2">
       {skillPicker && selected.length ? (
-        <div className="flex flex-wrap gap-2">
+        <div className="flex flex-wrap gap-1.5">
           {selected.map((skill) => (
             <span
               key={skill.id}
-              className="inline-flex max-w-full items-center gap-1.5 rounded-lg border border-border bg-muted/70 py-1 pr-1 pl-2.5 text-xs"
+              className="inline-flex max-w-full items-center gap-1 rounded-md border border-(--board-ink)/20 bg-(--board-selected) py-0.5 pr-0.5 pl-2 text-xs font-medium text-(--board-ink)"
             >
-              <span className="flex size-3.5 shrink-0 items-center justify-center text-muted-foreground">
-                <WritingSkillIcon id={skill.id} />
-              </span>
+              <skill.icon className="size-3.5 shrink-0" aria-hidden />
               <span className="truncate">{skill.name}</span>
               <Button
                 type="button"
                 size="icon"
                 variant="ghost"
-                className="size-5"
+                className="size-4.5 shrink-0 rounded-sm text-(--board-ink)/75 hover:bg-(--board-ink)/15 hover:text-(--board-ink) shinchan:rounded-sm"
                 disabled={disabled}
                 aria-label={`移除技法 ${skill.name}`}
                 onClick={() => removeSkill(skill.id)}
               >
-                <X className="size-3" />
+                <X className="size-3" aria-hidden />
               </Button>
             </span>
           ))}
@@ -225,47 +222,38 @@ export function WritingInstructions({
         <div
           id={listId}
           role="listbox"
-          className="absolute inset-x-0 bottom-full z-30 mb-1 overflow-hidden rounded-lg border border-border bg-popover text-popover-foreground shadow-md"
+          className="absolute inset-x-0 bottom-full z-30 mb-1 grid max-w-80 grid-cols-[repeat(auto-fill,minmax(min(100%,5.75rem),1fr))] gap-1 rounded-lg border border-border bg-popover p-1.5 text-popover-foreground shadow-md"
         >
           {filtered.length ? (
             filtered.map((skill, index) => {
               const active = index === Math.min(menuIndex, filtered.length - 1);
               const already = selected.some((item) => item.id === skill.id);
               return (
-                <button
+                <Button
                   key={skill.id}
                   type="button"
+                  size="sm"
+                  variant="ghost"
                   role="option"
                   aria-selected={active}
                   className={cn(
-                    "flex w-full items-start gap-2.5 px-3 py-2 text-left text-sm",
-                    active ? "bg-accent" : "hover:bg-accent/60",
+                    "w-full min-w-0 justify-start gap-1.5 rounded-md border px-2 text-left",
+                    already ? "border-(--board-ink)/35" : "border-border/60",
+                    active
+                      ? "bg-(--board-selected) text-(--board-ink) hover:bg-(--board-selected) hover:text-(--board-ink)"
+                      : "hover:bg-(--board-hover)",
                   )}
                   onMouseDown={(event) => event.preventDefault()}
                   onMouseEnter={() => setMenuIndex(index)}
                   onClick={() => chooseSkill(skill.id)}
                 >
-                  <span className="mt-0.5 flex size-4 shrink-0 items-center justify-center text-muted-foreground">
-                    <WritingSkillIcon id={skill.id} className="size-4" />
-                  </span>
-                  <span className="min-w-0 flex-1">
-                    <span className="block font-medium">
-                      {skill.name}
-                      {already ? (
-                        <span className="ml-2 text-xs font-normal text-muted-foreground">
-                          已选用
-                        </span>
-                      ) : null}
-                    </span>
-                    <span className="mt-0.5 block text-xs leading-5 text-muted-foreground">
-                      {skill.description}
-                    </span>
-                  </span>
-                </button>
+                  <skill.icon className="size-3.5 shrink-0" aria-hidden />
+                  <span className="truncate">{skill.name}</span>
+                </Button>
               );
             })
           ) : (
-            <p className="px-3 py-2 text-sm text-muted-foreground">
+            <p className="col-span-full px-2 py-1.5 text-xs text-muted-foreground">
               没有匹配的写作技法
             </p>
           )}

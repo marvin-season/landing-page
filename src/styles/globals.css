@@ -38,6 +38,7 @@
     Consolas,
     monospace
   );
+  --font-book: Georgia, "Songti SC", "Noto Serif CJK SC", SimSun, serif;
   --font-mono: var(
     --font-jetbrains-mono,
     ui-monospace,

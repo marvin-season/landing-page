@@ -9,7 +9,7 @@ export function WorldRoomSkeleton({
       {showHeader ? (
         <div
           aria-hidden="true"
-          className="flex shrink-0 animate-pulse flex-wrap items-center justify-between gap-3 border-b border-border px-4 py-3 sm:px-6 motion-reduce:animate-none"
+          className="flex shrink-0 animate-pulse flex-wrap items-center justify-between gap-3 mx-3 mt-2 rounded-xl border border-border bg-card px-4 py-3 sm:px-6 motion-reduce:animate-none"
         >
           <div className="flex h-11 items-center gap-2">
             <div className="size-9 rounded-md bg-muted" />
@@ -25,7 +25,7 @@ export function WorldRoomSkeleton({
         aria-hidden="true"
         className="min-h-0 flex-1 overflow-y-auto scrollbar-gutter-stable"
       >
-        <div className="mx-auto flex w-full max-w-5xl animate-pulse flex-col gap-4 px-5 py-6 sm:px-8 motion-reduce:animate-none">
+        <div className="mx-auto flex w-full max-w-3xl xl:max-w-5xl animate-pulse flex-col gap-4 mt-4 rounded-lg border border-border bg-card px-5 py-6 sm:px-8 motion-reduce:animate-none">
           <div className="flex items-center justify-between gap-4 py-2">
             <div className="h-9 w-28 rounded-md bg-muted sm:w-40" />
             <div className="h-9 w-20 rounded-md bg-muted sm:w-24" />

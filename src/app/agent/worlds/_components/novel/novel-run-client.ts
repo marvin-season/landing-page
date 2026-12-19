@@ -25,6 +25,10 @@ const db = new Dexie("world-novel-runs");
 db.version(1).stores({ runs: "key" });
 const records: Table<NovelRunRecord<unknown>, string> = db.table("runs");
 
+export function deleteLocalNovelRun(key: string) {
+  return records.delete(key);
+}
+
 export function readNovelRun<T>(key: string) {
   return records.get(key) as Promise<NovelRunRecord<T> | undefined>;
 }

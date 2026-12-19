@@ -36,13 +36,14 @@ export function WorldSelect({
         size={size}
         title={title}
         className={cn(
-          "min-w-0 rounded-lg border-border/55 bg-muted/25 shadow-none transition-colors hover:bg-muted/40 focus-visible:border-ring/45 focus-visible:ring-0 dark:bg-muted/25 dark:hover:bg-muted/40 *:data-[slot=select-value]:block *:data-[slot=select-value]:min-w-0 *:data-[slot=select-value]:truncate",
+          "min-w-0 rounded-lg border-border/55 bg-muted/25 shadow-none transition-colors hover:bg-(--board-hover) focus-visible:border-ring/45 focus-visible:ring-0 dark:bg-muted/25 dark:hover:bg-(--board-hover) *:data-[slot=select-value]:block *:data-[slot=select-value]:min-w-0 *:data-[slot=select-value]:truncate",
           className,
         )}
       >
         <SelectValue />
       </SelectTrigger>
       <SelectContent
+        data-worlds-menu=""
         align="start"
         className="max-w-[min(26rem,var(--radix-select-content-available-width))] rounded-lg border-border/65 [&_[data-slot=select-item]>span:last-child]:min-w-0 [&_[data-slot=select-item]>span:last-child]:wrap-anywhere"
       >

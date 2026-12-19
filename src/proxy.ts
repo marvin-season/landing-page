@@ -100,6 +100,6 @@ export const config = {
      * Agent is included so the session gate can run. Auth lives under [lang]
      * and is not a protected page, so the gate does not redirect it.
      */
-    "/((?!saltline-fable-5\\.2(?:/|$)|bbq-pwa(?:/|$)|knowledge/examples(?:/|$)|pdfjs(?:/|$)|_next/static|api|agui|_next/image|favicon.ico|manifest\\.json|robots\\.txt|sitemap\\.xml|.*\\.(?:svg|png|jpg|jpeg|gif|webp|md)$).*)",
+    "/((?!saltline-fable-5\\.2(?:/|$)|bbq-pwa(?:/|$)|knowledge/examples(?:/|$)|pdfjs(?:/|$)|_next/static|api|_next/image|favicon.ico|manifest\\.json|robots\\.txt|sitemap\\.xml|.*\\.(?:svg|png|jpg|jpeg|gif|webp|md)$).*)",
   ],
 };

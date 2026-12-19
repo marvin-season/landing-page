@@ -8,3 +8,11 @@ export function brandedTitle(defaultTitle: string): Metadata["title"] {
     template: `%s · ${SITE_NAME}`,
   };
 }
+
+export const siteFavicons = {
+  icon: [
+    { url: "/favicon.ico", sizes: "any" },
+    { url: "/favicon-pen.gif", sizes: "48x48", type: "image/gif" },
+  ],
+  shortcut: "/favicon.ico",
+};

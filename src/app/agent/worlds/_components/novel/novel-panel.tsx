@@ -1,7 +1,5 @@
 "use client";
 
-import { Alert, AlertDescription, Button } from "@landing-page/design-system";
-import { ChevronLeft, ChevronRight, LoaderCircle } from "lucide-react";
 import {
   useCallback,
   useEffect,
@@ -11,16 +9,14 @@ import {
   useState,
 } from "react";
 import { useUnsavedNavigation } from "@/app/agent/_components/use-unsaved-navigation";
-import { UnifiedMarkdown } from "@/components/ui/unified-markdown";
 import { downloadText } from "@/lib/group-chat/client";
 import type { WorldRoom } from "@/lib/group-chat/model";
 import { ComposerDock, FloatingComposer } from "../floating-composer";
 import { WorldRoomSkeleton } from "../world-room-skeleton";
 import {
   downloadBackground,
-  NovelBackgroundPreview,
-  NovelBackgroundSummaryStatus,
   NovelFileControls,
+  NovelReadingStatus,
 } from "./background-controls";
 import type { ChapterDraftBackup } from "./chapter-draft-backup";
 import { ChapterEditor } from "./chapter-editor";
@@ -35,6 +31,7 @@ import {
   EmptyNovelContinuation,
 } from "./chapter-generation-form";
 import type { ChapterIndexEntry } from "./chapter-index";
+import { ChapterFooterNavigation } from "./chapter-index";
 import { useRegisterPromptReuse } from "./chapter-prompt-reuse";
 import { ChapterReadingToolbar } from "./chapter-reading-toolbar";
 import { ChapterReading } from "./chapter-rewrite";
@@ -45,6 +42,7 @@ import {
   chapterTitle,
   continuationIndex,
   exportNovel,
+  firstChapterGoal,
   type Novel,
   type NovelWritingContext,
   removeChapter,
@@ -52,14 +50,19 @@ import {
 } from "./model";
 import { NewChapterDraftActions } from "./new-chapter-draft-actions";
 import { canStageHistoryPlan, type HistoryPlan } from "./novel-history-apply";
+import { NovelReadError } from "./novel-state";
 import { NovelComposerThinking } from "./novel-tool-trace";
+import { NovelChapterWait } from "./novel-waiting-dots";
 import type { PlotMode, PlotSelection } from "./plot-edit";
 import { PlotSheet } from "./plot-sheet";
 import { readReadingChapterId, writeReadingChapterId } from "./reading-chapter";
 import { usePublishThinkingHistory } from "./thinking-history-context";
 import { useChapterNavigation } from "./use-chapter-navigation";
 import { useNovel } from "./use-novel";
-import { useNovelNotifications } from "./use-novel-notifications";
+import {
+  useNovelNotifications,
+  visibleBackgroundTask,
+} from "./use-novel-notifications";
 import { selectedWritingSkillIds } from "./writing-skills";
 
 export type NovelContextBridge = {
@@ -206,17 +209,24 @@ export function NovelPanel({
     }
     onScrollTopChange(panel.scrollTop);
   }, [isEditing, thinkingChapter, onScrollTopChange, ready]);
+  const plotPending = Boolean(writer.activePlotMode || writer.plotDraft);
+  const backgroundTask = visibleBackgroundTask(writer, {
+    plotOpen,
+    contextOpen,
+    isEditing,
+    chapterTitle: readingDuringGeneration
+      ? editingChapter?.chapter.title
+      : undefined,
+  });
   const openGeneration = useCallback(() => {
+    if (backgroundTask?.view === "plot") return setPlotOpen(true);
+    if (backgroundTask?.view === "context") return setContextOpen(true);
     readingScroll.current = readingPanel.current?.scrollTop ?? 0;
     setEditingChapter((current) =>
       current ? { ...current, initialText: undefined } : current,
     );
     setReadingDuringGeneration(false);
-  }, []);
-  const generationTitle =
-    readingDuringGeneration && editingChapter
-      ? editingChapter.chapter.title
-      : null;
+  }, [backgroundTask?.view]);
   const editorHasDraft = useRef(false);
   const setEditorHasDraft = useCallback((blocked: boolean) => {
     editorHasDraft.current = blocked;
@@ -240,9 +250,9 @@ export function NovelPanel({
     historyWorkspace,
   );
 
-  useNovelNotifications({
+  const generationAction = useNovelNotifications({
     roomKey,
-    generationTitle,
+    generationTitle: backgroundTask?.title ?? null,
     generating: writer.busy,
     onOpenGeneration: openGeneration,
     serverSynced: writer.serverSynced,
@@ -305,7 +315,9 @@ export function NovelPanel({
   const chapterIndex =
     selectedIndex < 0 ? novel.chapters.length - 1 : selectedIndex;
   const chapter = novel.chapters[chapterIndex];
-  const chapterSwitchLocked = waitingForText || importing;
+  const chapterSwitchLocked = importing;
+  const showingThinkingChapter =
+    thinkingChapter && selected === thinkingChapter.id;
   function hasDraft(chapter: Chapter) {
     const text = draftTexts.get(chapter.id);
     return text !== undefined && text !== chapter.text;
@@ -333,16 +345,22 @@ export function NovelPanel({
     });
   }
   const showingNewDraft = newChapterDraft?.chapter.id === selected;
-  const readingChapterId = showingNewDraft ? selected : chapter?.id;
+  const readingChapterId =
+    showingNewDraft || showingThinkingChapter ? selected : chapter?.id;
   const readingIndex = chapterEntries.findIndex(
     ({ id }) => id === readingChapterId,
   );
   const previousChapter = chapterEntries[readingIndex - 1];
   const nextChapter = chapterEntries[readingIndex + 1];
-  const selectChapter = useCallback((id: string) => {
-    setAppliedRewrite(undefined);
-    setSelected(id);
-  }, []);
+  const followNewChapter = useRef(true);
+  const selectChapter = useCallback(
+    (id: string) => {
+      if (thinkingChapter) followNewChapter.current = id === thinkingChapter.id;
+      setAppliedRewrite(undefined);
+      setSelected(id);
+    },
+    [thinkingChapter],
+  );
   useEffect(() => {
     if (!selected || !novel.chapters.some((item) => item.id === selected))
       return;
@@ -365,9 +383,9 @@ export function NovelPanel({
   const disabled =
     !writer.ready || writer.busy || importing || readingDuringGeneration;
   const ended = room.status === "ended";
-  const chapterActionsLocked = disabled || writer.saving;
+  const chapterActionsLocked =
+    disabled || writer.saving || Boolean(writer.plotDraft);
   const newChapterLocked = chapterActionsLocked || Boolean(newChapterDraft);
-  const summarizing = writer.summarizingBackground;
   async function stageHistoryDraft(
     source: Novel,
     plan: HistoryPlan,
@@ -391,8 +409,7 @@ export function NovelPanel({
         throw new Error("涉及的章节中有本机草稿，请先处理。");
       const mode = plan.plotMode;
       const ids = before.map(({ id }) => id);
-      const requirements =
-        question.trim() || (mode === "stitch" ? "使用历史粘合结果。" : "");
+      const requirements = question.trim();
       if (
         !writer.stageHistoryPlot(
           source,
@@ -464,10 +481,10 @@ export function NovelPanel({
     words: novel.words,
   };
   function updateGenerationOptions(options: ChapterGenerationOptions) {
-    writer.update({ ...novel, ...options });
+    writer.update({ ...novel, ...options }, { inputOnly: true });
   }
   function updateWritingSkills(skills: string[]) {
-    writer.update({ ...novel, skills });
+    writer.update({ ...novel, skills }, { versionLabel: "修改写作技法" });
   }
   function generateNextChapter() {
     if (newChapterLocked) return;
@@ -477,14 +494,17 @@ export function NovelPanel({
       title: chapterTitle(chapterIndex + 1),
       text: "",
     };
+    followNewChapter.current = true;
     if (
       !writer.generateChapter(next, afterChapterId, () => {
         setThinkingChapter(null);
+        setReadingDuringGeneration(!followNewChapter.current);
         setEditingChapter({ chapter: next, mode: "chapter", afterChapterId });
       })
     )
       return;
     readingScroll.current = readingPanel.current?.scrollTop ?? 0;
+    setSelected(next.id);
     setThinkingChapter(next);
   }
   function startNextChapterManually() {
@@ -552,13 +572,20 @@ export function NovelPanel({
     if (chapterActionsLocked || !chapter) return;
     if (
       !window.confirm(
-        `删除“${chapter.title}”？删除前的正文可从「文件 → 恢复本地备份」找回。`,
+        `删除“${chapter.title}”？删除前的正文可从「文件 → 作品版本」找回。`,
       )
     )
       return;
     const index = novel.chapters.findIndex((item) => item.id === chapter.id);
     const next = removeChapter(novel, chapter.id);
-    if (await writer.update(next, { persistFirst: true, backupPrevious: true }))
+    if (
+      await writer.update(next, {
+        persistFirst: true,
+        backupPrevious: true,
+        expectedNovel: novel,
+        versionLabel: `删除章节 · ${chapter.title}`,
+      })
+    )
       setSelected(next.chapters[Math.max(0, index - 1)]?.id ?? null);
   }
   function download() {
@@ -599,7 +626,7 @@ export function NovelPanel({
     if (newChapterDraft) throw new Error("请先保存草稿。");
     if (
       !window.confirm(
-        "用服务器正文覆盖本地书名和章节。现在的本地正文会保留为唯一备份，更早的本地备份会被替换。文风和大纲会保留。",
+        "用服务器正文覆盖本地书名和章节。当前版本可从「文件 → 作品版本」恢复。文风和大纲会保留。",
       )
     )
       return;
@@ -607,20 +634,18 @@ export function NovelPanel({
   }
   async function restoreLocalBackup() {
     if (newChapterDraft) throw new Error("请先保存草稿。");
-    if (!window.confirm("恢复上一份本地备份。现在的本地正文会保留为唯一备份。"))
+    if (!window.confirm("恢复上一份本地备份。当前内容会保存在作品版本中。"))
       return null;
     await writer.restoreLocalBackup();
     return "已恢复本地备份。";
   }
   if (!ready) {
     return loadFailed ? (
-      <div className="min-h-0 flex-1 overflow-y-auto scrollbar-gutter-stable">
-        <div className="mx-auto w-full max-w-5xl px-5 py-6 sm:px-8">
-          <Alert>
-            <AlertDescription>{writer.error}</AlertDescription>
-          </Alert>
-        </div>
-      </div>
+      <NovelReadError
+        title="小说存档读取失败"
+        message={writer.error}
+        onRetry={() => window.location.reload()}
+      />
     ) : (
       <WorldRoomSkeleton />
     );
@@ -697,6 +722,7 @@ export function NovelPanel({
                     ),
                   expectedNovel: novel,
                   archiveChapterId: draft.id,
+                  versionLabel: `保存章节 · ${draft.title}`,
                 });
           if (saved) {
             setEditingChapter({
@@ -750,10 +776,15 @@ export function NovelPanel({
       />
     );
   }
-  const continueLocked = disabled || ended;
+  const continueLocked = disabled || ended || Boolean(writer.plotDraft);
   const composerThinking =
-    waitingForText ||
-    (writer.busy && writer.task === "chapter" && !writer.compressing);
+    Boolean(showingThinkingChapter) ||
+    (writer.busy &&
+      writer.task === "chapter" &&
+      !writer.compressing &&
+      !writer.activePlotMode &&
+      !readingDuringGeneration &&
+      !waitingForText);
   const showComposerTrace =
     composerThinking ||
     (writer.task === "chapter" && writer.toolCalls.length > 0);
@@ -809,7 +840,7 @@ export function NovelPanel({
         className="flex min-h-0 flex-1 flex-col overflow-y-auto scrollbar-gutter-stable @container-size"
         onScroll={(event) => onScrollTopChange(event.currentTarget.scrollTop)}
       >
-        <div className="mx-auto flex w-full max-w-5xl flex-col gap-6 px-5 py-6 sm:px-8 [--reading-bottom-padding:calc(var(--composer-dock-height,0px)+1.5rem)] pb-(--reading-bottom-padding)">
+        <div className="mx-auto flex w-full max-w-5xl xl:max-w-7xl flex-col gap-6 px-5 py-6 sm:px-8 [--reading-bottom-padding:calc(var(--composer-dock-height,0px)+1.5rem)] pb-(--reading-bottom-padding)">
           <ContextControls
             room={room}
             writer={writer}
@@ -853,56 +884,19 @@ export function NovelPanel({
             onOpenContext={() => setContextOpen(true)}
             onSaveToServer={saveToServer}
             onSyncFromServer={syncFromServer}
+            onRestoreVersion={writer.restoreBookVersion}
+            restoreVersionDisabled={
+              chapterActionsLocked ||
+              Boolean(newChapterDraft || writer.rewriteReady || draftTexts.size)
+            }
             onRestoreLocal={restoreLocalBackup}
             canRestoreLocal={writer.hasLocalBackup}
             syncPrompt={writer.syncPrompt}
             serverSynced={writer.serverSynced}
-            generationAction={
-              generationTitle === null
-                ? undefined
-                : {
-                    label: writer.busy ? "查看进度" : "打开草稿",
-                    onSelect: openGeneration,
-                  }
-            }
+            generationAction={generationAction}
             onSummarize={writer.generateBackground}
           />
-          {writer.missingLocal ? (
-            <Alert>
-              <AlertDescription>
-                本机还没有同步过这部作品的正文，但服务器上已有存档。可从「文件」导入，或与服务器对账后再继续写。
-              </AlertDescription>
-            </Alert>
-          ) : null}
-          {writer.syncReadFailed ? (
-            <Alert>
-              <AlertDescription>
-                未能读取服务器 TXT。本机存档可正常使用。
-              </AlertDescription>
-            </Alert>
-          ) : null}
-          {summarizing && writer.busy ? (
-            <NovelBackgroundSummaryStatus onStop={writer.stop} />
-          ) : null}
-          {writer.backgroundExport ? (
-            <NovelBackgroundPreview exported={writer.backgroundExport} />
-          ) : null}
-          {!plotOpen && writer.error ? (
-            <Alert>
-              <AlertDescription>{writer.error}</AlertDescription>
-            </Alert>
-          ) : null}
-          {summarizing && !plotOpen && writer.preview ? (
-            <article className="flex flex-col gap-4 rounded-lg border border-border p-5">
-              <h3 className="font-serif text-lg">
-                背景总结 · {writer.busy ? "生成中" : "未完成草稿"}
-              </h3>
-              <UnifiedMarkdown
-                content={writer.preview}
-                hasNextChunk={writer.busy}
-              />
-            </article>
-          ) : null}
+          <NovelReadingStatus writer={writer} plotOpen={plotOpen} />
           {chapter || thinkingChapter || showingNewDraft ? (
             <section
               ref={chapterAnchor}
@@ -911,8 +905,8 @@ export function NovelPanel({
               <ChapterReadingToolbar
                 chapter={chapter}
                 chapterEntries={chapterEntries}
-                chapterId={thinkingChapter?.id ?? readingChapterId ?? ""}
-                thinking={waitingForText}
+                chapterId={readingChapterId ?? ""}
+                thinking={Boolean(showingThinkingChapter)}
                 showingNewDraft={showingNewDraft}
                 hasDraft={Boolean(chapter && hasDraft(chapter))}
                 switchLocked={chapterSwitchLocked}
@@ -933,21 +927,16 @@ export function NovelPanel({
                   setEditingChapter({ chapter, mode: "manual" });
                 }}
                 onOpenPlot={() => {
-                  writer.discardRewrite();
+                  if (!plotPending) writer.discardRewrite();
                   setPlotOpen(true);
                 }}
                 onDeleteChapter={() => void deleteChapter()}
               />
-              {thinkingChapter ? (
-                <p
-                  role="status"
-                  className="flex items-center gap-2 py-5 text-sm text-muted-foreground"
-                >
-                  <LoaderCircle className="size-4 shrink-0 animate-spin motion-reduce:animate-none" />
-                  {writer.compressing
-                    ? "正在压缩模型上下文…"
-                    : `${thinkingChapter.title}正在构思…详见下方输入框`}
-                </p>
+              {thinkingChapter && showingThinkingChapter ? (
+                <NovelChapterWait
+                  title={thinkingChapter.title}
+                  compressing={writer.compressing}
+                />
               ) : showingNewDraft && newChapterDraft ? (
                 <NewChapterDraftActions
                   title={newChapterDraft.chapter.title}
@@ -965,7 +954,7 @@ export function NovelPanel({
                     open={plotOpen}
                     onOpenChange={(open) => {
                       setPlotOpen(open);
-                      if (!open) setPlotRestore(null);
+                      if (!open && !writer.busy) setPlotRestore(null);
                     }}
                     onCloseAutoFocus={(event) => {
                       event.preventDefault();
@@ -996,45 +985,25 @@ export function NovelPanel({
                         : undefined
                     }
                   />
-                  <nav
-                    aria-label="章节切换"
-                    className="flex items-center justify-between gap-3 border-t border-border pt-4"
-                  >
-                    <Button
-                      type="button"
-                      size="sm"
-                      variant="outline"
-                      disabled={chapterSwitchLocked || !previousChapter}
-                      onClick={() => {
-                        if (previousChapter) goToChapter(previousChapter.id);
-                      }}
-                    >
-                      <ChevronLeft data-icon="inline-start" />
-                      上一章
-                    </Button>
-                    <Button
-                      type="button"
-                      size="sm"
-                      variant="outline"
-                      disabled={chapterSwitchLocked || !nextChapter}
-                      onClick={() => {
-                        if (nextChapter) goToChapter(nextChapter.id);
-                      }}
-                    >
-                      下一章
-                      <ChevronRight data-icon="inline-start" />
-                    </Button>
-                  </nav>
+                  <ChapterFooterNavigation
+                    previousChapter={previousChapter}
+                    nextChapter={nextChapter}
+                    disabled={chapterSwitchLocked}
+                    onSelect={goToChapter}
+                  />
                 </>
               ) : null}
             </section>
           ) : (
             <EmptyNovelContinuation
+              showQuickStarts={writer.showQuickStarts}
               disabled={disabled}
-              onOpen={() => setComposerRequest((count) => count + 1)}
-              onSelectExample={(prompt) => {
-                reuseChapterGoal(prompt);
+              onOpen={() => {
+                if (!novel.chapterGoal.trim())
+                  void writer.updateChapterGoal(firstChapterGoal);
+                setComposerRequest((count) => count + 1);
               }}
+              onSelectExample={reuseChapterGoal}
             />
           )}
         </div>

@@ -44,6 +44,14 @@ const entries: Table<HistorySummary> = db.table("entries");
 const details: Table<HistoryDetail> = db.table("details");
 const snapshots: Table<Snapshot> = db.table("snapshots");
 
+export function deleteNovelHistory(key: string) {
+  return db.transaction("rw", entries, details, snapshots, async () => {
+    await entries.where("key").equals(key).delete();
+    await details.where("key").equals(key).delete();
+    await snapshots.where("key").equals(key).delete();
+  });
+}
+
 type HistoryCursor = Pick<HistorySummary, "createdAt" | "id">;
 
 async function historyPage(key: string, cursor?: HistoryCursor, size = 20) {

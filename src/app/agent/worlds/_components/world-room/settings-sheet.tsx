@@ -94,7 +94,10 @@ export function SettingsSheet({
   if (novel) {
     return (
       <Dialog open={Boolean(editing)} onOpenChange={onOpenChange}>
-        <DialogContent className="max-h-[min(90dvh,60rem)] max-w-5xl gap-0">
+        <DialogContent
+          data-worlds-panel=""
+          className="max-h-[min(90dvh,60rem)] max-w-5xl gap-0"
+        >
           {panel}
         </DialogContent>
       </Dialog>
@@ -102,7 +105,10 @@ export function SettingsSheet({
   }
   return (
     <Sheet open={Boolean(editing)} onOpenChange={onOpenChange}>
-      <SheetContent className="w-full gap-0 overflow-hidden sm:max-w-2xl">
+      <SheetContent
+        data-worlds-panel=""
+        className="w-full gap-0 overflow-hidden sm:max-w-2xl"
+      >
         {panel}
       </SheetContent>
     </Sheet>

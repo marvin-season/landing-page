@@ -103,7 +103,7 @@ function HistoryRow({
 
   if (saved?.kind === "chapter-save") {
     return (
-      <div className="flex items-center justify-between gap-1 rounded-md hover:bg-muted/40">
+      <div className="flex items-center justify-between gap-1 rounded-md hover:bg-(--board-hover)">
         <div className="flex min-w-0 flex-1 flex-col gap-0.5 px-2 py-1.5">
           <p className="wrap-anywhere text-sm font-medium leading-snug">
             {entry.label}
@@ -119,7 +119,7 @@ function HistoryRow({
 
   return (
     <Collapsible>
-      <div className="flex items-center gap-1 rounded-md hover:bg-muted/40">
+      <div className="flex items-center gap-1 rounded-md hover:bg-(--board-hover)">
         <CollapsibleTrigger
           type="button"
           variant="flush"
@@ -317,6 +317,7 @@ export function NovelThinkingHistoryButton({
         </Button>
       </DialogTrigger>
       <DialogContent
+        data-worlds-panel=""
         className={cn(
           "flex max-h-[min(85dvh,44rem)] max-w-2xl flex-col gap-0 overflow-hidden p-0",
           detail && "h-[min(90dvh,52rem)] max-h-[min(90dvh,52rem)] max-w-6xl",
@@ -437,6 +438,7 @@ export function NovelThinkingHistoryButton({
                 <div>
                   {legacy.length && onClear && !page?.next ? (
                     <Button
+                      data-worlds-danger=""
                       type="button"
                       variant="text"
                       size="sm"

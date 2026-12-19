@@ -89,6 +89,7 @@ export function useNovel(
   const [draftIncomplete, setDraftIncomplete] = useState(false);
   const [rewriteReady, setRewriteReady] = useState(false);
   const [plotDraft, setPlotDraft] = useState<PlotDraft | null>(null);
+  const [compressionText, setCompressionText] = useState("");
   const [compressing, setCompressing] = useState(false);
   const [checkpointCandidate, setCheckpointCandidate] = useState<{
     source: Novel;
@@ -116,6 +117,7 @@ export function useNovel(
     renameChapter,
     updateContext,
     ready: storageReady,
+    showQuickStarts,
     assumeIdle,
     loadFailed,
     saving,
@@ -125,6 +127,7 @@ export function useNovel(
     saveToServer,
     syncFromServer,
     restoreLocalBackup,
+    restoreBookVersion,
     draftBackupFailed,
     backup,
     pendingBackup,
@@ -196,8 +199,15 @@ export function useNovel(
     if (output.current === text) return;
     output.current = text;
     const run = input.current;
-    if (run && "plot" in run) return;
-    if (run?.task === "summary" && "batch" in run) return;
+    if (run && "plot" in run) {
+      if (run.plot.mode === "merge" || run.plot.mode === "insert")
+        setPreview(text);
+      return;
+    }
+    if (run?.task === "summary" && "batch" in run) {
+      setCompressionText(text);
+      return;
+    }
     if (run?.task === "chapter") backup.write(text);
     if (run?.task === "chapter" && run.onFirstText && text.trim()) {
       const onFirstText = run.onFirstText;
@@ -419,6 +429,7 @@ export function useNovel(
     setError("");
     const archiving = run.task === "summary" && "batch" in run;
     setCompressing(archiving);
+    setCompressionText("");
     setTask(archiving && run.continuation ? "chapter" : run.task);
     setGenerationStopped(false);
     setDraftIncomplete(false);
@@ -621,7 +632,10 @@ export function useNovel(
       (current.checkpoint?.throughChapterId !== checkpoint.throughChapterId ||
         current.checkpoint?.summary !== checkpoint.summary)
     )
-      void update({ ...current, checkpoint }, { touch: false });
+      void update(
+        { ...current, checkpoint },
+        { touch: false, versionLabel: "更新剧情摘要" },
+      );
   }
 
   function publishBackground(config: WorldConfig, novel: Novel, text: string) {
@@ -688,7 +702,13 @@ export function useNovel(
     if (
       await update(
         { ...current, checkpoint },
-        { persistFirst: true, touch: false, backupPrevious: true },
+        {
+          persistFirst: true,
+          touch: false,
+          backupPrevious: true,
+          versionLabel: "应用剧情摘要",
+          expectedNovel: current,
+        },
       )
     ) {
       setCheckpointCandidate(null);
@@ -785,6 +805,7 @@ export function useNovel(
     updateContext,
     ready,
     loadFailed,
+    showQuickStarts,
     error: reconnecting
       ? "连接已断开，正在重连原生成任务…"
       : error || chapterHistoryError,
@@ -794,6 +815,7 @@ export function useNovel(
     saveToServer,
     syncFromServer,
     restoreLocalBackup,
+    restoreBookVersion,
     draftBackupFailed,
     backupDraftText: backup.write,
     checkpointDraftBackup: backup.checkpoint,
@@ -801,6 +823,11 @@ export function useNovel(
     saving,
     busy,
     compressing,
+    compressionText,
+    activePlotMode:
+      busy && input.current && "plot" in input.current
+        ? input.current.plot.mode
+        : null,
     summarizingBackground:
       input.current?.task === "summary" &&
       (!("batch" in input.current) || Boolean(input.current.exportBackground)),
@@ -828,7 +855,14 @@ export function useNovel(
         throw new Error("正在生成或读取小说，请稍后再导入。");
       setError("");
       const next = createImportedNovel(room.config, imported);
-      if (!(await update(next, { persistFirst: true, backupPrevious: true }))) {
+      if (
+        !(await update(next, {
+          persistFirst: true,
+          backupPrevious: true,
+          versionLabel: "整本导入",
+          expectedNovel: latest.current,
+        }))
+      ) {
         return null;
       }
       input.current = null;

@@ -17,7 +17,12 @@ export function MessageBubble({
   characters: Character[];
   onRetry?: () => void;
 }) {
-  if (message.kind === "system") return <p>{message.text}</p>;
+  if (message.kind === "system")
+    return (
+      <p className="mx-auto bg-background px-2 text-xs text-muted-foreground">
+        {message.text}
+      </p>
+    );
   const user = message.kind === "intervention";
   const narrator = message.kind === "narrator";
   const displayName = narrator ? "旁白" : message.name;
@@ -50,8 +55,10 @@ export function MessageBubble({
   return (
     <article
       className={cn(
-        "flex items-start gap-3 border-b border-border py-4",
-        unfinished && "bg-muted/30",
+        "flex items-start gap-3 rounded-(--board-paper-radius) border border-(--board-line) bg-card px-4 py-4 sm:px-5",
+        narrator && "mx-2 border-dashed bg-(--board-note) sm:mx-6",
+        user && "ml-4 border-l-4 border-l-(--board-ink) sm:ml-12",
+        unfinished && "border-dashed",
       )}
     >
       {narrator ? null : character ? (

@@ -37,6 +37,7 @@ import {
 import { createPortal } from "react-dom";
 import { UnifiedMarkdown } from "@/components/ui/unified-markdown";
 import { downloadText } from "@/lib/group-chat/client";
+import { BookVersionsDialog } from "./book-versions-dialog";
 import {
   type ImportedNovel,
   maxNovelFileBytes,
@@ -45,6 +46,7 @@ import {
 import type { NovelBackground } from "./model";
 import { localActionHint, NovelActionButton } from "./novel-action-tooltip";
 import type { NovelSyncDivergence } from "./novel-sync";
+import type { useNovel } from "./use-novel";
 
 export function downloadBackground(background: NovelBackground) {
   const name = background.source.title.replace(/[\\/:*?"<>|]/g, "_") || "小说";
@@ -62,7 +64,7 @@ function syncPromptText(reason: NovelSyncDivergence) {
     both: "本地和服务器在上次同步之后都有修改。",
     unknown: "本地和服务器上的小说不一致。",
   }[reason];
-  return `${lead}请选择同步方向。被覆盖的一份会留下唯一备份，更早的备份会被删除。`;
+  return `${lead}请选择同步方向。本机覆盖前的内容可在作品版本中恢复；服务器仅保留上一份 TXT 备份。`;
 }
 
 export function NovelFileControls({
@@ -82,6 +84,8 @@ export function NovelFileControls({
   onOpenContext,
   onSaveToServer,
   onSyncFromServer,
+  onRestoreVersion,
+  restoreVersionDisabled,
   onRestoreLocal,
   canRestoreLocal,
   syncPrompt,
@@ -103,6 +107,8 @@ export function NovelFileControls({
   onOpenContext: () => void;
   onSaveToServer: () => Promise<void>;
   onSyncFromServer: () => Promise<void>;
+  onRestoreVersion: (number: number) => Promise<void>;
+  restoreVersionDisabled: boolean;
   onRestoreLocal: () => Promise<string | null>;
   canRestoreLocal: boolean;
   syncPrompt: NovelSyncDivergence | null;
@@ -111,6 +117,7 @@ export function NovelFileControls({
   onSummarize: () => void;
 }) {
   const router = useRouter();
+  const [versionsOpen, setVersionsOpen] = useState(false);
   const fileRef = useRef<HTMLInputElement>(null);
   const openContextAfterMenuClose = useRef(false);
   const [error, setError] = useState("");
@@ -254,6 +261,7 @@ export function NovelFileControls({
                 </Button>
               </DropdownMenuTrigger>
               <DropdownMenuContent
+                data-worlds-menu=""
                 align="end"
                 className="min-w-52"
                 onCloseAutoFocus={(event) => {
@@ -342,6 +350,10 @@ export function NovelFileControls({
                     </DropdownMenuGroup>
                   </>
                 ) : null}
+                <DropdownMenuItem onSelect={() => setVersionsOpen(true)}>
+                  <History />
+                  作品版本
+                </DropdownMenuItem>
                 {canRestoreLocal ? (
                   <DropdownMenuGroup>
                     <DropdownMenuItem
@@ -358,6 +370,16 @@ export function NovelFileControls({
             toolbar,
           )
         : null}
+      {versionsOpen && (
+        <BookVersionsDialog
+          roomKey={roomKey}
+          onClose={() => setVersionsOpen(false)}
+          onRestore={onRestoreVersion}
+          disabled={
+            restoreVersionDisabled || Boolean(pending) || forking || importing
+          }
+        />
+      )}
       <input
         ref={fileRef}
         type="file"
@@ -393,11 +415,7 @@ export function NovelFileControls({
   );
 }
 
-export function NovelBackgroundSummaryStatus({
-  onStop,
-}: {
-  onStop: () => void;
-}) {
+function NovelBackgroundSummaryStatus({ onStop }: { onStop: () => void }) {
   return (
     <div className="flex flex-wrap items-center gap-3">
       <NovelActionButton
@@ -417,11 +435,7 @@ export function NovelBackgroundSummaryStatus({
   );
 }
 
-export function NovelBackgroundPreview({
-  exported,
-}: {
-  exported: NovelBackground;
-}) {
+function NovelBackgroundPreview({ exported }: { exported: NovelBackground }) {
   return (
     <div className="flex flex-col gap-3">
       <div className="flex flex-wrap items-center justify-between gap-3">
@@ -440,5 +454,53 @@ export function NovelBackgroundPreview({
       </div>
       <UnifiedMarkdown content={exported.summary} />
     </div>
+  );
+}
+
+export function NovelReadingStatus({
+  writer,
+  plotOpen,
+}: {
+  writer: ReturnType<typeof useNovel>;
+  plotOpen: boolean;
+}) {
+  const summarizing = writer.summarizingBackground;
+  const summary = writer.compressing ? writer.compressionText : writer.preview;
+  return (
+    <>
+      {writer.missingLocal ? (
+        <Alert>
+          <AlertDescription>
+            本机还没有同步过这部作品的正文，但服务器上已有存档。可从「文件」导入，或与服务器对账后再继续写。
+          </AlertDescription>
+        </Alert>
+      ) : null}
+      {writer.syncReadFailed ? (
+        <Alert>
+          <AlertDescription>
+            未能读取服务器 TXT。本机存档可正常使用。
+          </AlertDescription>
+        </Alert>
+      ) : null}
+      {summarizing && writer.busy ? (
+        <NovelBackgroundSummaryStatus onStop={writer.stop} />
+      ) : null}
+      {writer.backgroundExport ? (
+        <NovelBackgroundPreview exported={writer.backgroundExport} />
+      ) : null}
+      {!plotOpen && writer.error ? (
+        <Alert>
+          <AlertDescription>{writer.error}</AlertDescription>
+        </Alert>
+      ) : null}
+      {summarizing && !plotOpen && summary ? (
+        <article className="flex flex-col gap-4 rounded-lg border border-border p-5">
+          <h3 className="font-serif text-lg">
+            背景总结 · {writer.busy ? "生成中" : "未完成草稿"}
+          </h3>
+          <UnifiedMarkdown content={summary} hasNextChunk={writer.busy} />
+        </article>
+      ) : null}
+    </>
   );
 }
