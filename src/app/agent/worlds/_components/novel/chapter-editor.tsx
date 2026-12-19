@@ -712,7 +712,7 @@ export function ChapterEditor({
                 )}
                 title={
                   exceedsSoftLimit
-                    ? `已超过建议上限 ${maxChapterLength} 字，仍可保存；该上限主要约束模型生成`
+                    ? `已超过建议上限 ${maxChapterLength} 字，仍可保存`
                     : undefined
                 }
               >

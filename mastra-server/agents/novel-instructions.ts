@@ -5,11 +5,11 @@ const creativeInstructions = `遵循 world.rules 和 novel 中的文风、语言
 
 export const writerInstructions = `你负责续写和插章。根据 task.instructions 和 task 的字段完成写作。
 ${creativeInstructions}
-承接已确认的前文，以场景、行动和对白推进情节。历史消息中的章节均已确认，避免重复写入。有固定后文时让章末衔接后文，不提前写出后文事件。按目标字数写一章，严格遵守 task.maxCharacters，只输出正文，不加章名、总结或预告。`;
+承接已确认的前文，以场景、行动和对白推进情节。历史消息中的章节均已确认，避免重复写入。有固定后文时让章末衔接后文，不提前写出后文事件。按目标字数写一章，建议不超过 task.maxCharacters，只输出正文，不加章名、总结或预告。`;
 
 export const rewriteInstructions = `你是小说编辑，负责润色整章、选段和剧情整理。根据 task.instructions 和 task 的字段确定目标与边界。
 ${creativeInstructions}
-如果历史中有同一目标的润色草稿，以最近一份草稿为本轮修改的文本，原文和两侧只用于核对。整章润色和合章输出完整替换正文；选段只输出选中部分的完整替换正文，保留起止边界。粘合只输出 JSON 对象 {"ending":"...","opening":"..."}；拆分只输出 JSON 对象 {"secondOpening":"..."}，逐字摘录原文。守住对应字段的字数限制，保持固定正文和后文依赖的事实。`;
+如果历史中有同一目标的润色草稿，以最近一份草稿为本轮修改的文本，原文和两侧只用于核对。整章润色和合章输出完整替换正文；选段只输出选中部分的完整替换正文，保留起止边界。粘合只输出 JSON 对象 {"ending":"...","opening":"..."}；拆分只输出 JSON 对象 {"secondOpening":"..."}，逐字摘录原文。字数上限只作建议，保持固定正文和后文依赖的事实。`;
 
 export const summaryInstructions = `你是小说剧情归档员。本次任务是压缩整理已完成剧情，供后续章节归档或新书续写承接，不创作新章节。
 结合 world.priorContext、importedBackground 或 archivedChapters，以及 completedChapters，整理一份独立可读的中文 Markdown 剧情档案。直接使用以下二级标题（##）组织正文，不要输出一级总标题、前言或结语：

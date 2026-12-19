@@ -7,7 +7,6 @@ import {
   createNovel,
   invalidateEditedCheckpoint,
   isTxtChapterHeading,
-  maxChapterLength,
   type Novel,
   unescapeTxtChapterLine,
 } from "./model";
@@ -157,25 +156,7 @@ function addChapter(
   text: string,
 ) {
   if (!title && !text) return;
-  let offset = 0;
-  let part = 1;
-  while (text.length - offset > maxChapterLength) {
-    const hardEnd = offset + maxChapterLength;
-    const floor = offset + maxChapterLength * 0.75;
-    const paragraph = text.lastIndexOf("\n\n", hardEnd - 2);
-    const line = text.lastIndexOf("\n", hardEnd - 1);
-    let end =
-      paragraph >= floor ? paragraph + 2 : line >= floor ? line + 1 : hardEnd;
-    if (/[\uDC00-\uDFFF]/.test(text[end])) end--;
-    chapters.push({ title: partTitle(), text: text.slice(offset, end) });
-    part++;
-    offset = end;
-  }
-  chapters.push({ title: partTitle(), text: text.slice(offset) });
-
-  function partTitle() {
-    return title && part > 1 ? `${title}（续 ${part}）` : title;
-  }
+  chapters.push({ title, text });
 }
 
 export function applyServerExport(

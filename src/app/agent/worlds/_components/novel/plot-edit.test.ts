@@ -119,7 +119,7 @@ test("plot edits require adjacent chapters and treat the selection in book order
   );
 });
 
-test("merge limits the total source text to 16000 and the resulting chapter to 8000", () => {
+test("merge limits the total source text to 16000 and accepts a longer resulting chapter", () => {
   const novel = book();
   const ids = ["b", "c"];
   for (const [first, second] of [
@@ -133,7 +133,10 @@ test("merge limits the total source text to 16000 and the resulting chapter to 8
       readPlotDraft(edit, "文".repeat(8000)).chapters[0].text.length,
       8000,
     );
-    assert.throws(() => readPlotDraft(edit, "文".repeat(8001)), /8000/);
+    assert.equal(
+      readPlotDraft(edit, "文".repeat(8001)).chapters[0].text.length,
+      8001,
+    );
   }
   novel.chapters[3].text = "丙".repeat(8000);
   preparePlotEdit(config, novel, [...ids, "d"], "merge", "");
@@ -218,13 +221,17 @@ test("stitch changes only the transition and keeps both chapter IDs and titles",
     () => readPlotDraft(edit, '{"ending":"没有开头。"}'),
     /两个过渡片段/,
   );
-  assert.throws(
-    () =>
-      readPlotDraft(
-        edit,
-        JSON.stringify({ ending: "长".repeat(8001), opening: "开头" }),
-      ),
-    /8000/,
+  novel.chapters[1].text = "甲".repeat(9000);
+  novel.chapters[2].text = "乙".repeat(9000);
+  const longEdit = preparePlotEdit(config, novel, ["b", "c"], "stitch", "");
+  assert.ok(JSON.parse(longEdit.prompt).task.endingMaxCharacters > 0);
+  assert.ok(JSON.parse(longEdit.prompt).task.openingMaxCharacters > 0);
+  assert.equal(
+    readPlotDraft(
+      edit,
+      JSON.stringify({ ending: "长".repeat(8001), opening: "开头" }),
+    ).chapters[0].text.length > 8000,
+    true,
   );
 });
 
@@ -258,7 +265,10 @@ test("merge rewrites a consecutive range into one chapter and renumbers only def
     mergeTask.instructions,
     /selection|unchangedBefore|endingMaxCharacters/,
   );
-  assert.throws(() => readPlotDraft(edit, "长".repeat(8001)), /8000/);
+  assert.equal(
+    readPlotDraft(edit, "长".repeat(8001)).chapters[0].text.length,
+    8001,
+  );
   const draft = readPlotDraft(edit, "争执过后，她独自去了车站，找到了失物。");
   const saved = applyPlotDraft(withCheckpoint, edit, draft);
   assert.deepEqual(

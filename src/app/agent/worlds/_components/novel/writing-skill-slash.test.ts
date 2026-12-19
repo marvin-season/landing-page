@@ -26,6 +26,7 @@ test("filterWritingSkills matches name id and description", () => {
       (skill) => skill.id === "dialogue-first",
     ),
   );
+  assert.ok(filterWritingSkills("去AI").some((skill) => skill.id === "de-ai"));
   assert.equal(filterWritingSkills("没有这个技法").length, 0);
 });
 

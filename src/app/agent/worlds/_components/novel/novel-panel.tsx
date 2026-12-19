@@ -396,7 +396,7 @@ export function NovelPanel({
     if (editorHasDraft.current || writer.rewriteReady)
       throw new Error("请先处理当前编辑器或剧情整理里的草稿。");
     if (!canStageHistoryPlan(source, plan))
-      throw new Error("这份草稿超出章节字数限制，或插入位置已变化。");
+      throw new Error("这份草稿无法应用到当前位置。");
     const { before, after, index } = plan;
     if (readingPanel.current)
       readingScroll.current = readingPanel.current.scrollTop;

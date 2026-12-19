@@ -141,14 +141,11 @@ test("TXT round-trips long numbered chapters and heading-shaped prose even after
   });
 });
 
-test("long unheaded text is split without losing prose or splitting a surrogate pair", () => {
+test("long unheaded text stays in one chapter", () => {
   const prose = `${"字".repeat(7999)}𠮷${"字".repeat(8000)}`;
   const imported = parseNovelFile(prose, "旧港.txt");
-  assert.deepEqual(
-    imported.chapters.map(({ text }) => text.length),
-    [7999, 8000, 2],
-  );
-  assert.equal(imported.chapters.map(({ text }) => text).join(""), prose);
+  assert.equal(imported.chapters.length, 1);
+  assert.equal(imported.chapters[0].text, prose);
 });
 
 test("the imported book starts fresh and continuation contains only its chapters", () => {

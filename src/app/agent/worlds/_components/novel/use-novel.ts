@@ -318,9 +318,7 @@ export function useNovel(
     if (captured.task === "chapter") saveCheckpoint(captured.compression);
     setDraftIncomplete(cutShort);
     if (text.length > maxChapterLength) {
-      setError(
-        `草稿超过建议上限 ${maxChapterLength} 字（主要约束模型生成），仍可保存。`,
-      );
+      setError(`草稿超过建议上限 ${maxChapterLength} 字，仍可保存。`);
     } else {
       setError(cutShort ? cutShortNotice : "");
     }

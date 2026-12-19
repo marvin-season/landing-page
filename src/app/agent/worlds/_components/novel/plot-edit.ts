@@ -156,7 +156,7 @@ export function preparePlotEdit(
         mode,
         maxCharacters: maxChapterLength,
         instructions:
-          "把所选章节按原有事件顺序合为一章连贯的小说正文，移除章名与分节符，写顺章间过渡。按剧情需要决定篇幅。原文在字数上限内时可保留原有场景与细节；需要缩短时，先删章首回顾和重复交代，再精简不影响剧情的过渡。保留关键线索的具体内容、伏笔与照应，以及人物做出选择的原因和后果，让读者能从正文中看懂后续转折。承接前文并衔接后文，不复述或改写两侧正文。只输出合并后的纯正文，严格不超过 task.maxCharacters 字符，不输出章名、JSON、说明或代码围栏。",
+          "把所选章节按原有事件顺序合为一章连贯的小说正文，移除章名与分节符，写顺章间过渡。按剧情需要决定篇幅。原文可保留原有场景与细节；需要缩短时，先删章首回顾和重复交代，再精简不影响剧情的过渡。保留关键线索的具体内容、伏笔与照应，以及人物做出选择的原因和后果，让读者能从正文中看懂后续转折。承接前文并衔接后文，不复述或改写两侧正文。只输出合并后的纯正文，建议不超过 task.maxCharacters 字符，不输出章名、JSON、说明或代码围栏。",
         requirements: request || undefined,
       },
     });
@@ -202,12 +202,14 @@ export function preparePlotEdit(
   const openingGap = opening.match(/^\s*/)?.[0] ?? "";
   const endingPrefix = ending.match(/^\s*/)?.[0] ?? "";
   const openingSuffix = opening.match(/\s*$/)?.[0] ?? "";
-  const endingLimit =
+  const endingBudget =
     maxChapterLength - before.length - endingPrefix.length - endingGap.length;
-  const openingLimit =
+  const openingBudget =
     maxChapterLength - after.length - openingGap.length - openingSuffix.length;
-  if (endingLimit < 1 || openingLimit < 1)
-    throw new Error("章节原文过长，请先缩短正文再粘合。");
+  const endingLimit =
+    endingBudget > 0 ? endingBudget : Math.max(1, ending.trim().length);
+  const openingLimit =
+    openingBudget > 0 ? openingBudget : Math.max(1, opening.trim().length);
 
   const prompt = JSON.stringify({
     ...writerPreset(config, novel, "plot"),
@@ -222,7 +224,7 @@ export function preparePlotEdit(
       endingMaxCharacters: endingLimit,
       openingMaxCharacters: openingLimit,
       instructions:
-        '只改写前章结尾 ending 和后章开头 opening，消除生硬跳切、重复叙述或时间断层，保留两章分界和关键事件。ending 接在 unchangedBefore 末尾，opening 接到 unchangedAfter 开头；固定原文不可改写或复述。只输出一个无代码围栏的合法 JSON 对象 {"ending":"...","opening":"..."}，两段分别不超过 task.endingMaxCharacters 和 task.openingMaxCharacters 字符。',
+        '只改写前章结尾 ending 和后章开头 opening，消除生硬跳切、重复叙述或时间断层，保留两章分界和关键事件。ending 接在 unchangedBefore 末尾，opening 接到 unchangedAfter 开头；固定原文不可改写或复述。只输出一个无代码围栏的合法 JSON 对象 {"ending":"...","opening":"..."}，两段分别建议不超过 task.endingMaxCharacters 和 task.openingMaxCharacters 字符。',
       requirements: request || undefined,
     },
   });
@@ -333,8 +335,6 @@ export function readPlotDraft(
     return splitPlotAtOffset(edit, offset, generatedChapterId);
   }
   if (edit.mode !== "stitch") {
-    if (text.length > maxChapterLength)
-      throw new Error(`草稿超过 ${maxChapterLength} 字，请重新生成。`);
     return {
       mode: edit.mode,
       chapters: [
@@ -360,13 +360,6 @@ export function readPlotDraft(
     edit.before + edit.endingPrefix + result.ending + edit.endingGap;
   const secondText =
     edit.openingGap + result.opening + edit.openingSuffix + edit.after;
-  if (
-    firstText.length > maxChapterLength ||
-    secondText.length > maxChapterLength
-  )
-    throw new Error(
-      `粘合后有章节超过 ${maxChapterLength} 字，请要求缩短过渡再试。`,
-    );
   return {
     mode: "stitch",
     chapters: [

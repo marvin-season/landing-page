@@ -162,9 +162,9 @@ export function NovelHistoryDetail({
         chapter.id === plan.after[i].id && chapter.text === plan.after[i].text,
     );
   const adjustingPosition = !automatic || showPositions;
-  const tooLong =
-    plan?.after.some(({ text }) => text.length > maxChapterLength) &&
-    plan.plotMode !== "split";
+  const overSuggestedLength = plan?.after.some(
+    ({ text }) => text.length > maxChapterLength,
+  );
 
   function changeView(value: typeof view) {
     setView(value);
@@ -480,8 +480,8 @@ export function NovelHistoryDetail({
             {error ||
               (noChange
                 ? "当前正文已是这个结果"
-                : tooLong
-                  ? "草稿超过章节字数限制"
+                : overSuggestedLength
+                  ? `草稿超过建议上限 ${maxChapterLength} 字，仍可应用`
                   : "草稿保存后才会更新正文")}
           </p>
           <Button
@@ -489,11 +489,7 @@ export function NovelHistoryDetail({
             size="sm"
             className="shrink-0"
             disabled={
-              !plan ||
-              working ||
-              noChange ||
-              tooLong ||
-              entry.status === "running"
+              !plan || working || noChange || entry.status === "running"
             }
             onClick={() => void stage()}
           >

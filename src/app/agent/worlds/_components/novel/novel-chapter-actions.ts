@@ -8,7 +8,6 @@ import {
   continuationIndex,
   firstChapterGoal,
   isChapterTargetValid,
-  maxChapterLength,
   type Novel,
   rememberChapterBrief,
   replaceChapter,
@@ -419,14 +418,11 @@ export function createNovelChapterActions({
     }
     if (
       captured.plot.mode !== "split" &&
-      (plotDraft.chapters.some(({ text }) => text.length > maxChapterLength) ||
-        plotDraftEditableText(captured.plot, plotDraft).some(
-          (text) => !text.trim(),
-        ))
+      plotDraftEditableText(captured.plot, plotDraft).some(
+        (text) => !text.trim(),
+      )
     ) {
-      setError(
-        `请填写有效的草稿正文，保存后每章不能超过 ${maxChapterLength} 字。`,
-      );
+      setError("请填写有效的草稿正文。");
       return null;
     }
     generating.current = true;

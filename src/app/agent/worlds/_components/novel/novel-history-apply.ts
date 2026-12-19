@@ -1,11 +1,6 @@
 import { diffChars } from "diff";
 import { type ChapterTextRange, replaceTextRange } from "./chapter-text";
-import {
-  type Chapter,
-  continuationIndex,
-  maxChapterLength,
-  type Novel,
-} from "./model";
+import { type Chapter, continuationIndex, type Novel } from "./model";
 import type { HistoryContent } from "./novel-history-store";
 import { type PlotDraft, resolveChapterRange } from "./plot-edit";
 
@@ -287,11 +282,7 @@ export function canStageHistoryPlan(book: Novel, plan: HistoryPlan) {
     index + before.length > chapters.length ||
     before.some((chapter, i) => chapter !== chapters[index + i]) ||
     !after.length ||
-    after.some(
-      ({ text }) =>
-        ((!before.length || plan.plotMode) && !text.trim()) ||
-        (text.length > maxChapterLength && plan.plotMode !== "split"),
-    )
+    after.some(({ text }) => (!before.length || plan.plotMode) && !text.trim())
   )
     return false;
 

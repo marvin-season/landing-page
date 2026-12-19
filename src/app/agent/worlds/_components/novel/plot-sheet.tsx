@@ -456,7 +456,7 @@ export function PlotSheet({
                   <AlertDescription className="text-xs">
                     所选正文合计最多{" "}
                     {maxMergeSourceLength.toLocaleString("zh-CN")}{" "}
-                    字，合并为一章后最多{" "}
+                    字，合并为一章后建议不超过{" "}
                     {maxChapterLength.toLocaleString("zh-CN")} 字。
                   </AlertDescription>
                 </Alert>

@@ -39,6 +39,7 @@ test("resolveWritingSkills filters by scope and returns all selected skills", ()
       "desire-tension",
       "vulgar-contrast",
       "r-plus",
+      "de-ai",
     ],
   );
   assert.deepEqual(
@@ -54,6 +55,7 @@ test("resolveWritingSkills filters by scope and returns all selected skills", ()
       "desire-tension",
       "vulgar-contrast",
       "r-plus",
+      "de-ai",
     ],
   );
   assert.deepEqual(
@@ -79,6 +81,7 @@ test("resolveWritingSkills filters by scope and returns all selected skills", ()
       "desire-tension",
       "vulgar-contrast",
       "r-plus",
+      "de-ai",
     ],
   );
   assert.equal(writingSkillsField([], "chapter").skills, undefined);
