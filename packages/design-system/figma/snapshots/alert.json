@@ -4,7 +4,7 @@
   "nodeId": "2013:16",
   "matchedComponent": "Alert",
   "sourceFile": "packages/design-system/src/alert.tsx",
-  "hash": "19d2d822d601a944",
+  "hash": "e6347b3831396bb6",
   "spec": {
     "name": "Alert",
     "type": "COMPONENT_SET",
@@ -14,13 +14,13 @@
     },
     "layout": {
       "mode": "VERTICAL",
+      "mainAlign": "MIN",
+      "crossAlign": "MIN",
       "gap": 14,
       "pt": 18,
       "pr": 18,
       "pb": 18,
-      "pl": 18,
-      "sizingH": "HUG",
-      "sizingV": "HUG"
+      "pl": 18
     },
     "style": {
       "strokes": [
@@ -49,17 +49,17 @@
         },
         "layout": {
           "mode": "VERTICAL",
+          "mainAlign": "MIN",
+          "crossAlign": "MIN",
           "gap": 4,
           "pt": 14,
           "pr": 16,
           "pb": 14,
-          "pl": 16,
-          "sizingH": "FIXED",
-          "sizingV": "FIXED"
+          "pl": 16
         },
         "style": {
           "fills": [
-            "#faf9f6"
+            "#ffffff"
           ],
           "strokes": [
             "#e7e4dc"
@@ -75,10 +75,6 @@
               "width": 94,
               "height": 17
             },
-            "layout": {
-              "sizingH": "HUG",
-              "sizingV": "HUG"
-            },
             "style": {
               "fills": [
                 "#181715"
@@ -86,10 +82,7 @@
             },
             "typography": {
               "text": "Status Alert",
-              "fontFamily": "Roboto Mono",
-              "fontSize": 13,
-              "fontWeight": 600,
-              "lineHeight": 17.15
+              "fontSize": 13
             }
           },
           {
@@ -99,10 +92,6 @@
               "width": 348,
               "height": 18
             },
-            "layout": {
-              "sizingH": "FIXED",
-              "sizingV": "FIXED"
-            },
             "style": {
               "fills": [
                 "#716d64"
@@ -110,10 +99,7 @@
             },
             "typography": {
               "text": "Tokens and icons synced from Figma.",
-              "fontFamily": "Roboto Mono",
-              "fontSize": 12,
-              "fontWeight": 400,
-              "lineHeight": 15.83
+              "fontSize": 12
             }
           }
         ]
@@ -127,17 +113,17 @@
         },
         "layout": {
           "mode": "VERTICAL",
+          "mainAlign": "MIN",
+          "crossAlign": "MIN",
           "gap": 4,
           "pt": 14,
           "pr": 16,
           "pb": 14,
-          "pl": 16,
-          "sizingH": "FIXED",
-          "sizingV": "FIXED"
+          "pl": 16
         },
         "style": {
           "fills": [
-            "#faf9f6"
+            "#ffffff"
           ],
           "strokes": [
             "#d9363e"
@@ -153,10 +139,6 @@
               "width": 94,
               "height": 17
             },
-            "layout": {
-              "sizingH": "HUG",
-              "sizingV": "HUG"
-            },
             "style": {
               "fills": [
                 "#d9363e"
@@ -164,10 +146,7 @@
             },
             "typography": {
               "text": "Sync Warning",
-              "fontFamily": "Roboto Mono",
-              "fontSize": 13,
-              "fontWeight": 600,
-              "lineHeight": 17.15
+              "fontSize": 13
             }
           },
           {
@@ -177,10 +156,6 @@
               "width": 348,
               "height": 18
             },
-            "layout": {
-              "sizingH": "FIXED",
-              "sizingV": "FIXED"
-            },
             "style": {
               "fills": [
                 "#716d64"
@@ -188,10 +163,7 @@
             },
             "typography": {
               "text": "Drift detected in generated CSS.",
-              "fontFamily": "Roboto Mono",
-              "fontSize": 12,
-              "fontWeight": 400,
-              "lineHeight": 15.83
+              "fontSize": 12
             }
           }
         ]

@@ -381,6 +381,26 @@ export function auditDesignSystemVariants(
 const COMPONENT_COLOR_TOKEN_KEY =
   /^ds-[a-z0-9-]+(?:-(?:bg|fg|border|track|bar|color))$/;
 
+export function auditDesignSystemColors(
+  filePath: string,
+  content: string,
+): PilotViolation[] {
+  const violations: PilotViolation[] = [];
+  const lines = content.split("\n");
+  for (let index = 0; index < lines.length; index += 1) {
+    if (THEME_COLOR_LITERAL_PATTERN.test(lines[index])) {
+      violations.push({
+        file: filePath,
+        line: index + 1,
+        rule: "no-ds-hardcoded-color",
+        message:
+          "Hardcoded color literals are forbidden in packages/design-system/src. Use preset semantic Tailwind tokens backed by Figma Variables.",
+      });
+    }
+  }
+  return violations;
+}
+
 export function auditComponentTokensPresetOnly(
   tokensSchema: FigmaTokensSchema,
   filePath = "packages/design-system/figma/tokens.json",
@@ -523,6 +543,20 @@ if (process.argv[1] && resolve(process.argv[1]) === currentFile) {
         ),
       );
     }
+  }
+
+  // Enforce zero hardcoded color literals inside packages/design-system/src
+  const dsSrcDir = resolve(repoRoot, "packages/design-system/src");
+  for (const filePath of collectSourceFiles(dsSrcDir)) {
+    if (filePath.endsWith(".generated.tsx") || filePath.endsWith(".test.tsx")) {
+      continue;
+    }
+    violations.push(
+      ...auditDesignSystemColors(
+        relative(repoRoot, filePath),
+        readFileSync(filePath, "utf8"),
+      ),
+    );
   }
 
   const viewDirs = discoverViewDirs(APP_ROOT_DIR);

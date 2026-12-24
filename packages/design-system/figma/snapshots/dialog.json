@@ -4,7 +4,7 @@
   "nodeId": "2013:19",
   "matchedComponent": "Dialog",
   "sourceFile": "packages/design-system/src/dialog.tsx",
-  "hash": "722358896060e23f",
+  "hash": "5d6c7a3a36b5d7e2",
   "spec": {
     "name": "Dialog",
     "type": "COMPONENT",
@@ -14,17 +14,17 @@
     },
     "layout": {
       "mode": "VERTICAL",
+      "mainAlign": "MIN",
+      "crossAlign": "MIN",
       "gap": 12,
       "pt": 20,
       "pr": 20,
       "pb": 20,
-      "pl": 20,
-      "sizingH": "FIXED",
-      "sizingV": "FIXED"
+      "pl": 20
     },
     "style": {
       "fills": [
-        "#faf9f6"
+        "#ffffff"
       ],
       "strokes": [
         "#e7e4dc"
@@ -40,10 +40,6 @@
           "width": 109,
           "height": 20
         },
-        "layout": {
-          "sizingH": "HUG",
-          "sizingV": "HUG"
-        },
         "style": {
           "fills": [
             "#181715"
@@ -51,10 +47,7 @@
         },
         "typography": {
           "text": "Dialog Title",
-          "fontFamily": "Roboto Mono",
-          "fontSize": 15,
-          "fontWeight": 600,
-          "lineHeight": 19.78
+          "fontSize": 15
         }
       },
       {
@@ -64,10 +57,6 @@
           "width": 320,
           "height": 18
         },
-        "layout": {
-          "sizingH": "FIXED",
-          "sizingV": "FIXED"
-        },
         "style": {
           "fills": [
             "#716d64"
@@ -75,10 +64,7 @@
         },
         "typography": {
           "text": "Modal dialog surface for forms and confirmation actions.",
-          "fontFamily": "Roboto Mono",
-          "fontSize": 12,
-          "fontWeight": 400,
-          "lineHeight": 15.83
+          "fontSize": 12
         }
       },
       {
@@ -91,9 +77,11 @@
         "layout": {
           "mode": "HORIZONTAL",
           "mainAlign": "MAX",
-          "gap": 8,
-          "sizingH": "FILL",
-          "sizingV": "HUG"
+          "crossAlign": "MIN",
+          "gap": 8
+        },
+        "style": {
+          "radius": 0
         },
         "children": [
           {
@@ -105,12 +93,13 @@
             },
             "layout": {
               "mode": "HORIZONTAL",
+              "mainAlign": "MIN",
+              "crossAlign": "MIN",
+              "gap": 0,
               "pt": 6,
               "pr": 14,
               "pb": 6,
-              "pl": 14,
-              "sizingH": "HUG",
-              "sizingV": "HUG"
+              "pl": 14
             },
             "style": {
               "fills": [
@@ -126,10 +115,6 @@
                   "width": 51,
                   "height": 16
                 },
-                "layout": {
-                  "sizingH": "HUG",
-                  "sizingV": "HUG"
-                },
                 "style": {
                   "fills": [
                     "#ffffff"
@@ -137,10 +122,7 @@
                 },
                 "typography": {
                   "text": "Confirm",
-                  "fontFamily": "Roboto Mono",
-                  "fontSize": 12,
-                  "fontWeight": 500,
-                  "lineHeight": 15.83
+                  "fontSize": 12
                 }
               }
             ]

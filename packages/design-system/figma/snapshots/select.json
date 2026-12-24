@@ -4,7 +4,7 @@
   "nodeId": "2009:16",
   "matchedComponent": "Select",
   "sourceFile": "packages/design-system/src/select.tsx",
-  "hash": "7eba1c28a592b01c",
+  "hash": "aeb3330fa43f7f94",
   "spec": {
     "name": "Select",
     "type": "COMPONENT_SET",
@@ -14,13 +14,13 @@
     },
     "layout": {
       "mode": "VERTICAL",
+      "mainAlign": "MIN",
+      "crossAlign": "MIN",
       "gap": 16,
       "pt": 20,
       "pr": 20,
       "pb": 20,
-      "pl": 20,
-      "sizingH": "HUG",
-      "sizingV": "HUG"
+      "pl": 20
     },
     "style": {
       "strokes": [
@@ -53,13 +53,11 @@
           "crossAlign": "CENTER",
           "gap": 8,
           "pr": 12,
-          "pl": 12,
-          "sizingH": "FIXED",
-          "sizingV": "FIXED"
+          "pl": 12
         },
         "style": {
           "fills": [
-            "#ffffff"
+            "#faf9f6"
           ],
           "strokes": [
             "#d4cfc4"
@@ -75,10 +73,6 @@
               "width": 94,
               "height": 17
             },
-            "layout": {
-              "sizingH": "HUG",
-              "sizingV": "HUG"
-            },
             "style": {
               "fills": [
                 "#181715"
@@ -86,10 +80,7 @@
             },
             "typography": {
               "text": "Figma Synced",
-              "fontFamily": "Roboto Mono",
-              "fontSize": 13,
-              "fontWeight": 400,
-              "lineHeight": 17.15
+              "fontSize": 13
             }
           },
           {
@@ -99,9 +90,8 @@
               "width": 16,
               "height": 16
             },
-            "layout": {
-              "sizingH": "FIXED",
-              "sizingV": "FIXED"
+            "style": {
+              "radius": 0
             },
             "children": [
               {
@@ -115,7 +105,8 @@
                   "strokes": [
                     "#716d64"
                   ],
-                  "strokeWeight": 1.33
+                  "strokeWeight": 1.33,
+                  "radius": 0
                 }
               }
             ]
@@ -135,13 +126,11 @@
           "crossAlign": "CENTER",
           "gap": 8,
           "pr": 12,
-          "pl": 12,
-          "sizingH": "FIXED",
-          "sizingV": "FIXED"
+          "pl": 12
         },
         "style": {
           "fills": [
-            "#ffffff"
+            "#faf9f6"
           ],
           "strokes": [
             "#d4cfc4"
@@ -157,10 +146,6 @@
               "width": 86,
               "height": 17
             },
-            "layout": {
-              "sizingH": "HUG",
-              "sizingV": "HUG"
-            },
             "style": {
               "fills": [
                 "#181715"
@@ -168,10 +153,7 @@
             },
             "typography": {
               "text": "Light Token",
-              "fontFamily": "Roboto Mono",
-              "fontSize": 13,
-              "fontWeight": 400,
-              "lineHeight": 17.15
+              "fontSize": 13
             }
           },
           {
@@ -181,9 +163,8 @@
               "width": 16,
               "height": 16
             },
-            "layout": {
-              "sizingH": "FIXED",
-              "sizingV": "FIXED"
+            "style": {
+              "radius": 0
             },
             "children": [
               {
@@ -197,7 +178,8 @@
                   "strokes": [
                     "#716d64"
                   ],
-                  "strokeWeight": 1.33
+                  "strokeWeight": 1.33,
+                  "radius": 0
                 }
               }
             ]

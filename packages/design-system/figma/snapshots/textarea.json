@@ -4,7 +4,7 @@
   "nodeId": "2013:7",
   "matchedComponent": "Textarea",
   "sourceFile": "packages/design-system/src/textarea.tsx",
-  "hash": "785fac6e2c33cc5d",
+  "hash": "dcfd6556704d8300",
   "spec": {
     "name": "Textarea",
     "type": "COMPONENT_SET",
@@ -14,13 +14,13 @@
     },
     "layout": {
       "mode": "VERTICAL",
+      "mainAlign": "MIN",
+      "crossAlign": "MIN",
       "gap": 14,
       "pt": 18,
       "pr": 18,
       "pb": 18,
-      "pl": 18,
-      "sizingH": "HUG",
-      "sizingV": "HUG"
+      "pl": 18
     },
     "style": {
       "strokes": [
@@ -49,16 +49,17 @@
         },
         "layout": {
           "mode": "VERTICAL",
+          "mainAlign": "MIN",
+          "crossAlign": "MIN",
+          "gap": 0,
           "pt": 8,
           "pr": 12,
           "pb": 8,
-          "pl": 12,
-          "sizingH": "FIXED",
-          "sizingV": "FIXED"
+          "pl": 12
         },
         "style": {
           "fills": [
-            "#f3f1ec"
+            "#ffffff"
           ],
           "strokes": [
             "#d4cfc4"
@@ -74,10 +75,6 @@
               "width": 256,
               "height": 18
             },
-            "layout": {
-              "sizingH": "FIXED",
-              "sizingV": "FIXED"
-            },
             "style": {
               "fills": [
                 "#716d64"
@@ -85,10 +82,7 @@
             },
             "typography": {
               "text": "Subtle multiline textarea...",
-              "fontFamily": "Roboto Mono",
-              "fontSize": 12,
-              "fontWeight": 400,
-              "lineHeight": 15.83
+              "fontSize": 12
             }
           }
         ]
@@ -102,12 +96,13 @@
         },
         "layout": {
           "mode": "VERTICAL",
+          "mainAlign": "MIN",
+          "crossAlign": "MIN",
+          "gap": 0,
           "pt": 8,
           "pr": 12,
           "pb": 8,
-          "pl": 12,
-          "sizingH": "FIXED",
-          "sizingV": "FIXED"
+          "pl": 12
         },
         "style": {
           "fills": [
@@ -127,10 +122,6 @@
               "width": 256,
               "height": 18
             },
-            "layout": {
-              "sizingH": "FIXED",
-              "sizingV": "FIXED"
-            },
             "style": {
               "fills": [
                 "#716d64"
@@ -138,10 +129,7 @@
             },
             "typography": {
               "text": "Plain multiline textarea...",
-              "fontFamily": "Roboto Mono",
-              "fontSize": 12,
-              "fontWeight": 400,
-              "lineHeight": 15.83
+              "fontSize": 12
             }
           }
         ]

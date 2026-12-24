@@ -5,6 +5,7 @@ import { getBookkeepingAlternates } from "@/lib/bookkeeping-seo";
 import { getI18nInstance, type PageLangParam } from "@/lib/i18n/appRouterI18n";
 import { siteFavicons } from "@/lib/site";
 import { getSiteOrigin } from "@/lib/site-origin";
+import figmaTokens from "~/packages/design-system/figma/tokens.json";
 import { App } from "./_components/app/app";
 import { MobileNav } from "./_components/app/mobile-nav";
 import { CompanionAlbumProvider } from "./_components/companion/companion-album-provider";
@@ -61,7 +62,16 @@ export async function generateMetadata({
 }
 
 export const viewport: Viewport = {
-  themeColor: "#fff5f7",
+  themeColor: [
+    {
+      media: "(prefers-color-scheme: light)",
+      color: figmaTokens.semantic.light.background,
+    },
+    {
+      media: "(prefers-color-scheme: dark)",
+      color: figmaTokens.semantic.dark.background,
+    },
+  ],
 };
 
 export default function Layout({ children }: PropsWithChildren) {

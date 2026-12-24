@@ -4,7 +4,7 @@
   "nodeId": "2009:21",
   "matchedComponent": "Switch",
   "sourceFile": "packages/design-system/src/switch.tsx",
-  "hash": "3c56db338b0b8593",
+  "hash": "e398df548b5b19ea",
   "spec": {
     "name": "Switch",
     "type": "COMPONENT_SET",
@@ -14,13 +14,13 @@
     },
     "layout": {
       "mode": "VERTICAL",
+      "mainAlign": "MIN",
+      "crossAlign": "MIN",
       "gap": 16,
       "pt": 20,
       "pr": 20,
       "pb": 20,
-      "pl": 20,
-      "sizingH": "HUG",
-      "sizingV": "HUG"
+      "pl": 20
     },
     "style": {
       "strokes": [
@@ -51,10 +51,9 @@
           "mode": "HORIZONTAL",
           "mainAlign": "MAX",
           "crossAlign": "CENTER",
+          "gap": 0,
           "pr": 2,
-          "pl": 2,
-          "sizingH": "FIXED",
-          "sizingV": "FIXED"
+          "pl": 2
         },
         "style": {
           "fills": [
@@ -70,14 +69,11 @@
               "width": 16,
               "height": 16
             },
-            "layout": {
-              "sizingH": "FIXED",
-              "sizingV": "FIXED"
-            },
             "style": {
               "fills": [
                 "#ffffff"
-              ]
+              ],
+              "radius": 0
             }
           }
         ]
@@ -91,11 +87,11 @@
         },
         "layout": {
           "mode": "HORIZONTAL",
+          "mainAlign": "MIN",
           "crossAlign": "CENTER",
+          "gap": 0,
           "pr": 2,
-          "pl": 2,
-          "sizingH": "FIXED",
-          "sizingV": "FIXED"
+          "pl": 2
         },
         "style": {
           "fills": [
@@ -111,14 +107,11 @@
               "width": 16,
               "height": 16
             },
-            "layout": {
-              "sizingH": "FIXED",
-              "sizingV": "FIXED"
-            },
             "style": {
               "fills": [
                 "#ffffff"
-              ]
+              ],
+              "radius": 0
             }
           }
         ]

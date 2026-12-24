@@ -62,7 +62,7 @@ export function Pagination({
         type="button"
         size="icon"
         variant="outline"
-        className="size-9 shrink-0"
+        className="size-9 shrink-0 rounded-ds-pagination"
         aria-label={previousLabel}
         title={previousTitle ?? previousLabel}
         disabled={disabled || current <= 1}
@@ -89,7 +89,7 @@ export function Pagination({
             size="icon"
             variant={item.page === current ? "default" : "outline"}
             className={cn(
-              "size-9 shrink-0 px-0 text-xs tabular-nums",
+              "size-9 shrink-0 rounded-ds-pagination px-0 text-xs tabular-nums",
               getPageClassName?.(item.page),
             )}
             aria-current={item.page === current ? "page" : undefined}
@@ -106,7 +106,7 @@ export function Pagination({
         type="button"
         size="icon"
         variant="outline"
-        className="size-9 shrink-0"
+        className="size-9 shrink-0 rounded-ds-pagination"
         aria-label={nextLabel}
         title={nextTitle ?? nextLabel}
         disabled={disabled || current >= count}

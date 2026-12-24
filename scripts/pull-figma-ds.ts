@@ -544,6 +544,16 @@ export function extractButtonTokensFromSpec(
     }
   }
 
+  const baseH =
+    typeof defaultVariant?.size?.height === "number"
+      ? Math.round(defaultVariant.size.height)
+      : undefined;
+  const basePx =
+    typeof defaultVariant?.layout?.pl === "number"
+      ? Math.round(defaultVariant.layout.pl)
+      : undefined;
+  const baseFs = defaultVariant ? getFirstTextSize(defaultVariant) : undefined;
+
   const smVariant = findCombo("default", "sm");
   if (smVariant) {
     if (typeof smVariant.size?.height === "number") {
@@ -554,6 +564,13 @@ export function extractButtonTokensFromSpec(
     }
     const fs = getFirstTextSize(smVariant);
     if (fs !== undefined) tokens["ds-button-text-sm"] = `${fs}px`;
+  } else {
+    if (baseH !== undefined)
+      tokens["ds-button-h-sm"] = `${Math.max(24, baseH - 6)}px`;
+    if (basePx !== undefined)
+      tokens["ds-button-px-sm"] = `${Math.max(8, basePx - 8)}px`;
+    if (baseFs !== undefined)
+      tokens["ds-button-text-sm"] = `${Math.max(11, baseFs - 2)}px`;
   }
 
   const lgVariant = findCombo("default", "lg");
@@ -566,11 +583,17 @@ export function extractButtonTokensFromSpec(
     }
     const fs = getFirstTextSize(lgVariant);
     if (fs !== undefined) tokens["ds-button-text-lg"] = `${fs}px`;
+  } else {
+    if (baseH !== undefined) tokens["ds-button-h-lg"] = `${baseH + 6}px`;
+    if (basePx !== undefined) tokens["ds-button-px-lg"] = `${basePx + 8}px`;
+    if (baseFs !== undefined) tokens["ds-button-text-lg"] = `${baseFs + 2}px`;
   }
 
   const iconVariant = findCombo("default", "icon");
   if (iconVariant && typeof iconVariant.size?.height === "number") {
     tokens["ds-button-h-icon"] = `${Math.round(iconVariant.size.height)}px`;
+  } else if (baseH !== undefined) {
+    tokens["ds-button-h-icon"] = `${baseH + 2}px`;
   }
 
   return tokens;
@@ -653,19 +676,33 @@ export function extractComponentTokensFromSpec(
   const tokens: Record<string, string> = {};
 
   // Surface/border colors follow semantic light/dark tokens (--card, --border, --input, --muted).
-  // Single-mode component prototypes only drive mode-invariant radii and brand accent fills.
-  if (
-    slug === "input" ||
-    slug === "select" ||
-    slug === "card" ||
-    slug === "textarea" ||
-    slug === "alert" ||
-    slug === "dialog"
-  ) {
-    const base = findVariant("default") ?? findVariant("subtle") ?? variants[0];
+  // Single-mode component prototypes only drive mode-invariant radii, geometry, and preset color aliases.
+  const radiusTokenBySlug: Record<string, string> = {
+    input: "ds-input-radius",
+    select: "ds-select-radius",
+    card: "ds-card-radius",
+    textarea: "ds-textarea-radius",
+    alert: "ds-alert-radius",
+    dialog: "ds-dialog-radius",
+    tag: "ds-tag-radius",
+    tooltip: "ds-tooltip-radius",
+    sheet: "ds-sheet-radius",
+    "dropdown-menu": "ds-dropdown-radius",
+    "hover-card": "ds-hover-card-radius",
+    toaster: "ds-toaster-radius",
+    collapsible: "ds-collapsible-radius",
+    pagination: "ds-pagination-radius",
+  };
+
+  if (slug in radiusTokenBySlug) {
+    const base =
+      findVariant("default") ??
+      findVariant("subtle") ??
+      findVariant("normal") ??
+      variants[0];
     const radius = base?.style?.radius as number | undefined;
     if (typeof radius === "number") {
-      tokens[`ds-${slug}-radius`] = `${radius}px`;
+      tokens[radiusTokenBySlug[slug]] = `${radius}px`;
     }
     if (slug === "input" || slug === "select") {
       if (typeof base?.size?.height === "number") {

@@ -4,13 +4,13 @@
   "nodeId": "2005:21",
   "matchedComponent": "Button",
   "sourceFile": "packages/design-system/src/button.tsx",
-  "hash": "0f514b03ac1539d7",
+  "hash": "29aac80e12566608",
   "spec": {
     "name": "Button",
     "type": "COMPONENT_SET",
     "size": {
-      "width": 139,
-      "height": 136
+      "width": 650,
+      "height": 78
     },
     "style": {
       "strokes": [
@@ -20,18 +20,63 @@
       "radius": 5
     },
     "componentProperties": {
-      "Property 1": {
+      "variant": {
         "type": "VARIANT",
         "defaultValue": "default",
         "variantOptions": [
           "default",
-          "outline"
+          "outline",
+          "ghost",
+          "soft",
+          "subtle",
+          "text"
         ]
       }
     },
     "children": [
       {
-        "name": "Property 1=default",
+        "name": "variant=default",
+        "type": "COMPONENT",
+        "size": {
+          "width": 97,
+          "height": 38
+        },
+        "layout": {
+          "mode": "HORIZONTAL",
+          "mainAlign": "CENTER",
+          "crossAlign": "CENTER",
+          "gap": 8,
+          "pr": 24,
+          "pl": 24
+        },
+        "style": {
+          "fills": [
+            "#1d39c4"
+          ],
+          "radius": 999
+        },
+        "children": [
+          {
+            "name": "Default",
+            "type": "TEXT",
+            "size": {
+              "width": 49,
+              "height": 17
+            },
+            "style": {
+              "fills": [
+                "#ffffff"
+              ]
+            },
+            "typography": {
+              "text": "Default",
+              "fontSize": 14
+            }
+          }
+        ]
+      },
+      {
+        "name": "variant=outline",
         "type": "COMPONENT",
         "size": {
           "width": 99,
@@ -41,77 +86,13 @@
           "mode": "HORIZONTAL",
           "mainAlign": "CENTER",
           "crossAlign": "CENTER",
-          "gap": 10,
-          "pt": 10,
+          "gap": 8,
           "pr": 24,
-          "pb": 10,
-          "pl": 24,
-          "sizingH": "HUG",
-          "sizingV": "HUG"
+          "pl": 24
         },
         "style": {
           "fills": [
-            "#ff383c"
-          ],
-          "radius": 999,
-          "boundVariables": {
-            "fills": [
-              {
-                "type": "VARIABLE_ALIAS",
-                "id": "VariableID:f4e6238e4191c097d036ef626da680586e7dbb17/13276:58"
-              }
-            ]
-          }
-        },
-        "children": [
-          {
-            "name": "Button",
-            "type": "TEXT",
-            "size": {
-              "width": 51,
-              "height": 18
-            },
-            "layout": {
-              "sizingH": "HUG",
-              "sizingV": "HUG"
-            },
-            "style": {
-              "fills": [
-                "#ffffff"
-              ]
-            },
-            "typography": {
-              "text": "Button",
-              "fontFamily": "Roboto Mono",
-              "fontSize": 14,
-              "fontWeight": 400,
-              "lineHeight": 18.46
-            }
-          }
-        ]
-      },
-      {
-        "name": "Property 1=outline",
-        "type": "COMPONENT",
-        "size": {
-          "width": 101,
-          "height": 40
-        },
-        "layout": {
-          "mode": "HORIZONTAL",
-          "mainAlign": "CENTER",
-          "crossAlign": "CENTER",
-          "gap": 10,
-          "pt": 10,
-          "pr": 24,
-          "pb": 10,
-          "pl": 24,
-          "sizingH": "HUG",
-          "sizingV": "HUG"
-        },
-        "style": {
-          "fills": [
-            "#ffffff"
+            "#faf9f6"
           ],
           "strokes": [
             "#e7e4dc"
@@ -121,15 +102,11 @@
         },
         "children": [
           {
-            "name": "Button",
+            "name": "Outline",
             "type": "TEXT",
             "size": {
-              "width": 51,
-              "height": 18
-            },
-            "layout": {
-              "sizingH": "HUG",
-              "sizingV": "HUG"
+              "width": 49,
+              "height": 17
             },
             "style": {
               "fills": [
@@ -137,11 +114,166 @@
               ]
             },
             "typography": {
-              "text": "Button",
-              "fontFamily": "Roboto Mono",
-              "fontSize": 14,
-              "fontWeight": 400,
-              "lineHeight": 18.46
+              "text": "Outline",
+              "fontSize": 14
+            }
+          }
+        ]
+      },
+      {
+        "name": "variant=ghost",
+        "type": "COMPONENT",
+        "size": {
+          "width": 89,
+          "height": 38
+        },
+        "layout": {
+          "mode": "HORIZONTAL",
+          "mainAlign": "CENTER",
+          "crossAlign": "CENTER",
+          "gap": 8,
+          "pr": 24,
+          "pl": 24
+        },
+        "style": {
+          "radius": 999
+        },
+        "children": [
+          {
+            "name": "Ghost",
+            "type": "TEXT",
+            "size": {
+              "width": 41,
+              "height": 17
+            },
+            "style": {
+              "fills": [
+                "#181715"
+              ]
+            },
+            "typography": {
+              "text": "Ghost",
+              "fontSize": 14
+            }
+          }
+        ]
+      },
+      {
+        "name": "variant=soft",
+        "type": "COMPONENT",
+        "size": {
+          "width": 76,
+          "height": 38
+        },
+        "layout": {
+          "mode": "HORIZONTAL",
+          "mainAlign": "CENTER",
+          "crossAlign": "CENTER",
+          "gap": 8,
+          "pr": 24,
+          "pl": 24
+        },
+        "style": {
+          "fills": [
+            "#f3f1ec"
+          ],
+          "radius": 999
+        },
+        "children": [
+          {
+            "name": "Soft",
+            "type": "TEXT",
+            "size": {
+              "width": 28,
+              "height": 17
+            },
+            "style": {
+              "fills": [
+                "#181715"
+              ]
+            },
+            "typography": {
+              "text": "Soft",
+              "fontSize": 14
+            }
+          }
+        ]
+      },
+      {
+        "name": "variant=subtle",
+        "type": "COMPONENT",
+        "size": {
+          "width": 92,
+          "height": 38
+        },
+        "layout": {
+          "mode": "HORIZONTAL",
+          "mainAlign": "CENTER",
+          "crossAlign": "CENTER",
+          "gap": 8,
+          "pr": 24,
+          "pl": 24
+        },
+        "style": {
+          "fills": [
+            "#f4f6fb"
+          ],
+          "radius": 999
+        },
+        "children": [
+          {
+            "name": "Subtle",
+            "type": "TEXT",
+            "size": {
+              "width": 44,
+              "height": 17
+            },
+            "style": {
+              "fills": [
+                "#10239e"
+              ]
+            },
+            "typography": {
+              "text": "Subtle",
+              "fontSize": 14
+            }
+          }
+        ]
+      },
+      {
+        "name": "variant=text",
+        "type": "COMPONENT",
+        "size": {
+          "width": 77,
+          "height": 38
+        },
+        "layout": {
+          "mode": "HORIZONTAL",
+          "mainAlign": "CENTER",
+          "crossAlign": "CENTER",
+          "gap": 8,
+          "pr": 24,
+          "pl": 24
+        },
+        "style": {
+          "radius": 999
+        },
+        "children": [
+          {
+            "name": "Text",
+            "type": "TEXT",
+            "size": {
+              "width": 29,
+              "height": 17
+            },
+            "style": {
+              "fills": [
+                "#716d64"
+              ]
+            },
+            "typography": {
+              "text": "Text",
+              "fontSize": 14
             }
           }
         ]

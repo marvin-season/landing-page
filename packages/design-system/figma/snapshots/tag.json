@@ -4,7 +4,7 @@
   "nodeId": "2009:26",
   "matchedComponent": "Tag",
   "sourceFile": "packages/design-system/src/tag.tsx",
-  "hash": "619062d8a89f2545",
+  "hash": "f38abec205ca556b",
   "spec": {
     "name": "Tag",
     "type": "COMPONENT_SET",
@@ -14,13 +14,13 @@
     },
     "layout": {
       "mode": "VERTICAL",
+      "mainAlign": "MIN",
+      "crossAlign": "MIN",
       "gap": 16,
       "pt": 20,
       "pr": 20,
       "pb": 20,
-      "pl": 20,
-      "sizingH": "HUG",
-      "sizingV": "HUG"
+      "pl": 20
     },
     "style": {
       "strokes": [
@@ -51,19 +51,18 @@
           "mode": "HORIZONTAL",
           "mainAlign": "CENTER",
           "crossAlign": "CENTER",
+          "gap": 0,
           "pt": 4,
           "pr": 12,
           "pb": 4,
-          "pl": 12,
-          "sizingH": "HUG",
-          "sizingV": "HUG"
+          "pl": 12
         },
         "style": {
           "fills": [
-            "#e8f5e9"
+            "#f3f1ec"
           ],
           "strokes": [
-            "#a5d6a7"
+            "#e7e4dc"
           ],
           "strokeWeight": 1,
           "radius": 6
@@ -76,10 +75,6 @@
               "width": 94,
               "height": 17
             },
-            "layout": {
-              "sizingH": "HUG",
-              "sizingV": "HUG"
-            },
             "style": {
               "fills": [
                 "#2e7d32"
@@ -87,10 +82,7 @@
             },
             "typography": {
               "text": "Figma Synced",
-              "fontFamily": "Roboto Mono",
-              "fontSize": 13,
-              "fontWeight": 500,
-              "lineHeight": 17.15
+              "fontSize": 13
             }
           }
         ]
@@ -106,19 +98,18 @@
           "mode": "HORIZONTAL",
           "mainAlign": "CENTER",
           "crossAlign": "CENTER",
+          "gap": 0,
           "pt": 2,
           "pr": 6,
           "pb": 2,
-          "pl": 6,
-          "sizingH": "HUG",
-          "sizingV": "HUG"
+          "pl": 6
         },
         "style": {
           "fills": [
-            "#e8f5e9"
+            "#f3f1ec"
           ],
           "strokes": [
-            "#a5d6a7"
+            "#e7e4dc"
           ],
           "strokeWeight": 1,
           "radius": 6
@@ -131,10 +122,6 @@
               "width": 31,
               "height": 13
             },
-            "layout": {
-              "sizingH": "HUG",
-              "sizingV": "HUG"
-            },
             "style": {
               "fills": [
                 "#2e7d32"
@@ -142,10 +129,7 @@
             },
             "typography": {
               "text": "Figma",
-              "fontFamily": "Roboto Mono",
-              "fontSize": 10,
-              "fontWeight": 500,
-              "lineHeight": 13.19
+              "fontSize": 10
             }
           }
         ]

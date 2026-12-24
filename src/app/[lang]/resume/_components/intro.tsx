@@ -29,8 +29,8 @@ function IntroArticle() {
             className="mx-2"
           >
             <ShimmeringText
-              color="#ff0044"
-              shimmeringColor="#9c40ff"
+              color="var(--foreground)"
+              shimmeringColor="var(--primary)"
               text={t`Wuhan University of Science and Technology.`}
               className="inline-block text-foreground font-bold"
             />

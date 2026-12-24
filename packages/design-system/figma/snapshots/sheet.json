@@ -4,7 +4,7 @@
   "nodeId": "2013:25",
   "matchedComponent": "Sheet",
   "sourceFile": "packages/design-system/src/sheet.tsx",
-  "hash": "216ebee357913b76",
+  "hash": "3ed853fc07f22543",
   "spec": {
     "name": "Sheet",
     "type": "COMPONENT",
@@ -14,13 +14,13 @@
     },
     "layout": {
       "mode": "VERTICAL",
+      "mainAlign": "MIN",
+      "crossAlign": "MIN",
       "gap": 12,
       "pt": 20,
       "pr": 20,
       "pb": 20,
-      "pl": 20,
-      "sizingH": "FIXED",
-      "sizingV": "FIXED"
+      "pl": 20
     },
     "style": {
       "fills": [
@@ -29,7 +29,8 @@
       "strokes": [
         "#e7e4dc"
       ],
-      "strokeWeight": 1
+      "strokeWeight": 1,
+      "radius": 12
     },
     "children": [
       {
@@ -39,10 +40,6 @@
           "width": 109,
           "height": 20
         },
-        "layout": {
-          "sizingH": "HUG",
-          "sizingV": "HUG"
-        },
         "style": {
           "fills": [
             "#181715"
@@ -50,10 +47,7 @@
         },
         "typography": {
           "text": "Sheet Drawer",
-          "fontFamily": "Roboto Mono",
-          "fontSize": 15,
-          "fontWeight": 600,
-          "lineHeight": 19.78
+          "fontSize": 15
         }
       },
       {
@@ -63,10 +57,6 @@
           "width": 260,
           "height": 18
         },
-        "layout": {
-          "sizingH": "FIXED",
-          "sizingV": "FIXED"
-        },
         "style": {
           "fills": [
             "#716d64"
@@ -74,10 +64,7 @@
         },
         "typography": {
           "text": "Slide-over panel for detail inspection and settings.",
-          "fontFamily": "Roboto Mono",
-          "fontSize": 12,
-          "fontWeight": 400,
-          "lineHeight": 15.83
+          "fontSize": 12
         }
       }
     ]

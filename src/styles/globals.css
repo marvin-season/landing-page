@@ -137,4 +137,13 @@
   --color-ds-dialog-bg: var(--background);
   --color-ds-dialog-border: var(--border);
   --radius-ds-dialog: var(--ds-dialog-radius, 0.5rem);
+
+  --radius-ds-tag: var(--ds-tag-radius, 0.375rem);
+  --radius-ds-tooltip: var(--ds-tooltip-radius, 0.375rem);
+  --radius-ds-sheet: var(--ds-sheet-radius, 0.75rem);
+  --radius-ds-dropdown: var(--ds-dropdown-radius, 0.5rem);
+  --radius-ds-hover-card: var(--ds-hover-card-radius, 0.5rem);
+  --radius-ds-toaster: var(--ds-toaster-radius, 0.5rem);
+  --radius-ds-collapsible: var(--ds-collapsible-radius, 0.75rem);
+  --radius-ds-pagination: var(--ds-pagination-radius, 0.5rem);
 }

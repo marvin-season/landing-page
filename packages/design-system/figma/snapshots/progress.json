@@ -4,7 +4,7 @@
   "nodeId": "2013:8",
   "matchedComponent": "Progress",
   "sourceFile": "packages/design-system/src/progress.tsx",
-  "hash": "9ae1fa1c0e7980ef",
+  "hash": "1c2765333b6f438d",
   "spec": {
     "name": "Progress",
     "type": "COMPONENT",
@@ -14,12 +14,13 @@
     },
     "layout": {
       "mode": "HORIZONTAL",
-      "sizingH": "FIXED",
-      "sizingV": "FIXED"
+      "mainAlign": "MIN",
+      "crossAlign": "MIN",
+      "gap": 0
     },
     "style": {
       "fills": [
-        "rgba(29, 57, 196, 0.2)"
+        "#f3f1ec"
       ],
       "radius": 999
     },
@@ -30,10 +31,6 @@
         "size": {
           "width": 195,
           "height": 8
-        },
-        "layout": {
-          "sizingH": "FIXED",
-          "sizingV": "FIXED"
         },
         "style": {
           "fills": [

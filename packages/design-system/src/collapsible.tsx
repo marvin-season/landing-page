@@ -66,7 +66,7 @@ function Collapsible({
       data-slot="collapsible"
       className={cls(
         variant === "card" &&
-          cls`overflow-hidden rounded-xl bg-card shrink-0 border border-border/60 text-card-foreground shadow-none`,
+          cls`overflow-hidden rounded-ds-collapsible bg-card shrink-0 border border-border/60 text-card-foreground shadow-none`,
         className,
       )}
       {...props}

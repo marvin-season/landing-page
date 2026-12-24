@@ -4,7 +4,7 @@
   "nodeId": "2013:40",
   "matchedComponent": "Toaster",
   "sourceFile": "packages/design-system/src/sonner.tsx",
-  "hash": "ea53acf9b7b05f75",
+  "hash": "fa4d86fae20f8f62",
   "spec": {
     "name": "Toaster",
     "type": "COMPONENT",
@@ -14,13 +14,13 @@
     },
     "layout": {
       "mode": "VERTICAL",
+      "mainAlign": "MIN",
+      "crossAlign": "MIN",
       "gap": 4,
       "pt": 14,
       "pr": 16,
       "pb": 14,
-      "pl": 16,
-      "sizingH": "FIXED",
-      "sizingV": "FIXED"
+      "pl": 16
     },
     "style": {
       "fills": [
@@ -40,10 +40,6 @@
           "width": 149,
           "height": 17
         },
-        "layout": {
-          "sizingH": "HUG",
-          "sizingV": "HUG"
-        },
         "style": {
           "fills": [
             "#181715"
@@ -51,10 +47,7 @@
         },
         "typography": {
           "text": "Figma Sync Complete",
-          "fontFamily": "Roboto Mono",
-          "fontSize": 13,
-          "fontWeight": 600,
-          "lineHeight": 17.15
+          "fontSize": 13
         }
       },
       {
@@ -64,10 +57,6 @@
           "width": 278,
           "height": 18
         },
-        "layout": {
-          "sizingH": "FIXED",
-          "sizingV": "FIXED"
-        },
         "style": {
           "fills": [
             "#716d64"
@@ -75,10 +64,7 @@
         },
         "typography": {
           "text": "17 components & 8 icons updated.",
-          "fontFamily": "Roboto Mono",
-          "fontSize": 12,
-          "fontWeight": 400,
-          "lineHeight": 15.83
+          "fontSize": 12
         }
       }
     ]

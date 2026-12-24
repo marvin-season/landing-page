@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import {
   auditComponentTokensPresetOnly,
+  auditDesignSystemColors,
   auditDesignSystemVariants,
   auditViewSource,
 } from "../../../../scripts/check-figma-pilot";
@@ -174,6 +175,13 @@ describe("Figma pilot UI boundary gate", () => {
     const violations = auditComponentTokensPresetOnly(invalidSchema);
     assert.equal(violations.length, 2);
     assert.ok(violations.every((v) => v.rule === "figma-preset-color-only"));
+
+    const dsColorViolations = auditDesignSystemColors(
+      "packages/design-system/src/tag.tsx",
+      'const bad = { bg: "#e8f5e9", text: "rgb(0,0,0)" };',
+    );
+    assert.equal(dsColorViolations.length, 1);
+    assert.equal(dsColorViolations[0]?.rule, "no-ds-hardcoded-color");
   });
 });
 

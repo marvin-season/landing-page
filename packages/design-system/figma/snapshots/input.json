@@ -4,7 +4,7 @@
   "nodeId": "2009:7",
   "matchedComponent": "Input",
   "sourceFile": "packages/design-system/src/input.tsx",
-  "hash": "d0680eb764be4853",
+  "hash": "78ba29fe3155cf34",
   "spec": {
     "name": "Input",
     "type": "COMPONENT_SET",
@@ -14,13 +14,13 @@
     },
     "layout": {
       "mode": "VERTICAL",
+      "mainAlign": "MIN",
+      "crossAlign": "MIN",
       "gap": 16,
       "pt": 20,
       "pr": 20,
       "pb": 20,
-      "pl": 20,
-      "sizingH": "HUG",
-      "sizingV": "HUG"
+      "pl": 20
     },
     "style": {
       "strokes": [
@@ -49,15 +49,15 @@
         },
         "layout": {
           "mode": "HORIZONTAL",
+          "mainAlign": "MIN",
           "crossAlign": "CENTER",
+          "gap": 0,
           "pr": 12,
-          "pl": 12,
-          "sizingH": "FIXED",
-          "sizingV": "FIXED"
+          "pl": 12
         },
         "style": {
           "fills": [
-            "#ffffff"
+            "#faf9f6"
           ],
           "strokes": [
             "#d4cfc4"
@@ -73,10 +73,6 @@
               "width": 157,
               "height": 17
             },
-            "layout": {
-              "sizingH": "HUG",
-              "sizingV": "HUG"
-            },
             "style": {
               "fills": [
                 "#716d64"
@@ -84,10 +80,7 @@
             },
             "typography": {
               "text": "Search components...",
-              "fontFamily": "Roboto Mono",
-              "fontSize": 13,
-              "fontWeight": 400,
-              "lineHeight": 17.15
+              "fontSize": 13
             }
           }
         ]
@@ -101,11 +94,11 @@
         },
         "layout": {
           "mode": "HORIZONTAL",
+          "mainAlign": "MIN",
           "crossAlign": "CENTER",
+          "gap": 0,
           "pr": 12,
-          "pl": 12,
-          "sizingH": "FIXED",
-          "sizingV": "FIXED"
+          "pl": 12
         },
         "style": {
           "fills": [
@@ -115,8 +108,7 @@
             "#e7e4dc"
           ],
           "strokeWeight": 1,
-          "radius": 6,
-          "opacity": 0.6
+          "radius": 6
         },
         "children": [
           {
@@ -126,10 +118,6 @@
               "width": 110,
               "height": 17
             },
-            "layout": {
-              "sizingH": "HUG",
-              "sizingV": "HUG"
-            },
             "style": {
               "fills": [
                 "#716d64"
@@ -137,10 +125,7 @@
             },
             "typography": {
               "text": "Disabled input",
-              "fontFamily": "Roboto Mono",
-              "fontSize": 13,
-              "fontWeight": 400,
-              "lineHeight": 17.15
+              "fontSize": 13
             }
           }
         ]

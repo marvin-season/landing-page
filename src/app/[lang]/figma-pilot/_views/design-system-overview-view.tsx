@@ -42,41 +42,80 @@ function TokenSwatchGrid({
         <div className="flex items-center justify-between">
           <h3 className="text-sm font-semibold">{title}</h3>
           <span className="text-xs text-muted-foreground">
-            {tokens.length} 个变量
+            {tokens.length} 个预设语义色
           </span>
         </div>
 
-        <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-4">
-          {tokens.map((token) => {
-            const isRadius = token.name.includes("radius");
-            return (
+        <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-5">
+          {tokens.map((token) => (
+            <div
+              key={token.name}
+              className="flex flex-col gap-1.5 rounded-lg border border-border bg-card p-2.5"
+            >
               <div
-                key={token.name}
-                className="flex flex-col gap-1.5 rounded-lg border border-border bg-card p-2.5"
-              >
-                {isRadius ? (
-                  <div className="flex h-10 items-center justify-center rounded-md bg-muted/60">
-                    <div
-                      className="h-6 w-14 border border-primary bg-primary/15"
-                      style={{ borderRadius: `var(--${token.name})` }}
-                    />
-                  </div>
-                ) : (
-                  <div
-                    className="h-10 w-full rounded-md border border-border"
-                    style={{ backgroundColor: `var(--${token.name})` }}
-                  />
-                )}
-                <span className="truncate text-xs font-medium text-card-foreground">
-                  --{token.name}
-                </span>
-                <span className="truncate text-xs text-muted-foreground">
-                  {token.value}
-                </span>
-              </div>
-            );
-          })}
+                className="h-9 w-full rounded-md border border-border"
+                style={{ backgroundColor: `var(--${token.name})` }}
+              />
+              <span className="truncate text-xs font-medium text-card-foreground">
+                --{token.name}
+              </span>
+              <span className="truncate text-xs text-muted-foreground">
+                {token.value}
+              </span>
+            </div>
+          ))}
         </div>
+      </div>
+    </div>
+  );
+}
+
+function ComponentTokenSpecGrid({ tokens }: { tokens: TokenSwatchItem[] }) {
+  return (
+    <div className="rounded-xl border border-border bg-card p-5 text-card-foreground">
+      <div className="mb-4 flex items-center justify-between">
+        <h3 className="text-sm font-semibold">
+          组件圆角、尺寸与语义绑定（--ds-*）
+        </h3>
+        <span className="text-xs text-muted-foreground">
+          {tokens.length} 项（颜色仅引用预设语义色变量）
+        </span>
+      </div>
+      <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6">
+        {tokens.map((token) => {
+          const isRadius = token.name.includes("radius");
+          const isColorAlias = token.value.startsWith("var(--");
+          return (
+            <div
+              key={token.name}
+              className="flex flex-col gap-1.5 rounded-lg border border-border bg-background p-2.5"
+            >
+              {isRadius ? (
+                <div className="flex h-8 items-center justify-center rounded-md bg-muted/60">
+                  <div
+                    className="h-5 w-12 border border-primary bg-primary/15"
+                    style={{ borderRadius: `var(--${token.name})` }}
+                  />
+                </div>
+              ) : isColorAlias ? (
+                <div
+                  className="h-8 w-full rounded-md border border-border"
+                  style={{ backgroundColor: `var(--${token.name})` }}
+                />
+              ) : (
+                <div className="flex h-8 items-center justify-center rounded-md bg-muted/50 text-xs font-semibold tabular-nums text-foreground">
+                  {token.value}
+                </div>
+              )}
+              <span className="truncate text-xs font-medium text-foreground">
+                --{token.name}
+              </span>
+              <span className="truncate text-xs text-muted-foreground">
+                {token.value}
+              </span>
+            </div>
+          );
+        })}
       </div>
     </div>
   );
@@ -261,7 +300,7 @@ export function DesignSystemOverviewView({
           <section id="section-tokens" className="flex flex-col gap-4">
             <div className="flex items-baseline justify-between border-b border-border pb-2">
               <h2 className="text-lg font-semibold text-foreground">
-                1. Tokens（Light / Dark 视觉变量）
+                1. Tokens（预设语义色板 + 组件几何变量）
               </h2>
               <span className="text-xs text-muted-foreground">
                 packages/design-system/figma/tokens.json
@@ -270,15 +309,25 @@ export function DesignSystemOverviewView({
 
             <div className="grid grid-cols-1 gap-4 xl:grid-cols-2">
               <TokenSwatchGrid
-                title="Light Tokens"
-                tokens={catalog.lightTokens}
+                title="Light 预设色板"
+                tokens={catalog.lightTokens.filter(
+                  (t) => !t.name.startsWith("ds-") && t.name !== "radius",
+                )}
               />
               <TokenSwatchGrid
-                title="Dark Tokens"
-                tokens={catalog.darkTokens}
+                title="Dark 预设色板"
+                tokens={catalog.darkTokens.filter(
+                  (t) => !t.name.startsWith("ds-") && t.name !== "radius",
+                )}
                 darkScope
               />
             </div>
+
+            <ComponentTokenSpecGrid
+              tokens={catalog.lightTokens.filter(
+                (t) => t.name.startsWith("ds-") || t.name === "radius",
+              )}
+            />
           </section>
 
           <section id="section-icons" className="flex flex-col gap-4">

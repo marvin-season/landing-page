@@ -4,7 +4,7 @@
   "nodeId": "2013:28",
   "matchedComponent": "DropdownMenu",
   "sourceFile": "packages/design-system/src/dropdown-menu.tsx",
-  "hash": "9432c0f1eda1c7d5",
+  "hash": "a482827652ef8cfa",
   "spec": {
     "name": "DropdownMenu",
     "type": "COMPONENT",
@@ -14,13 +14,13 @@
     },
     "layout": {
       "mode": "VERTICAL",
+      "mainAlign": "MIN",
+      "crossAlign": "MIN",
       "gap": 4,
       "pt": 6,
       "pr": 6,
       "pb": 6,
-      "pl": 6,
-      "sizingH": "FIXED",
-      "sizingV": "FIXED"
+      "pl": 6
     },
     "style": {
       "fills": [
@@ -30,7 +30,7 @@
         "#e7e4dc"
       ],
       "strokeWeight": 1,
-      "radius": 6
+      "radius": 8
     },
     "children": [
       {
@@ -42,12 +42,16 @@
         },
         "layout": {
           "mode": "HORIZONTAL",
+          "mainAlign": "MIN",
+          "crossAlign": "MIN",
+          "gap": 0,
           "pt": 4,
           "pr": 8,
           "pb": 4,
-          "pl": 8,
-          "sizingH": "HUG",
-          "sizingV": "HUG"
+          "pl": 8
+        },
+        "style": {
+          "radius": 0
         },
         "children": [
           {
@@ -57,10 +61,6 @@
               "width": 47,
               "height": 15
             },
-            "layout": {
-              "sizingH": "HUG",
-              "sizingV": "HUG"
-            },
             "style": {
               "fills": [
                 "#716d64"
@@ -68,10 +68,7 @@
             },
             "typography": {
               "text": "Actions",
-              "fontFamily": "Roboto Mono",
-              "fontSize": 11,
-              "fontWeight": 600,
-              "lineHeight": 14.51
+              "fontSize": 11
             }
           }
         ]
@@ -85,12 +82,13 @@
         },
         "layout": {
           "mode": "HORIZONTAL",
+          "mainAlign": "MIN",
+          "crossAlign": "MIN",
+          "gap": 0,
           "pt": 6,
           "pr": 8,
           "pb": 6,
-          "pl": 8,
-          "sizingH": "FILL",
-          "sizingV": "HUG"
+          "pl": 8
         },
         "style": {
           "fills": [
@@ -106,10 +104,6 @@
               "width": 109,
               "height": 16
             },
-            "layout": {
-              "sizingH": "HUG",
-              "sizingV": "HUG"
-            },
             "style": {
               "fills": [
                 "#181715"
@@ -117,10 +111,7 @@
             },
             "typography": {
               "text": "Open Figma Node",
-              "fontFamily": "Roboto Mono",
-              "fontSize": 12,
-              "fontWeight": 400,
-              "lineHeight": 15.83
+              "fontSize": 12
             }
           }
         ]
@@ -134,12 +125,13 @@
         },
         "layout": {
           "mode": "HORIZONTAL",
+          "mainAlign": "MIN",
+          "crossAlign": "MIN",
+          "gap": 0,
           "pt": 6,
           "pr": 8,
           "pb": 6,
-          "pl": 8,
-          "sizingH": "FILL",
-          "sizingV": "HUG"
+          "pl": 8
         },
         "style": {
           "radius": 4
@@ -152,10 +144,6 @@
               "width": 80,
               "height": 16
             },
-            "layout": {
-              "sizingH": "HUG",
-              "sizingV": "HUG"
-            },
             "style": {
               "fills": [
                 "#181715"
@@ -163,10 +151,7 @@
             },
             "typography": {
               "text": "Copy Import",
-              "fontFamily": "Roboto Mono",
-              "fontSize": 12,
-              "fontWeight": 400,
-              "lineHeight": 15.83
+              "fontSize": 12
             }
           }
         ]
@@ -180,12 +165,13 @@
         },
         "layout": {
           "mode": "HORIZONTAL",
+          "mainAlign": "MIN",
+          "crossAlign": "MIN",
+          "gap": 0,
           "pt": 6,
           "pr": 8,
           "pb": 6,
-          "pl": 8,
-          "sizingH": "FILL",
-          "sizingV": "HUG"
+          "pl": 8
         },
         "style": {
           "radius": 4
@@ -198,10 +184,6 @@
               "width": 94,
               "height": 16
             },
-            "layout": {
-              "sizingH": "HUG",
-              "sizingV": "HUG"
-            },
             "style": {
               "fills": [
                 "#181715"
@@ -209,10 +191,7 @@
             },
             "typography": {
               "text": "Sync Snapshot",
-              "fontFamily": "Roboto Mono",
-              "fontSize": 12,
-              "fontWeight": 400,
-              "lineHeight": 15.83
+              "fontSize": 12
             }
           }
         ]

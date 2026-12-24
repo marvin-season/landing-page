@@ -4,7 +4,7 @@
   "nodeId": "2013:37",
   "matchedComponent": "HoverCard",
   "sourceFile": "packages/design-system/src/hover-card.tsx",
-  "hash": "b17e9c1d40f132e2",
+  "hash": "be7abd4a0342c501",
   "spec": {
     "name": "HoverCard",
     "type": "COMPONENT",
@@ -14,13 +14,13 @@
     },
     "layout": {
       "mode": "VERTICAL",
+      "mainAlign": "MIN",
+      "crossAlign": "MIN",
       "gap": 6,
       "pt": 16,
       "pr": 16,
       "pb": 16,
-      "pl": 16,
-      "sizingH": "FIXED",
-      "sizingV": "FIXED"
+      "pl": 16
     },
     "style": {
       "fills": [
@@ -40,10 +40,6 @@
           "width": 133,
           "height": 17
         },
-        "layout": {
-          "sizingH": "HUG",
-          "sizingV": "HUG"
-        },
         "style": {
           "fills": [
             "#181715"
@@ -51,10 +47,7 @@
         },
         "typography": {
           "text": "HoverCard Preview",
-          "fontFamily": "Roboto Mono",
-          "fontSize": 13,
-          "fontWeight": 600,
-          "lineHeight": 17.15
+          "fontSize": 13
         }
       },
       {
@@ -64,10 +57,6 @@
           "width": 238,
           "height": 18
         },
-        "layout": {
-          "sizingH": "FIXED",
-          "sizingV": "FIXED"
-        },
         "style": {
           "fills": [
             "#716d64"
@@ -75,10 +64,7 @@
         },
         "typography": {
           "text": "Rich contextual card on hover.",
-          "fontFamily": "Roboto Mono",
-          "fontSize": 12,
-          "fontWeight": 400,
-          "lineHeight": 15.83
+          "fontSize": 12
         }
       }
     ]

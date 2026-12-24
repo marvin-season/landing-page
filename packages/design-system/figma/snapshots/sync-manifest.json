@@ -2,13 +2,13 @@
   "fileKey": "a8KkXFthBNIzeOtFg3QdQH",
   "prototypeFrameId": "2003:2",
   "prototypeFrameName": "设计原型组件",
-  "syncedAt": "2026-12-24T09:50:45.895Z",
+  "syncedAt": "2026-12-24T14:37:54.306Z",
   "items": [
     {
       "name": "light",
       "slug": "light",
       "nodeId": "2004:2",
-      "status": "modified",
+      "status": "unchanged",
       "matchedComponent": null,
       "sourceFile": null,
       "snapshotFile": "packages/design-system/figma/snapshots/light.json",
@@ -18,7 +18,7 @@
       "name": "dark",
       "slug": "dark",
       "nodeId": "2004:10",
-      "status": "modified",
+      "status": "unchanged",
       "matchedComponent": null,
       "sourceFile": null,
       "snapshotFile": "packages/design-system/figma/snapshots/dark.json",
@@ -28,11 +28,11 @@
       "name": "Button",
       "slug": "button",
       "nodeId": "2005:21",
-      "status": "unchanged",
+      "status": "modified",
       "matchedComponent": "Button",
       "sourceFile": "packages/design-system/src/button.tsx",
       "snapshotFile": "packages/design-system/figma/snapshots/button.json",
-      "hash": "0f514b03ac1539d7"
+      "hash": "29aac80e12566608"
     },
     {
       "name": "Icons",
@@ -42,167 +42,167 @@
       "matchedComponent": "DsIcon",
       "sourceFile": "packages/design-system/src/icons/ds-icon.tsx",
       "snapshotFile": "packages/design-system/figma/snapshots/icons.json",
-      "hash": "b2ec9593a013493c"
+      "hash": "ee2a98a1daa75029"
     },
     {
       "name": "Input",
       "slug": "input",
       "nodeId": "2009:7",
-      "status": "unchanged",
+      "status": "modified",
       "matchedComponent": "Input",
       "sourceFile": "packages/design-system/src/input.tsx",
       "snapshotFile": "packages/design-system/figma/snapshots/input.json",
-      "hash": "d0680eb764be4853"
+      "hash": "78ba29fe3155cf34"
     },
     {
       "name": "Select",
       "slug": "select",
       "nodeId": "2009:16",
-      "status": "unchanged",
+      "status": "modified",
       "matchedComponent": "Select",
       "sourceFile": "packages/design-system/src/select.tsx",
       "snapshotFile": "packages/design-system/figma/snapshots/select.json",
-      "hash": "7eba1c28a592b01c"
+      "hash": "aeb3330fa43f7f94"
     },
     {
       "name": "Switch",
       "slug": "switch",
       "nodeId": "2009:21",
-      "status": "unchanged",
+      "status": "modified",
       "matchedComponent": "Switch",
       "sourceFile": "packages/design-system/src/switch.tsx",
       "snapshotFile": "packages/design-system/figma/snapshots/switch.json",
-      "hash": "3c56db338b0b8593"
+      "hash": "e398df548b5b19ea"
     },
     {
       "name": "Tag",
       "slug": "tag",
       "nodeId": "2009:26",
-      "status": "unchanged",
+      "status": "modified",
       "matchedComponent": "Tag",
       "sourceFile": "packages/design-system/src/tag.tsx",
       "snapshotFile": "packages/design-system/figma/snapshots/tag.json",
-      "hash": "619062d8a89f2545"
+      "hash": "f38abec205ca556b"
     },
     {
       "name": "Card",
       "slug": "card",
       "nodeId": "2009:27",
-      "status": "unchanged",
+      "status": "modified",
       "matchedComponent": "Card",
       "sourceFile": "packages/design-system/src/card.tsx",
       "snapshotFile": "packages/design-system/figma/snapshots/card.json",
-      "hash": "663d924016316f6f"
+      "hash": "3b3772bd23175e96"
     },
     {
       "name": "Textarea",
       "slug": "textarea",
       "nodeId": "2013:7",
-      "status": "unchanged",
+      "status": "modified",
       "matchedComponent": "Textarea",
       "sourceFile": "packages/design-system/src/textarea.tsx",
       "snapshotFile": "packages/design-system/figma/snapshots/textarea.json",
-      "hash": "785fac6e2c33cc5d"
+      "hash": "dcfd6556704d8300"
     },
     {
       "name": "Progress",
       "slug": "progress",
       "nodeId": "2013:8",
-      "status": "unchanged",
+      "status": "modified",
       "matchedComponent": "Progress",
       "sourceFile": "packages/design-system/src/progress.tsx",
       "snapshotFile": "packages/design-system/figma/snapshots/progress.json",
-      "hash": "9ae1fa1c0e7980ef"
+      "hash": "1c2765333b6f438d"
     },
     {
       "name": "Alert",
       "slug": "alert",
       "nodeId": "2013:16",
-      "status": "unchanged",
+      "status": "modified",
       "matchedComponent": "Alert",
       "sourceFile": "packages/design-system/src/alert.tsx",
       "snapshotFile": "packages/design-system/figma/snapshots/alert.json",
-      "hash": "19d2d822d601a944"
+      "hash": "e6347b3831396bb6"
     },
     {
       "name": "Tooltip",
       "slug": "tooltip",
       "nodeId": "2013:17",
-      "status": "unchanged",
+      "status": "modified",
       "matchedComponent": "Tooltip",
       "sourceFile": "packages/design-system/src/tooltip.tsx",
       "snapshotFile": "packages/design-system/figma/snapshots/tooltip.json",
-      "hash": "28c95c740846cacc"
+      "hash": "96171630c7791a4f"
     },
     {
       "name": "Dialog",
       "slug": "dialog",
       "nodeId": "2013:19",
-      "status": "unchanged",
+      "status": "modified",
       "matchedComponent": "Dialog",
       "sourceFile": "packages/design-system/src/dialog.tsx",
       "snapshotFile": "packages/design-system/figma/snapshots/dialog.json",
-      "hash": "722358896060e23f"
+      "hash": "5d6c7a3a36b5d7e2"
     },
     {
       "name": "Sheet",
       "slug": "sheet",
       "nodeId": "2013:25",
-      "status": "unchanged",
+      "status": "modified",
       "matchedComponent": "Sheet",
       "sourceFile": "packages/design-system/src/sheet.tsx",
       "snapshotFile": "packages/design-system/figma/snapshots/sheet.json",
-      "hash": "216ebee357913b76"
+      "hash": "3ed853fc07f22543"
     },
     {
       "name": "DropdownMenu",
       "slug": "dropdown-menu",
       "nodeId": "2013:28",
-      "status": "unchanged",
+      "status": "modified",
       "matchedComponent": "DropdownMenu",
       "sourceFile": "packages/design-system/src/dropdown-menu.tsx",
       "snapshotFile": "packages/design-system/figma/snapshots/dropdown-menu.json",
-      "hash": "9432c0f1eda1c7d5"
+      "hash": "a482827652ef8cfa"
     },
     {
       "name": "HoverCard",
       "slug": "hover-card",
       "nodeId": "2013:37",
-      "status": "unchanged",
+      "status": "modified",
       "matchedComponent": "HoverCard",
       "sourceFile": "packages/design-system/src/hover-card.tsx",
       "snapshotFile": "packages/design-system/figma/snapshots/hover-card.json",
-      "hash": "b17e9c1d40f132e2"
+      "hash": "be7abd4a0342c501"
     },
     {
       "name": "Toaster",
       "slug": "toaster",
       "nodeId": "2013:40",
-      "status": "unchanged",
+      "status": "modified",
       "matchedComponent": "Toaster",
       "sourceFile": "packages/design-system/src/sonner.tsx",
       "snapshotFile": "packages/design-system/figma/snapshots/toaster.json",
-      "hash": "ea53acf9b7b05f75"
+      "hash": "fa4d86fae20f8f62"
     },
     {
       "name": "Collapsible",
       "slug": "collapsible",
       "nodeId": "2013:43",
-      "status": "unchanged",
+      "status": "modified",
       "matchedComponent": "Collapsible",
       "sourceFile": "packages/design-system/src/collapsible.tsx",
       "snapshotFile": "packages/design-system/figma/snapshots/collapsible.json",
-      "hash": "fa9d3949cafc25fa"
+      "hash": "b75f4f9df373bd89"
     },
     {
       "name": "Pagination",
       "slug": "pagination",
       "nodeId": "2013:46",
-      "status": "unchanged",
+      "status": "modified",
       "matchedComponent": "Pagination",
       "sourceFile": "packages/design-system/src/pagination.tsx",
       "snapshotFile": "packages/design-system/figma/snapshots/pagination.json",
-      "hash": "13e97a40c2b1fed6"
+      "hash": "73e3ca381b532473"
     }
   ]
 }
