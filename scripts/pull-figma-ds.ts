@@ -297,6 +297,7 @@ export function slugifyPrototypeName(name: string): string {
   return name
     .trim()
     .replace(/^DS\//i, "")
+    .replace(/([a-z0-9])([A-Z])/g, "$1-$2")
     .toLowerCase()
     .replace(/[^a-z0-9]+/g, "-")
     .replace(/^-+|-+$/g, "");
@@ -486,6 +487,36 @@ export function extractComponentTokensFromSpec(
       if (strokes?.[0]) tokens["ds-card-border"] = strokes[0];
       if (typeof radius === "number") tokens["ds-card-radius"] = `${radius}px`;
     }
+  } else if (slug === "textarea") {
+    const base = findVariant("subtle") ?? variants[0];
+    if (base) {
+      const fills = base.style?.fills as string[] | undefined;
+      const strokes = base.style?.strokes as string[] | undefined;
+      const radius = base.style?.radius as number | undefined;
+      if (fills?.[0]) tokens["ds-textarea-bg"] = fills[0];
+      if (strokes?.[0]) tokens["ds-textarea-border"] = strokes[0];
+      if (typeof radius === "number") {
+        tokens["ds-textarea-radius"] = `${radius}px`;
+      }
+    }
+  } else if (slug === "progress") {
+    const base = variants[0];
+    const indicator = base?.children?.[0];
+    const trackFill = (base?.style?.fills as string[] | undefined)?.[0];
+    const barFill = (indicator?.style?.fills as string[] | undefined)?.[0];
+    if (trackFill) tokens["ds-progress-track"] = trackFill;
+    if (barFill) tokens["ds-progress-bar"] = barFill;
+  } else if (slug === "alert" || slug === "dialog") {
+    const base = findVariant("default") ?? variants[0];
+    if (base) {
+      const fills = base.style?.fills as string[] | undefined;
+      const strokes = base.style?.strokes as string[] | undefined;
+      const radius = base.style?.radius as number | undefined;
+      if (fills?.[0]) tokens[`ds-${slug}-bg`] = fills[0];
+      if (strokes?.[0]) tokens[`ds-${slug}-border`] = strokes[0];
+      if (typeof radius === "number")
+        tokens[`ds-${slug}-radius`] = `${radius}px`;
+    }
   }
 
   return tokens;
@@ -530,7 +561,7 @@ export function buildSnapshotsFromMasterFrame(
     const componentTokens = extractComponentTokensFromSpec(slug, spec);
     if (Object.keys(componentTokens).length > 0) {
       Object.assign(mergedTokens.light, componentTokens);
-      if (slug === "button" || slug === "switch") {
+      if (slug === "button" || slug === "switch" || slug === "progress") {
         Object.assign(mergedTokens.dark, componentTokens);
       } else {
         for (const [key, value] of Object.entries(componentTokens)) {

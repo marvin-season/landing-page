@@ -1,0 +1,47 @@
+{
+  "name": "Progress",
+  "slug": "progress",
+  "nodeId": "2013:8",
+  "matchedComponent": "Progress",
+  "sourceFile": "packages/design-system/src/progress.tsx",
+  "hash": "9ae1fa1c0e7980ef",
+  "spec": {
+    "name": "Progress",
+    "type": "COMPONENT",
+    "size": {
+      "width": 300,
+      "height": 8
+    },
+    "layout": {
+      "mode": "HORIZONTAL",
+      "sizingH": "FIXED",
+      "sizingV": "FIXED"
+    },
+    "style": {
+      "fills": [
+        "rgba(29, 57, 196, 0.2)"
+      ],
+      "radius": 999
+    },
+    "children": [
+      {
+        "name": "Indicator",
+        "type": "RECTANGLE",
+        "size": {
+          "width": 195,
+          "height": 8
+        },
+        "layout": {
+          "sizingH": "FIXED",
+          "sizingV": "FIXED"
+        },
+        "style": {
+          "fills": [
+            "#1d39c4"
+          ],
+          "radius": 999
+        }
+      }
+    ]
+  }
+}

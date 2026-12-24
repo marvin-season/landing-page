@@ -1,0 +1,86 @@
+{
+  "name": "Collapsible",
+  "slug": "collapsible",
+  "nodeId": "2013:43",
+  "matchedComponent": "Collapsible",
+  "sourceFile": "packages/design-system/src/collapsible.tsx",
+  "hash": "fa9d3949cafc25fa",
+  "spec": {
+    "name": "Collapsible",
+    "type": "COMPONENT",
+    "size": {
+      "width": 320,
+      "height": 108
+    },
+    "layout": {
+      "mode": "VERTICAL",
+      "gap": 10,
+      "pt": 16,
+      "pr": 16,
+      "pb": 16,
+      "pl": 16,
+      "sizingH": "FIXED",
+      "sizingV": "FIXED"
+    },
+    "style": {
+      "fills": [
+        "#ffffff"
+      ],
+      "strokes": [
+        "#e7e4dc"
+      ],
+      "strokeWeight": 1,
+      "radius": 12
+    },
+    "children": [
+      {
+        "name": "Collapsible Panel",
+        "type": "TEXT",
+        "size": {
+          "width": 133,
+          "height": 17
+        },
+        "layout": {
+          "sizingH": "HUG",
+          "sizingV": "HUG"
+        },
+        "style": {
+          "fills": [
+            "#181715"
+          ]
+        },
+        "typography": {
+          "text": "Collapsible Panel",
+          "fontFamily": "Roboto Mono",
+          "fontSize": 13,
+          "fontWeight": 600,
+          "lineHeight": 17.15
+        }
+      },
+      {
+        "name": "Smooth grid-row disclosure body.",
+        "type": "TEXT",
+        "size": {
+          "width": 288,
+          "height": 18
+        },
+        "layout": {
+          "sizingH": "FIXED",
+          "sizingV": "FIXED"
+        },
+        "style": {
+          "fills": [
+            "#716d64"
+          ]
+        },
+        "typography": {
+          "text": "Smooth grid-row disclosure body.",
+          "fontFamily": "Roboto Mono",
+          "fontSize": 12,
+          "fontWeight": 400,
+          "lineHeight": 15.83
+        }
+      }
+    ]
+  }
+}

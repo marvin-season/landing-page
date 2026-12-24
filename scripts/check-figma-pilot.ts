@@ -118,11 +118,27 @@ function collectSourceFiles(dir: string): string[] {
   return results;
 }
 
+function discoverViewDirs(rootDir: string): string[] {
+  if (!existsSync(rootDir)) return [];
+  const results: string[] = [];
+
+  for (const entry of readdirSync(rootDir)) {
+    const fullPath = resolve(rootDir, entry);
+    const stat = statSync(fullPath);
+    if (!stat.isDirectory()) continue;
+    if (entry === "_views") {
+      results.push(fullPath);
+    } else {
+      results.push(...discoverViewDirs(fullPath));
+    }
+  }
+
+  return results;
+}
+
 const currentFile = fileURLToPath(import.meta.url);
 const repoRoot = resolve(dirname(currentFile), "..");
-const PILOT_VIEW_DIRS = [
-  resolve(repoRoot, "src/app/[lang]/figma-pilot/_views"),
-];
+const APP_ROOT_DIR = resolve(repoRoot, "src/app");
 
 if (process.argv[1] && resolve(process.argv[1]) === currentFile) {
   const violations: PilotViolation[] = [];
@@ -149,8 +165,9 @@ if (process.argv[1] && resolve(process.argv[1]) === currentFile) {
     });
   }
 
+  const viewDirs = discoverViewDirs(APP_ROOT_DIR);
   let scannedCount = 0;
-  for (const dir of PILOT_VIEW_DIRS) {
+  for (const dir of viewDirs) {
     for (const filePath of collectSourceFiles(dir)) {
       scannedCount += 1;
       const source = readFileSync(filePath, "utf8");
@@ -161,7 +178,7 @@ if (process.argv[1] && resolve(process.argv[1]) === currentFile) {
 
   if (violations.length > 0) {
     console.error(
-      `[pilot:check] Found ${violations.length} violation(s) across ${scannedCount} view file(s):`,
+      `[pilot:check] Found ${violations.length} violation(s) across ${scannedCount} view file(s) in ${viewDirs.length} _views/ directory(ies):`,
     );
     for (const item of violations) {
       console.error(
@@ -172,6 +189,6 @@ if (process.argv[1] && resolve(process.argv[1]) === currentFile) {
   }
 
   console.log(
-    `[pilot:check] OK: ${scannedCount} view file(s) passed UI/logic boundary, token, and component checks.`,
+    `[pilot:check] OK: ${scannedCount} view file(s) across ${viewDirs.length} _views/ directory(ies) passed UI/logic boundary, token, icon, and component checks.`,
   );
 }

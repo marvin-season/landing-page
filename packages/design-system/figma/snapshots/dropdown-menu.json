@@ -1,0 +1,222 @@
+{
+  "name": "DropdownMenu",
+  "slug": "dropdown-menu",
+  "nodeId": "2013:28",
+  "matchedComponent": "DropdownMenu",
+  "sourceFile": "packages/design-system/src/dropdown-menu.tsx",
+  "hash": "9432c0f1eda1c7d5",
+  "spec": {
+    "name": "DropdownMenu",
+    "type": "COMPONENT",
+    "size": {
+      "width": 220,
+      "height": 140
+    },
+    "layout": {
+      "mode": "VERTICAL",
+      "gap": 4,
+      "pt": 6,
+      "pr": 6,
+      "pb": 6,
+      "pl": 6,
+      "sizingH": "FIXED",
+      "sizingV": "FIXED"
+    },
+    "style": {
+      "fills": [
+        "#ffffff"
+      ],
+      "strokes": [
+        "#e7e4dc"
+      ],
+      "strokeWeight": 1,
+      "radius": 6
+    },
+    "children": [
+      {
+        "name": "Label",
+        "type": "FRAME",
+        "size": {
+          "width": 63,
+          "height": 23
+        },
+        "layout": {
+          "mode": "HORIZONTAL",
+          "pt": 4,
+          "pr": 8,
+          "pb": 4,
+          "pl": 8,
+          "sizingH": "HUG",
+          "sizingV": "HUG"
+        },
+        "children": [
+          {
+            "name": "Actions",
+            "type": "TEXT",
+            "size": {
+              "width": 47,
+              "height": 15
+            },
+            "layout": {
+              "sizingH": "HUG",
+              "sizingV": "HUG"
+            },
+            "style": {
+              "fills": [
+                "#716d64"
+              ]
+            },
+            "typography": {
+              "text": "Actions",
+              "fontFamily": "Roboto Mono",
+              "fontSize": 11,
+              "fontWeight": 600,
+              "lineHeight": 14.51
+            }
+          }
+        ]
+      },
+      {
+        "name": "Item 1",
+        "type": "FRAME",
+        "size": {
+          "width": 206,
+          "height": 28
+        },
+        "layout": {
+          "mode": "HORIZONTAL",
+          "pt": 6,
+          "pr": 8,
+          "pb": 6,
+          "pl": 8,
+          "sizingH": "FILL",
+          "sizingV": "HUG"
+        },
+        "style": {
+          "fills": [
+            "#f4f6fb"
+          ],
+          "radius": 4
+        },
+        "children": [
+          {
+            "name": "Open Figma Node",
+            "type": "TEXT",
+            "size": {
+              "width": 109,
+              "height": 16
+            },
+            "layout": {
+              "sizingH": "HUG",
+              "sizingV": "HUG"
+            },
+            "style": {
+              "fills": [
+                "#181715"
+              ]
+            },
+            "typography": {
+              "text": "Open Figma Node",
+              "fontFamily": "Roboto Mono",
+              "fontSize": 12,
+              "fontWeight": 400,
+              "lineHeight": 15.83
+            }
+          }
+        ]
+      },
+      {
+        "name": "Item 2",
+        "type": "FRAME",
+        "size": {
+          "width": 206,
+          "height": 28
+        },
+        "layout": {
+          "mode": "HORIZONTAL",
+          "pt": 6,
+          "pr": 8,
+          "pb": 6,
+          "pl": 8,
+          "sizingH": "FILL",
+          "sizingV": "HUG"
+        },
+        "style": {
+          "radius": 4
+        },
+        "children": [
+          {
+            "name": "Copy Import",
+            "type": "TEXT",
+            "size": {
+              "width": 80,
+              "height": 16
+            },
+            "layout": {
+              "sizingH": "HUG",
+              "sizingV": "HUG"
+            },
+            "style": {
+              "fills": [
+                "#181715"
+              ]
+            },
+            "typography": {
+              "text": "Copy Import",
+              "fontFamily": "Roboto Mono",
+              "fontSize": 12,
+              "fontWeight": 400,
+              "lineHeight": 15.83
+            }
+          }
+        ]
+      },
+      {
+        "name": "Item 3",
+        "type": "FRAME",
+        "size": {
+          "width": 206,
+          "height": 28
+        },
+        "layout": {
+          "mode": "HORIZONTAL",
+          "pt": 6,
+          "pr": 8,
+          "pb": 6,
+          "pl": 8,
+          "sizingH": "FILL",
+          "sizingV": "HUG"
+        },
+        "style": {
+          "radius": 4
+        },
+        "children": [
+          {
+            "name": "Sync Snapshot",
+            "type": "TEXT",
+            "size": {
+              "width": 94,
+              "height": 16
+            },
+            "layout": {
+              "sizingH": "HUG",
+              "sizingV": "HUG"
+            },
+            "style": {
+              "fills": [
+                "#181715"
+              ]
+            },
+            "typography": {
+              "text": "Sync Snapshot",
+              "fontFamily": "Roboto Mono",
+              "fontSize": 12,
+              "fontWeight": 400,
+              "lineHeight": 15.83
+            }
+          }
+        ]
+      }
+    ]
+  }
+}

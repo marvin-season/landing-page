@@ -141,6 +141,48 @@
       "subcomponents": ["AlertTitle", "AlertDescription"]
     },
     {
+      "figmaName": "DS/DropdownMenu",
+      "aliases": ["DropdownMenu", "dropdown-menu", "dropdownmenu"],
+      "exportName": "DropdownMenu",
+      "sourceFile": "packages/design-system/src/dropdown-menu.tsx",
+      "importPath": "@landing-page/design-system"
+    },
+    {
+      "figmaName": "DS/Tooltip",
+      "aliases": ["Tooltip", "tooltip"],
+      "exportName": "Tooltip",
+      "sourceFile": "packages/design-system/src/tooltip.tsx",
+      "importPath": "@landing-page/design-system"
+    },
+    {
+      "figmaName": "DS/HoverCard",
+      "aliases": ["HoverCard", "hover-card", "hovercard"],
+      "exportName": "HoverCard",
+      "sourceFile": "packages/design-system/src/hover-card.tsx",
+      "importPath": "@landing-page/design-system"
+    },
+    {
+      "figmaName": "DS/Toaster",
+      "aliases": ["Toaster", "toaster", "Toast", "toast"],
+      "exportName": "Toaster",
+      "sourceFile": "packages/design-system/src/sonner.tsx",
+      "importPath": "@landing-page/design-system"
+    },
+    {
+      "figmaName": "DS/Collapsible",
+      "aliases": ["Collapsible", "collapsible"],
+      "exportName": "Collapsible",
+      "sourceFile": "packages/design-system/src/collapsible.tsx",
+      "importPath": "@landing-page/design-system"
+    },
+    {
+      "figmaName": "DS/Pagination",
+      "aliases": ["Pagination", "pagination"],
+      "exportName": "Pagination",
+      "sourceFile": "packages/design-system/src/pagination.tsx",
+      "importPath": "@landing-page/design-system"
+    },
+    {
       "figmaName": "DS/Icons",
       "aliases": ["Icons", "icons", "Icon", "icon"],
       "exportName": "DsIcon",

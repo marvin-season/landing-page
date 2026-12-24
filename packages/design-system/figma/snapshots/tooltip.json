@@ -1,0 +1,57 @@
+{
+  "name": "Tooltip",
+  "slug": "tooltip",
+  "nodeId": "2013:17",
+  "matchedComponent": "Tooltip",
+  "sourceFile": "packages/design-system/src/tooltip.tsx",
+  "hash": "28c95c740846cacc",
+  "spec": {
+    "name": "Tooltip",
+    "type": "COMPONENT",
+    "size": {
+      "width": 169,
+      "height": 28
+    },
+    "layout": {
+      "mode": "HORIZONTAL",
+      "pt": 6,
+      "pr": 12,
+      "pb": 6,
+      "pl": 12,
+      "sizingH": "HUG",
+      "sizingV": "HUG"
+    },
+    "style": {
+      "fills": [
+        "#181715"
+      ],
+      "radius": 6
+    },
+    "children": [
+      {
+        "name": "Figma Driven Tooltip",
+        "type": "TEXT",
+        "size": {
+          "width": 145,
+          "height": 16
+        },
+        "layout": {
+          "sizingH": "HUG",
+          "sizingV": "HUG"
+        },
+        "style": {
+          "fills": [
+            "#faf9f6"
+          ]
+        },
+        "typography": {
+          "text": "Figma Driven Tooltip",
+          "fontFamily": "Roboto Mono",
+          "fontSize": 12,
+          "fontWeight": 500,
+          "lineHeight": 15.83
+        }
+      }
+    ]
+  }
+}

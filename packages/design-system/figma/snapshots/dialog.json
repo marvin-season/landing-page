@@ -1,0 +1,152 @@
+{
+  "name": "Dialog",
+  "slug": "dialog",
+  "nodeId": "2013:19",
+  "matchedComponent": "Dialog",
+  "sourceFile": "packages/design-system/src/dialog.tsx",
+  "hash": "722358896060e23f",
+  "spec": {
+    "name": "Dialog",
+    "type": "COMPONENT",
+    "size": {
+      "width": 360,
+      "height": 180
+    },
+    "layout": {
+      "mode": "VERTICAL",
+      "gap": 12,
+      "pt": 20,
+      "pr": 20,
+      "pb": 20,
+      "pl": 20,
+      "sizingH": "FIXED",
+      "sizingV": "FIXED"
+    },
+    "style": {
+      "fills": [
+        "#faf9f6"
+      ],
+      "strokes": [
+        "#e7e4dc"
+      ],
+      "strokeWeight": 1,
+      "radius": 8
+    },
+    "children": [
+      {
+        "name": "Dialog Title",
+        "type": "TEXT",
+        "size": {
+          "width": 109,
+          "height": 20
+        },
+        "layout": {
+          "sizingH": "HUG",
+          "sizingV": "HUG"
+        },
+        "style": {
+          "fills": [
+            "#181715"
+          ]
+        },
+        "typography": {
+          "text": "Dialog Title",
+          "fontFamily": "Roboto Mono",
+          "fontSize": 15,
+          "fontWeight": 600,
+          "lineHeight": 19.78
+        }
+      },
+      {
+        "name": "Modal dialog surface for forms and confirmation actions.",
+        "type": "TEXT",
+        "size": {
+          "width": 320,
+          "height": 18
+        },
+        "layout": {
+          "sizingH": "FIXED",
+          "sizingV": "FIXED"
+        },
+        "style": {
+          "fills": [
+            "#716d64"
+          ]
+        },
+        "typography": {
+          "text": "Modal dialog surface for forms and confirmation actions.",
+          "fontFamily": "Roboto Mono",
+          "fontSize": 12,
+          "fontWeight": 400,
+          "lineHeight": 15.83
+        }
+      },
+      {
+        "name": "Footer",
+        "type": "FRAME",
+        "size": {
+          "width": 318,
+          "height": 28
+        },
+        "layout": {
+          "mode": "HORIZONTAL",
+          "mainAlign": "MAX",
+          "gap": 8,
+          "sizingH": "FILL",
+          "sizingV": "HUG"
+        },
+        "children": [
+          {
+            "name": "ConfirmAction",
+            "type": "FRAME",
+            "size": {
+              "width": 79,
+              "height": 28
+            },
+            "layout": {
+              "mode": "HORIZONTAL",
+              "pt": 6,
+              "pr": 14,
+              "pb": 6,
+              "pl": 14,
+              "sizingH": "HUG",
+              "sizingV": "HUG"
+            },
+            "style": {
+              "fills": [
+                "#ff383c"
+              ],
+              "radius": 999
+            },
+            "children": [
+              {
+                "name": "Confirm",
+                "type": "TEXT",
+                "size": {
+                  "width": 51,
+                  "height": 16
+                },
+                "layout": {
+                  "sizingH": "HUG",
+                  "sizingV": "HUG"
+                },
+                "style": {
+                  "fills": [
+                    "#ffffff"
+                  ]
+                },
+                "typography": {
+                  "text": "Confirm",
+                  "fontFamily": "Roboto Mono",
+                  "fontSize": 12,
+                  "fontWeight": 500,
+                  "lineHeight": 15.83
+                }
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

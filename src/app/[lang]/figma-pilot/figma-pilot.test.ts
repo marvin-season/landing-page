@@ -99,13 +99,16 @@ describe("Figma pilot UI boundary gate", () => {
 });
 
 describe("Design system catalog loader", () => {
-  it("loads live tokens, icons, and full component overview sorted with synced Figma items first", () => {
+  it("loads live tokens, icons, and full 17/17 Figma-synced component overview", () => {
     const catalog = loadDesignSystemCatalog();
     assert.ok(catalog.lightTokens.length > 0);
     assert.ok(catalog.darkTokens.length > 0);
-    assert.ok(catalog.icons.length >= 4);
+    assert.ok(catalog.icons.length >= 8);
     assert.equal(catalog.components.length, 17);
-    assert.equal(catalog.components[0]?.id, "button");
+    assert.equal(
+      catalog.components.filter((item) => item.syncedFromFigma).length,
+      17,
+    );
   });
 });
 

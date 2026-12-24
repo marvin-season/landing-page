@@ -39,6 +39,17 @@
   --ds-card-bg: #ffffff;
   --ds-card-border: #e7e4dc;
   --ds-card-radius: 12px;
+  --ds-textarea-bg: #f3f1ec;
+  --ds-textarea-border: #d4cfc4;
+  --ds-textarea-radius: 8px;
+  --ds-progress-track: rgba(29, 57, 196, 0.2);
+  --ds-progress-bar: #1d39c4;
+  --ds-alert-bg: #faf9f6;
+  --ds-alert-border: #e7e4dc;
+  --ds-alert-radius: 8px;
+  --ds-dialog-bg: #faf9f6;
+  --ds-dialog-border: #e7e4dc;
+  --ds-dialog-radius: 8px;
 }
 
 .dark [data-figma-tokens="synced"] {
@@ -72,4 +83,9 @@
   --ds-switch-on-bg: #1d39c4;
   --ds-switch-off-bg: #d4cfc4;
   --ds-card-radius: 12px;
+  --ds-textarea-radius: 8px;
+  --ds-progress-track: rgba(29, 57, 196, 0.2);
+  --ds-progress-bar: #1d39c4;
+  --ds-alert-radius: 8px;
+  --ds-dialog-radius: 8px;
 }

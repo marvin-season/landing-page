@@ -1,0 +1,85 @@
+{
+  "name": "Sheet",
+  "slug": "sheet",
+  "nodeId": "2013:25",
+  "matchedComponent": "Sheet",
+  "sourceFile": "packages/design-system/src/sheet.tsx",
+  "hash": "216ebee357913b76",
+  "spec": {
+    "name": "Sheet",
+    "type": "COMPONENT",
+    "size": {
+      "width": 300,
+      "height": 190
+    },
+    "layout": {
+      "mode": "VERTICAL",
+      "gap": 12,
+      "pt": 20,
+      "pr": 20,
+      "pb": 20,
+      "pl": 20,
+      "sizingH": "FIXED",
+      "sizingV": "FIXED"
+    },
+    "style": {
+      "fills": [
+        "#faf9f6"
+      ],
+      "strokes": [
+        "#e7e4dc"
+      ],
+      "strokeWeight": 1
+    },
+    "children": [
+      {
+        "name": "Sheet Drawer",
+        "type": "TEXT",
+        "size": {
+          "width": 109,
+          "height": 20
+        },
+        "layout": {
+          "sizingH": "HUG",
+          "sizingV": "HUG"
+        },
+        "style": {
+          "fills": [
+            "#181715"
+          ]
+        },
+        "typography": {
+          "text": "Sheet Drawer",
+          "fontFamily": "Roboto Mono",
+          "fontSize": 15,
+          "fontWeight": 600,
+          "lineHeight": 19.78
+        }
+      },
+      {
+        "name": "Slide-over panel for detail inspection and settings.",
+        "type": "TEXT",
+        "size": {
+          "width": 260,
+          "height": 18
+        },
+        "layout": {
+          "sizingH": "FIXED",
+          "sizingV": "FIXED"
+        },
+        "style": {
+          "fills": [
+            "#716d64"
+          ]
+        },
+        "typography": {
+          "text": "Slide-over panel for detail inspection and settings.",
+          "fontFamily": "Roboto Mono",
+          "fontSize": 12,
+          "fontWeight": 400,
+          "lineHeight": 15.83
+        }
+      }
+    ]
+  }
+}

@@ -1,6 +1,6 @@
 ---
-description: Figma-driven UI architecture, token sync, and UI/logic boundary rules for the figma-pilot route
-globs: src/app/[lang]/figma-pilot/**,packages/design-system/figma/**
+description: Figma-driven UI architecture, token/icon sync, and UI/logic boundary rules for all _views/ routes and Figma design system assets
+globs: src/app/**/_views/**,src/app/[lang]/figma-pilot/**,packages/design-system/figma/**
 alwaysApply: false
 ---
 
