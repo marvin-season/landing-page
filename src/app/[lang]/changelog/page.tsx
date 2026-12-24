@@ -2,7 +2,7 @@ import { msg } from "@lingui/core/macro";
 import { setI18n } from "@lingui/react/server";
 import type { Metadata } from "next";
 import { getI18nInstance, type PageLangParam } from "@/lib/i18n/appRouterI18n";
-import { ChangelogContent } from "./_components/changelog-content";
+import { ChangelogContainer } from "./_containers/changelog-container";
 
 const pageTitle = msg`Product updates`;
 const pageDescription = msg`Three shipped iterations of the Docs workspace, from reading files to citing PDF text to selection-aware AI.`;
@@ -28,5 +28,5 @@ export default async function ChangelogPage({ params }: PageLangParam) {
   const i18n = getI18nInstance(lang);
   setI18n(i18n);
 
-  return <ChangelogContent />;
+  return <ChangelogContainer />;
 }

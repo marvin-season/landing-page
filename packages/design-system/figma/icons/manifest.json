@@ -1,6 +1,6 @@
 {
   "source": "a8KkXFthBNIzeOtFg3QdQH#2005:24",
-  "syncedAt": "2026-12-24T08:45:28.358Z",
+  "syncedAt": "2026-12-24T09:11:24.067Z",
   "icons": [
     {
       "slug": "alert-circle",
@@ -8,6 +8,13 @@
       "nodeId": "2009:34",
       "multicolor": false,
       "hash": "24a381cb69b84c07"
+    },
+    {
+      "slug": "arrow-left",
+      "name": "arrow-left",
+      "nodeId": "2016:6",
+      "multicolor": false,
+      "hash": "3be9e0efd0b7f502"
     },
     {
       "slug": "arrow-right",
@@ -29,6 +36,34 @@
       "nodeId": "2009:43",
       "multicolor": false,
       "hash": "1344570d5d6f0489"
+    },
+    {
+      "slug": "file-text",
+      "name": "file-text",
+      "nodeId": "2016:32",
+      "multicolor": false,
+      "hash": "51bd66cb38570918"
+    },
+    {
+      "slug": "highlighter",
+      "name": "highlighter",
+      "nodeId": "2016:25",
+      "multicolor": false,
+      "hash": "93ca04a128735ebb"
+    },
+    {
+      "slug": "history",
+      "name": "history",
+      "nodeId": "2016:11",
+      "multicolor": false,
+      "hash": "2e4224cb6b2aad9e"
+    },
+    {
+      "slug": "languages",
+      "name": "languages",
+      "nodeId": "2016:19",
+      "multicolor": false,
+      "hash": "527a143e485f0b61"
     },
     {
       "slug": "layers",

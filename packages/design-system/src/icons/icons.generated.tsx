@@ -6,9 +6,14 @@ import type * as React from "react";
 
 export const DS_ICON_NAMES = [
   "alert-circle",
+  "arrow-left",
   "arrow-right",
   "arrow-up-right",
   "external-link",
+  "file-text",
+  "highlighter",
+  "history",
+  "languages",
   "layers",
   "plus",
   "refresh-cw",
@@ -48,6 +53,28 @@ export const DS_ICON_DEFINITIONS: Record<DsIconName, DsIconDefinition> = {
           d="M12 16H12.01"
           strokeWidth="2"
           strokeLinecap="round"
+          stroke="currentColor"
+        />
+      </>
+    ),
+  },
+  "arrow-left": {
+    viewBox: "0 0 24 24",
+    fill: "none",
+    render: () => (
+      <>
+        <path
+          d="M19 12H5"
+          strokeWidth="2"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          stroke="currentColor"
+        />
+        <path
+          d="M12 19L5 12L12 5"
+          strokeWidth="2"
+          strokeLinecap="round"
+          strokeLinejoin="round"
           stroke="currentColor"
         />
       </>
@@ -111,6 +138,164 @@ export const DS_ICON_DEFINITIONS: Record<DsIconName, DsIconDefinition> = {
         />
         <path
           d="M18 13V19C18 20.1046 17.1046 21 16 21H5C3.89543 21 3 20.1046 3 19V8C3 6.89543 3.89543 6 5 6H11"
+          strokeWidth="2"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          stroke="currentColor"
+        />
+      </>
+    ),
+  },
+  "file-text": {
+    viewBox: "0 0 24 24",
+    fill: "none",
+    render: () => (
+      <>
+        <path
+          d="M15 2H6C4.89543 2 4 2.89543 4 4V20C4 21.1046 4.89543 22 6 22H18C19.1046 22 20 21.1046 20 20V7L15 2Z"
+          strokeWidth="2"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          stroke="currentColor"
+        />
+        <path
+          d="M14 2V8H20"
+          strokeWidth="2"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          stroke="currentColor"
+        />
+        <path
+          d="M10 13H8"
+          strokeWidth="2"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          stroke="currentColor"
+        />
+        <path
+          d="M16 17H8"
+          strokeWidth="2"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          stroke="currentColor"
+        />
+        <path
+          d="M16 13H14"
+          strokeWidth="2"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          stroke="currentColor"
+        />
+      </>
+    ),
+  },
+  highlighter: {
+    viewBox: "0 0 24 24",
+    fill: "none",
+    render: () => (
+      <>
+        <path
+          d="M9 11L15 17"
+          strokeWidth="2"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          stroke="currentColor"
+        />
+        <path
+          d="M22 12L17.4 16.6C16.6 17.4 15.4 17.4 14.6 16.6L7.39999 9.4C6.59999 8.6 6.59999 7.4 7.39999 6.6L12 2"
+          strokeWidth="2"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          stroke="currentColor"
+        />
+        <path
+          d="M7 10L4 13V17L7 20H11L14 17"
+          strokeWidth="2"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          stroke="currentColor"
+        />
+        <path
+          d="M2 22H10"
+          strokeWidth="2"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          stroke="currentColor"
+        />
+      </>
+    ),
+  },
+  history: {
+    viewBox: "0 0 24 24",
+    fill: "none",
+    render: () => (
+      <>
+        <path
+          d="M3 12C3 16.9706 7.02944 21 12 21C16.9706 21 21 16.9706 21 12C21 7.02944 16.9706 3 12 3C8.6 3 5.6 4.9 4.1 7.7L3 9"
+          strokeWidth="2"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          stroke="currentColor"
+        />
+        <path
+          d="M3 3V9H9"
+          strokeWidth="2"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          stroke="currentColor"
+        />
+        <path
+          d="M12 7V12L16 14"
+          strokeWidth="2"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          stroke="currentColor"
+        />
+      </>
+    ),
+  },
+  languages: {
+    viewBox: "0 0 24 24",
+    fill: "none",
+    render: () => (
+      <>
+        <path
+          d="M5 8L11 14"
+          strokeWidth="2"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          stroke="currentColor"
+        />
+        <path
+          d="M4 14L10 8L12 5"
+          strokeWidth="2"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          stroke="currentColor"
+        />
+        <path
+          d="M2 5H14"
+          strokeWidth="2"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          stroke="currentColor"
+        />
+        <path
+          d="M7 2H8"
+          strokeWidth="2"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          stroke="currentColor"
+        />
+        <path
+          d="M22 22L17 12L12 22"
+          strokeWidth="2"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          stroke="currentColor"
+        />
+        <path
+          d="M14 18H20"
           strokeWidth="2"
           strokeLinecap="round"
           strokeLinejoin="round"

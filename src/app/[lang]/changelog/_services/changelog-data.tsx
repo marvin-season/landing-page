@@ -1,30 +1,13 @@
 import { Trans } from "@lingui/react/macro";
-import {
-  FileText,
-  Highlighter,
-  Languages,
-  type LucideIcon,
-} from "lucide-react";
-import type { ReactNode } from "react";
+import type { ChangelogReleaseItem } from "../_types";
 
-export type ChangelogRelease = {
-  version: string;
-  branch: string;
-  date: string;
-  current?: boolean;
-  icon: LucideIcon;
-  title: ReactNode;
-  summary: ReactNode;
-  highlights: ReactNode[];
-};
-
-export const changelogReleases: ChangelogRelease[] = [
+export const changelogReleases: ChangelogReleaseItem[] = [
   {
     version: "v3",
     branch: "feat/docs-v3-ai",
     date: "2026-09-15",
     current: true,
-    icon: Languages,
+    icon: "languages",
     title: <Trans>Selection-aware AI</Trans>,
     summary: (
       <Trans>
@@ -51,7 +34,7 @@ export const changelogReleases: ChangelogRelease[] = [
     version: "v2",
     branch: "feat/docs-v2",
     date: "2026-02-15",
-    icon: Highlighter,
+    icon: "highlighter",
     title: <Trans>PDF citation highlight</Trans>,
     summary: (
       <Trans>
@@ -75,7 +58,7 @@ export const changelogReleases: ChangelogRelease[] = [
     version: "v1",
     branch: "feat/docs",
     date: "2025-09-11",
-    icon: FileText,
+    icon: "file-text",
     title: <Trans>Document workspace</Trans>,
     summary: (
       <Trans>
