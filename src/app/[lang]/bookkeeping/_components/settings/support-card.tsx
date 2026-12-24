@@ -1,8 +1,8 @@
 "use client";
 
-import { Card } from "@landing-page/design-system";
+import { Card, DsIcon } from "@landing-page/design-system";
 import { Trans } from "@lingui/react/macro";
-import { ExternalLink, Github } from "lucide-react";
+import { Github } from "lucide-react";
 import { BookkeepingCard } from "../shared/bookkeeping-layout";
 
 export function SupportCard() {
@@ -19,7 +19,8 @@ export function SupportCard() {
           <h2 className="min-w-0 flex-1">
             <Trans>支持开源</Trans>
           </h2>
-          <ExternalLink
+          <DsIcon
+            name="external-link"
             className="size-4 shrink-0 text-muted-foreground"
             aria-hidden="true"
           />

@@ -1,7 +1,7 @@
-import { Button } from "@landing-page/design-system";
+import { Button, DsIcon } from "@landing-page/design-system";
 import { cn } from "@landing-page/utils";
 import { Trans, useLingui } from "@lingui/react/macro";
-import { Minus, Plus, Trash2 } from "lucide-react";
+import { Minus, Trash2 } from "lucide-react";
 import type { ComponentProps } from "react";
 import { summarizeCalories } from "@/lib/bbq/calories";
 import { formatYuan, lineCents } from "@/lib/bbq/money";
@@ -92,7 +92,7 @@ export function OrderLines({
                 aria-label={t`增加 ${line.name} 数量`}
                 onClick={() => changeQuantity(line.key, 1)}
               >
-                <Plus className="size-4" aria-hidden="true" />
+                <DsIcon name="plus" className="size-4" aria-hidden="true" />
               </QuantityControl>
             </li>
           ))}

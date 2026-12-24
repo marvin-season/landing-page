@@ -1,11 +1,11 @@
 "use client";
 
-import { Button } from "@landing-page/design-system";
+import { Button, DsIcon } from "@landing-page/design-system";
 import { cn } from "@landing-page/utils";
 import type { I18n } from "@lingui/core";
 import { msg } from "@lingui/core/macro";
 import { Trans, useLingui } from "@lingui/react/macro";
-import { Camera, ChevronRight, Plus } from "lucide-react";
+import { Camera, ChevronRight } from "lucide-react";
 import {
   type CSSProperties,
   type RefObject,
@@ -147,7 +147,7 @@ export function OrdersList({
               statusFilter === "open" && canCreateOrder ? (
                 <Button asChild>
                   <Link href={bookkeepingPath("orders/new")}>
-                    <Plus className="size-4" aria-hidden="true" />
+                    <DsIcon name="plus" className="size-4" aria-hidden="true" />
                     <Trans>记一笔</Trans>
                   </Link>
                 </Button>

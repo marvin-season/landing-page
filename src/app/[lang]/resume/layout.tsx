@@ -22,18 +22,20 @@ export default async function ResumeLayout({
   const { lang } = await params;
   const i18n = getI18nInstance(lang);
   return (
-    <FireworksBackground className="" population={1}>
-      <SceneLayout
-        lang={lang}
-        badge="Resume"
-        title={i18n._(msg`Professional Experience & Skills`)}
-        description={i18n._(
-          msg`A comprehensive overview of my work experience, projects, and technical expertise.`,
-        )}
-        className="flex flex-col gap-10"
-      >
-        {children}
-      </SceneLayout>
-    </FireworksBackground>
+    <div data-figma-tokens="synced" className="min-h-dvh bg-background">
+      <FireworksBackground className="" population={1}>
+        <SceneLayout
+          lang={lang}
+          badge="Resume"
+          title={i18n._(msg`Professional Experience & Skills`)}
+          description={i18n._(
+            msg`A comprehensive overview of my work experience, projects, and technical expertise.`,
+          )}
+          className="flex flex-col gap-10"
+        >
+          {children}
+        </SceneLayout>
+      </FireworksBackground>
+    </div>
   );
 }

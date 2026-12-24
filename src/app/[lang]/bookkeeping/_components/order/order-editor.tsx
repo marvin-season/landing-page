@@ -9,6 +9,7 @@ import {
   CollapsibleDescription,
   CollapsibleTitle,
   CollapsibleTrigger,
+  DsIcon,
   Select,
   SelectContent,
   SelectGroup,
@@ -21,7 +22,6 @@ import {
   CheckCircle2,
   ChevronDown,
   LoaderCircle,
-  Plus,
   ReceiptText,
   Save,
   ShoppingBasket,
@@ -257,7 +257,11 @@ export function OrderEditor({ orderId }: { orderId?: string }) {
                       variant="flush"
                       className="shrink-0 border-border/60 data-[state=open]:border-b data-[state=open]:rounded-b-none"
                     >
-                      <Plus data-icon="inline-start" aria-hidden="true" />
+                      <DsIcon
+                        name="plus"
+                        data-icon="inline-start"
+                        aria-hidden="true"
+                      />
                       <CollapsibleTitle className="truncate">
                         <Trans>选择项目</Trans>
                       </CollapsibleTitle>

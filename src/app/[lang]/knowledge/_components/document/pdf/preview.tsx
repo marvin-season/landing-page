@@ -1,15 +1,13 @@
 "use client";
 
-import { Button } from "@landing-page/design-system";
+import { Button, DsIcon } from "@landing-page/design-system";
 import { Trans, useLingui } from "@lingui/react/macro";
 import {
   ChevronLeft,
   ChevronRight,
-  FileText,
   Loader2,
   LockKeyhole,
   Minus,
-  Plus,
 } from "lucide-react";
 import type { PDFDocumentProxy } from "pdfjs-dist";
 import { useEffect, useMemo, useRef, useState } from "react";
@@ -134,7 +132,7 @@ export default function PdfPreview({
           className="flex min-w-0 items-center gap-2"
           title={t`Select text to quote`}
         >
-          <FileText className="size-4 shrink-0 text-primary" />
+          <DsIcon name="file-text" className="size-4 shrink-0 text-primary" />
           <h2 className="sr-only text-sm font-medium sm:not-sr-only sm:truncate">
             <Trans>Document preview</Trans>
           </h2>
@@ -222,7 +220,7 @@ export default function PdfPreview({
             disabled={zoom >= 2}
             onClick={() => setZoom((value) => Math.min(2, value + 0.25))}
           >
-            <Plus className="size-4" />
+            <DsIcon name="plus" className="size-4" />
           </Button>
         </div>
       </div>

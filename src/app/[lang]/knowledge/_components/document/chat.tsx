@@ -6,12 +6,11 @@ import {
   type AiInputSubmitValue,
   type AiMentionItem,
 } from "@landing-page/biz-ui";
-import { Button, Switch } from "@landing-page/design-system";
+import { Button, DsIcon, Switch } from "@landing-page/design-system";
 import { Trans, useLingui } from "@lingui/react/macro";
 import {
   ArrowDown,
   Bot,
-  FileText,
   Gauge,
   Loader2,
   MessageSquare,
@@ -145,7 +144,7 @@ export function DocumentChat({
         id: `document:${source.id}`,
         label: source.file.name,
         description: sampleFormatLabel(source.kind),
-        icon: <FileText />,
+        icon: <DsIcon name="file-text" />,
         data: { kind: "document", documentId: source.id },
       },
     ];

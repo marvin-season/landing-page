@@ -1,5 +1,6 @@
 "use client";
 
+import { Card, CardContent, Tag } from "@landing-page/design-system";
 import { Trans } from "@lingui/react/macro";
 import { CollapsibleList } from "@/app/[lang]/resume/_components/collapsible-list";
 import H2 from "@/app/[lang]/resume/_components/h2";
@@ -18,45 +19,44 @@ import {
 
 function ProjectCard({ project }: { project: Project }) {
   return (
-    <div className="rounded-3xl border border-border/60 bg-card/80 p-6 text-foreground backdrop-blur transition-shadow hover:shadow-[0_28px_60px_-38px_var(--ring)]">
-      <div className="mb-4">
-        <h4 className="text-lg font-semibold mb-2 text-foreground">
-          {project.title}
-        </h4>
-        {project.link && (
-          <a
-            href={project.link}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="text-sm text-primary hover:underline transition-colors"
-          >
-            {project.link}
-          </a>
-        )}
-      </div>
-      <p className="text-muted-foreground mb-4 text-sm leading-relaxed">
-        {project.description}
-      </p>
-      <div className="mb-4">
-        <h5 className="text-sm font-semibold mb-2 text-foreground">
-          <Trans>Tech Stack</Trans>
-        </h5>
-        <div className="flex flex-wrap gap-2">
-          {project.techStack.split(",").map((tech) => (
-            <span
-              key={tech}
-              className="inline-flex items-center rounded-full border border-border/50 bg-muted/60 px-3 py-1 text-xs font-medium text-muted-foreground backdrop-blur"
+    <Card className="transition-shadow hover:shadow-md">
+      <CardContent className="p-6">
+        <div className="mb-4">
+          <h4 className="mb-2 text-lg font-semibold text-foreground">
+            {project.title}
+          </h4>
+          {project.link && (
+            <a
+              href={project.link}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="text-sm text-primary transition-colors hover:underline"
             >
-              {tech}
-            </span>
-          ))}
+              {project.link}
+            </a>
+          )}
         </div>
-      </div>
-      <CollapsibleList
-        title={<Trans>Key Responsibilities</Trans>}
-        items={project.responsibilities}
-      />
-    </div>
+        <p className="mb-4 text-sm leading-relaxed text-muted-foreground">
+          {project.description}
+        </p>
+        <div className="mb-4">
+          <h5 className="mb-2 text-sm font-semibold text-foreground">
+            <Trans>Tech Stack</Trans>
+          </h5>
+          <div className="flex flex-wrap gap-2">
+            {project.techStack.split(",").map((tech) => (
+              <Tag key={tech} size="compact">
+                {tech.trim()}
+              </Tag>
+            ))}
+          </div>
+        </div>
+        <CollapsibleList
+          title={<Trans>Key Responsibilities</Trans>}
+          items={project.responsibilities}
+        />
+      </CardContent>
+    </Card>
   );
 }
 

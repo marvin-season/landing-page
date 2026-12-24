@@ -1,8 +1,8 @@
 "use client";
 
-import { Button } from "@landing-page/design-system";
+import { Button, DsIcon } from "@landing-page/design-system";
 import { Trans, useLingui } from "@lingui/react/macro";
-import { Languages, Loader2, Quote, Text, X } from "lucide-react";
+import { Loader2, Quote, Text, X } from "lucide-react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import dynamic from "next/dynamic";
 import { useEffect, useRef, useState } from "react";
@@ -299,7 +299,7 @@ export function DocumentPreview({
                   finishSelection();
                 }}
               >
-                <Languages className="size-3.5" />
+                <DsIcon name="languages" className="size-3.5" />
                 <Trans>Translate</Trans>
               </Button>
               <Button

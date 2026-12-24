@@ -1,8 +1,8 @@
 "use client";
 
-import { Button, Switch } from "@landing-page/design-system";
+import { Button, DsIcon, Switch } from "@landing-page/design-system";
 import { Trans, useLingui } from "@lingui/react/macro";
-import { Folder, LoaderCircle, Plus, Trash2 } from "lucide-react";
+import { Folder, LoaderCircle, Trash2 } from "lucide-react";
 import { useRef, useState } from "react";
 import {
   groupNameLength,
@@ -105,7 +105,7 @@ export function GroupingSettingsCard({ disabled }: { disabled: boolean }) {
               {pending ? (
                 <LoaderCircle className="size-4 animate-spin motion-reduce:animate-none" />
               ) : (
-                <Plus className="size-4" />
+                <DsIcon name="plus" className="size-4" />
               )}
               <Trans>添加分组</Trans>
             </Button>

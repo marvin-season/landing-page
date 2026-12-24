@@ -9,6 +9,7 @@ import {
   CardDescription,
   CardHeader,
   CardTitle,
+  DsIcon,
   Input,
   Switch,
 } from "@landing-page/design-system";
@@ -16,7 +17,7 @@ import { cn as cls } from "@landing-page/utils";
 import { Trans, useLingui } from "@lingui/react/macro";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useDebounce } from "ahooks";
-import { Pencil, Plus, Save, Trash2 } from "lucide-react";
+import { Pencil, Save, Trash2 } from "lucide-react";
 import { useEffect, useState } from "react";
 import { AnnouncementTimeline } from "@/components/bookkeeping/announcement-timeline";
 import { Link } from "@/components/link/link";
@@ -415,7 +416,11 @@ function AnnouncementForm({
               size="sm"
               disabled={!title.trim() || !body.trim()}
             >
-              {item ? <Save className="size-4" /> : <Plus className="size-4" />}
+              {item ? (
+                <Save className="size-4" />
+              ) : (
+                <DsIcon name="plus" size="md" />
+              )}
               {busy ? t`保存中…` : t`保存`}
             </Button>
           </div>

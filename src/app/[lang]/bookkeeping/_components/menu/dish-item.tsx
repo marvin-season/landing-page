@@ -1,9 +1,9 @@
 "use client";
 
-import { Button } from "@landing-page/design-system";
+import { Button, DsIcon } from "@landing-page/design-system";
 import { cn } from "@landing-page/utils";
 import { useLingui } from "@lingui/react/macro";
-import { Plus } from "lucide-react";
+
 import type { ReactNode } from "react";
 import { summarizeCalories } from "@/lib/bbq/calories";
 import { formatYuan } from "@/lib/bbq/money";
@@ -97,7 +97,11 @@ export function DishItem({
                 {quantity}
               </span>
             ) : null}
-            <Plus className="size-3.5 shrink-0" aria-hidden="true" />
+            <DsIcon
+              name="plus"
+              className="size-3.5 shrink-0"
+              aria-hidden="true"
+            />
           </Button>
         )}
       </div>

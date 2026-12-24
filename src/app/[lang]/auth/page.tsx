@@ -1,4 +1,3 @@
-import { Input } from "@landing-page/design-system";
 import { msg } from "@lingui/core/macro";
 import { Trans } from "@lingui/react/macro";
 import { setI18n } from "@lingui/react/server";
@@ -8,6 +7,7 @@ import { auth, signIn } from "@/auth";
 import { getI18nInstance, type PageLangParam } from "@/lib/i18n/appRouterI18n";
 import { getAuthorizationUrl, getSafeReturnTo } from "@/lib/page-auth";
 import { AuthorizationSubmitButton } from "./_components/submit-button";
+import { AuthView } from "./_views/auth-view";
 
 async function authorize(formData: FormData) {
   "use server";
@@ -65,59 +65,29 @@ export default async function AuthorizationPage({
   const hasError = query.error === "invalid";
 
   return (
-    <main className="mx-auto flex min-h-dvh w-full max-w-sm flex-col justify-center px-6 py-20">
-      <h1 className="text-xl font-semibold text-foreground">
-        <Trans>Authorization required</Trans>
-      </h1>
-      <p className="mt-2 text-sm leading-6 text-muted-foreground">
+    <AuthView
+      title={<Trans>Authorization required</Trans>}
+      description={
         <Trans>
           This content requires authorization. Enter your username and password
           to continue.
         </Trans>
-      </p>
-      <form action={authorize} className="mt-8 flex flex-col gap-4">
-        <input type="hidden" name="returnTo" value={returnTo} />
-        <input type="hidden" name="lang" value={lang} />
-        <div className="flex flex-col gap-1.5">
-          <label htmlFor="username" className="text-sm text-foreground">
-            <Trans>Username</Trans>
-          </label>
-          <Input
-            id="username"
-            name="username"
-            type="text"
-            autoComplete="username"
-            autoFocus
-            required
-            aria-invalid={hasError}
-            aria-describedby={hasError ? "authorization-error" : undefined}
-          />
-        </div>
-        <div className="flex flex-col gap-1.5">
-          <label htmlFor="password" className="text-sm text-foreground">
-            <Trans>Password</Trans>
-          </label>
-          <Input
-            id="password"
-            name="password"
-            type="password"
-            autoComplete="current-password"
-            required
-            aria-invalid={hasError}
-            aria-describedby={hasError ? "authorization-error" : undefined}
-          />
-        </div>
-        {hasError ? (
-          <p
-            id="authorization-error"
-            role="alert"
-            className="text-sm text-destructive"
-          >
-            <Trans>The username or password is incorrect. Try again.</Trans>
-          </p>
-        ) : null}
-        <AuthorizationSubmitButton />
-      </form>
-    </main>
+      }
+      usernameLabel={<Trans>Username</Trans>}
+      passwordLabel={<Trans>Password</Trans>}
+      errorMessage={
+        hasError ? (
+          <Trans>The username or password is incorrect. Try again.</Trans>
+        ) : null
+      }
+      formAction={authorize}
+      hiddenFieldsSlot={
+        <>
+          <input type="hidden" name="returnTo" value={returnTo} />
+          <input type="hidden" name="lang" value={lang} />
+        </>
+      }
+      submitButtonSlot={<AuthorizationSubmitButton />}
+    />
   );
 }

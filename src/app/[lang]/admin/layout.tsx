@@ -11,9 +11,14 @@ export const metadata: Metadata = {
 export default function AdminLayout({ children }: PropsWithChildren) {
   return (
     <TankQueryClientProvider>
-      <main className="mx-auto flex min-h-dvh w-full max-w-6xl flex-col px-4 sm:px-2">
-        {children}
-      </main>
+      <div
+        data-figma-tokens="synced"
+        className="min-h-dvh bg-background text-foreground"
+      >
+        <main className="mx-auto flex min-h-dvh w-full max-w-6xl flex-col px-4 py-8 sm:px-2">
+          {children}
+        </main>
+      </div>
     </TankQueryClientProvider>
   );
 }

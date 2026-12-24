@@ -1,15 +1,8 @@
 "use client";
 
-import { Button } from "@landing-page/design-system";
+import { Button, DsIcon } from "@landing-page/design-system";
 import { Trans, useLingui } from "@lingui/react/macro";
-import {
-  FileText,
-  FolderOpen,
-  Loader2,
-  Replace,
-  Upload,
-  X,
-} from "lucide-react";
+import { FolderOpen, Loader2, Replace, Upload, X } from "lucide-react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { useCallback, useRef, useState } from "react";
 import { DocumentChat } from "./document/chat";
@@ -232,7 +225,7 @@ export function KnowledgeWorkspace() {
                 </Trans>
               </span>
               <span className="mt-6 inline-flex items-center gap-2 rounded-full bg-muted/70 px-3 py-1.5 text-xs text-muted-foreground">
-                <FileText className="size-3.5" />
+                <DsIcon name="file-text" className="size-3.5" />
                 <Trans>PDF up to 20 MB · Markdown up to 1 MB</Trans>
               </span>
             </button>
@@ -249,7 +242,8 @@ export function KnowledgeWorkspace() {
                     onClick={() => void openSample(sample)}
                     className="flex min-w-0 items-center gap-3 rounded-xl border border-border/60 bg-card/50 p-4 text-left transition-colors duration-200 hover:border-primary/40 hover:bg-primary/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-wait disabled:opacity-50 motion-reduce:transition-none"
                   >
-                    <FileText
+                    <DsIcon
+                      name="file-text"
                       className="size-5 shrink-0 text-primary"
                       aria-hidden="true"
                     />

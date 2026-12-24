@@ -7,6 +7,7 @@ import {
   DropdownMenuGroup,
   DropdownMenuItem,
   DropdownMenuTrigger,
+  DsIcon,
   Select,
   SelectContent,
   SelectGroup,
@@ -16,7 +17,7 @@ import {
   Tag,
 } from "@landing-page/design-system";
 import { Trans, useLingui } from "@lingui/react/macro";
-import { ChevronDown, Plus, Save, Trash2, X } from "lucide-react";
+import { ChevronDown, Save, Trash2, X } from "lucide-react";
 import { useRef, useState } from "react";
 import { bbqStore } from "@/lib/bbq/idb-store";
 import { DEFAULT_TAG } from "@/lib/bbq/tags";
@@ -198,7 +199,7 @@ export function ItemTagSelect({
             setError(null);
           }}
         >
-          <Plus className="size-3.5" />
+          <DsIcon name="plus" className="size-3.5" />
         </DishTagButton>
       </div>
       {adding ? (

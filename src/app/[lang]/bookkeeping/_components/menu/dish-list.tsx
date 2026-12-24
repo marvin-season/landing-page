@@ -5,9 +5,10 @@ import {
   CollapsibleDescription,
   CollapsibleTitle,
   CollapsibleTrigger,
+  DsIcon,
 } from "@landing-page/design-system";
 import { Trans, useLingui } from "@lingui/react/macro";
-import { Bookmark, Plus } from "lucide-react";
+import { Bookmark } from "lucide-react";
 import { type RefObject, useState } from "react";
 import { matchesTag, resolveTagFilter } from "@/lib/bbq/tags";
 import type { Dish, ItemTag } from "@/lib/bbq/types";
@@ -73,7 +74,7 @@ export function DishList({
         variant="card"
       >
         <CollapsibleTrigger variant="flush">
-          <Plus data-icon="inline-start" aria-hidden="true" />
+          <DsIcon name="plus" data-icon="inline-start" aria-hidden="true" />
           <CollapsibleTitle>
             <Trans>添加常用项目</Trans>
           </CollapsibleTitle>

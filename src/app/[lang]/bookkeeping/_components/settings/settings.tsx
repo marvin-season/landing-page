@@ -1,8 +1,8 @@
 "use client";
 
-import { Alert, AlertDescription } from "@landing-page/design-system";
+import { Alert, AlertDescription, DsIcon } from "@landing-page/design-system";
 import { Trans, useLingui } from "@lingui/react/macro";
-import { Languages, Palette, Smartphone } from "lucide-react";
+import { Palette, Smartphone } from "lucide-react";
 import { useSearchParams } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { LanguageSwitcher } from "@/components/language/language-switcher";
@@ -87,7 +87,11 @@ export function Settings() {
         <BookkeepingCard className="divide-y divide-border/60">
           <div className="flex items-center justify-between gap-2 px-3 py-1.5">
             <h2 className="flex items-center gap-1.5 text-sm font-medium">
-              <Languages className="size-4 text-primary" aria-hidden="true" />
+              <DsIcon
+                name="languages"
+                className="size-4 text-primary"
+                aria-hidden="true"
+              />
               <Trans>语言</Trans>
             </h2>
             <SettingsPreference>

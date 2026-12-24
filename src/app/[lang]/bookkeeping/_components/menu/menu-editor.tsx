@@ -10,9 +10,10 @@ import {
   CollapsibleDescription,
   CollapsibleTitle,
   CollapsibleTrigger,
+  DsIcon,
 } from "@landing-page/design-system";
 import { Trans } from "@lingui/react/macro";
-import { Plus } from "lucide-react";
+
 import { useRef, useState } from "react";
 import type { ItemTag } from "@/lib/bbq/types";
 import { useMenuData } from "../../_hooks/use-menu-data";
@@ -81,7 +82,7 @@ export function MenuEditor({
           }}
         >
           <CollapsibleTrigger ref={triggerRef} variant="floating">
-            <Plus data-icon="inline-start" aria-hidden="true" />
+            <DsIcon name="plus" data-icon="inline-start" aria-hidden="true" />
             <CollapsibleTitle>
               <Trans>添加常用项目</Trans>
             </CollapsibleTitle>

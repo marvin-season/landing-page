@@ -5,6 +5,7 @@ import {
   AlertDescription,
   AlertTitle,
   Button,
+  DsIcon,
   Input,
   Sheet,
   SheetContent,
@@ -14,7 +15,6 @@ import {
 } from "@landing-page/design-system";
 import { cn } from "@landing-page/utils";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { Search } from "lucide-react";
 import {
   useEffect,
   useId,
@@ -292,9 +292,10 @@ export function UsersList() {
 
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
         <div className="relative min-w-0 flex-1">
-          <Search
-            aria-hidden="true"
-            className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground"
+          <DsIcon
+            name="search"
+            size="md"
+            className="pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 text-muted-foreground"
           />
           <Input
             ref={searchRef}

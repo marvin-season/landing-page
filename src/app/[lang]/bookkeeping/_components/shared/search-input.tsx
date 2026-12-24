@@ -1,8 +1,8 @@
 "use client";
 
-import { Button, Input } from "@landing-page/design-system";
+import { Button, DsIcon, Input } from "@landing-page/design-system";
 import { useLingui } from "@lingui/react/macro";
-import { Search, X } from "lucide-react";
+import { X } from "lucide-react";
 
 export function SearchInput({
   value,
@@ -16,7 +16,8 @@ export function SearchInput({
   const { t } = useLingui();
   return (
     <div className="relative min-w-0">
-      <Search
+      <DsIcon
+        name="search"
         className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground"
         aria-hidden="true"
       />

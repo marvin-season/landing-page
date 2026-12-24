@@ -1,14 +1,7 @@
-import { Button, Switch } from "@landing-page/design-system";
+import { Button, DsIcon, Switch } from "@landing-page/design-system";
 import { cn } from "@landing-page/utils";
 import { Trans, useLingui } from "@lingui/react/macro";
-import {
-  ChevronDown,
-  LoaderCircle,
-  Pencil,
-  Plus,
-  Save,
-  Trash2,
-} from "lucide-react";
+import { ChevronDown, LoaderCircle, Pencil, Save, Trash2 } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { bbqStore } from "@/lib/bbq/idb-store";
 import { centsToYuanInput, parseYuanToCents } from "@/lib/bbq/money";
@@ -285,7 +278,7 @@ export function DishRow({
                       {quantity}
                     </span>
                   ) : null}
-                  <Plus data-icon="inline-end" />
+                  <DsIcon name="plus" data-icon="inline-end" />
                 </Button>
               ) : null}
             </>
