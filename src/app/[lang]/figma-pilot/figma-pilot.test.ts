@@ -1,10 +1,14 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
-import { auditViewSource } from "../../../../scripts/check-figma-pilot";
+import {
+  auditDesignSystemVariants,
+  auditViewSource,
+} from "../../../../scripts/check-figma-pilot";
 import {
   buildSnapshotsFromMasterFrame,
   type ComponentMapFile,
   diffSnapshots,
+  extractVariantContractsFromSnapshots,
   type FigmaRawNode,
   parseFigmaFrameUrl,
   type SyncManifest,
@@ -99,6 +103,55 @@ describe("Figma pilot UI boundary gate", () => {
 
     assert.deepEqual(auditViewSource("clean-view.tsx", cleanSource), []);
   });
+
+  it("blocks uncontrolled DS variants not defined in Figma prototype contract", () => {
+    const contract = {
+      nodeId: "2005:21",
+      sourceFile: "packages/design-system/src/button.tsx",
+      variantCount: 4,
+      axes: {
+        variant: ["default", "outline"],
+        size: ["sm", "md"],
+      },
+    };
+
+    const alignedCode = `
+      const buttonVariants = cva("base", {
+        variants: {
+          variant: { default: "a", outline: "b" },
+          size: { sm: "h-8", md: "h-10" },
+        },
+      });
+    `;
+    assert.deepEqual(
+      auditDesignSystemVariants(
+        "Button",
+        "packages/design-system/src/button.tsx",
+        alignedCode,
+        contract,
+      ),
+      [],
+    );
+
+    const driftedCode = `
+      const buttonVariants = cva("base", {
+        variants: {
+          variant: { default: "a", outline: "b", neon: "bg-pink-500" },
+          size: { sm: "h-8", md: "h-10", xl: "h-14" },
+        },
+      });
+    `;
+    const violations = auditDesignSystemVariants(
+      "Button",
+      "packages/design-system/src/button.tsx",
+      driftedCode,
+      contract,
+    );
+    assert.equal(violations.length, 2);
+    assert.ok(violations.every((v) => v.rule === "figma-variant-contract"));
+    assert.ok(violations.some((v) => v.message.includes('"neon"')));
+    assert.ok(violations.some((v) => v.message.includes('"xl"')));
+  });
 });
 
 describe("Design system catalog loader", () => {
@@ -159,7 +212,11 @@ describe("Single-frame Figma prototype pull and diff", () => {
           cornerRadius: options.buttonRadius,
           fills: [{ type: "SOLID", color: { r: 0.114, g: 0.224, b: 0.769 } }],
           componentPropertyDefinitions: {
-            Variant: { type: "VARIANT", defaultValue: "default" },
+            Variant: {
+              type: "VARIANT",
+              defaultValue: "default",
+              variantOptions: ["default", "outline"],
+            },
           },
         },
         {
@@ -257,6 +314,12 @@ describe("Single-frame Figma prototype pull and diff", () => {
       restyledDiff.find((item) => item.slug === "input")?.status,
       "unchanged",
     );
+
+    const contracts = extractVariantContractsFromSnapshots(
+      initial.snapshots,
+      "abcXYZ123#1:2",
+    );
+    assert.equal(contracts.components.Button?.nodeId, "1:10");
   });
 });
 

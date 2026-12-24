@@ -1,0 +1,63 @@
+{
+  "source": "a8KkXFthBNIzeOtFg3QdQH#2003:2",
+  "syncedAt": "2026-12-24T14:06:00.000Z",
+  "components": {
+    "Button": {
+      "nodeId": "2005:21",
+      "sourceFile": "packages/design-system/src/button.tsx",
+      "variantCount": 24,
+      "axes": {
+        "variant": ["default", "outline", "ghost", "soft", "subtle", "text"],
+        "size": ["sm", "md", "lg", "icon"]
+      }
+    },
+    "Input": {
+      "nodeId": "2009:7",
+      "sourceFile": "packages/design-system/src/input.tsx",
+      "variantCount": 2,
+      "axes": {
+        "state": ["default", "disabled"]
+      }
+    },
+    "Select": {
+      "nodeId": "2009:16",
+      "sourceFile": "packages/design-system/src/select.tsx",
+      "variantCount": 2,
+      "axes": {
+        "size": ["default", "sm"]
+      }
+    },
+    "Switch": {
+      "nodeId": "2009:21",
+      "sourceFile": "packages/design-system/src/switch.tsx",
+      "variantCount": 2,
+      "axes": {
+        "checked": ["on", "off"]
+      }
+    },
+    "Tag": {
+      "nodeId": "2009:26",
+      "sourceFile": "packages/design-system/src/tag.tsx",
+      "variantCount": 2,
+      "axes": {
+        "size": ["normal", "compact"]
+      }
+    },
+    "Textarea": {
+      "nodeId": "2013:7",
+      "sourceFile": "packages/design-system/src/textarea.tsx",
+      "variantCount": 2,
+      "axes": {
+        "variant": ["subtle", "plain"]
+      }
+    },
+    "Alert": {
+      "nodeId": "2013:16",
+      "sourceFile": "packages/design-system/src/alert.tsx",
+      "variantCount": 2,
+      "axes": {
+        "variant": ["default", "destructive"]
+      }
+    }
+  }
+}

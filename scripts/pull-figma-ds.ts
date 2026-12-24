@@ -122,6 +122,19 @@ export interface SyncManifest {
   items: PrototypeDiffEntry[];
 }
 
+export interface VariantContractEntry {
+  nodeId: string;
+  sourceFile: string | null;
+  variantCount: number;
+  axes: Record<string, string[]>;
+}
+
+export interface VariantContractsManifest {
+  source: string;
+  syncedAt: string;
+  components: Record<string, VariantContractEntry>;
+}
+
 export function parseFigmaFrameUrl(url: string): {
   fileKey: string;
   nodeId: string;
@@ -391,14 +404,27 @@ export function extractButtonTokensFromSpec(
       : [buttonSpec];
   const tokens: Record<string, string> = {};
 
-  const findVariant = (keyword: string) =>
+  const parseVariantProps = (name: string): Record<string, string> => {
+    const props: Record<string, string> = {};
+    for (const part of name.split(",")) {
+      const [rawKey, rawVal] = part.split("=").map((s) => s.trim());
+      if (rawKey && rawVal) {
+        props[rawKey.toLowerCase()] = rawVal.toLowerCase();
+      }
+    }
+    return props;
+  };
+
+  const findCombo = (variantKey: string, sizeKey?: string) =>
     variants.find((child) => {
-      const lower = child.name.toLowerCase();
-      return (
-        lower === keyword ||
-        lower.endsWith(`=${keyword}`) ||
-        lower.includes(`=${keyword},`)
-      );
+      const props = parseVariantProps(child.name);
+      const vMatch =
+        props.variant === variantKey ||
+        props["property 1"] === variantKey ||
+        child.name.trim().toLowerCase() === variantKey;
+      if (!vMatch) return false;
+      if (!sizeKey) return true;
+      return props.size === sizeKey;
     });
 
   const getFirstTextColor = (node: NormalizedFigmaNode): string | undefined => {
@@ -425,7 +451,8 @@ export function extractButtonTokensFromSpec(
     return undefined;
   };
 
-  const defaultVariant = findVariant("default") ?? variants[0];
+  const defaultVariant =
+    findCombo("default", "md") ?? findCombo("default") ?? variants[0];
   if (defaultVariant) {
     const fills = defaultVariant.style?.fills as string[] | undefined;
     if (fills?.[0]) tokens["ds-button-bg"] = fills[0];
@@ -449,7 +476,90 @@ export function extractButtonTokensFromSpec(
     }
   }
 
+  const smVariant = findCombo("default", "sm");
+  if (smVariant) {
+    if (typeof smVariant.size?.height === "number") {
+      tokens["ds-button-h-sm"] = `${Math.round(smVariant.size.height)}px`;
+    }
+    if (typeof smVariant.layout?.pl === "number") {
+      tokens["ds-button-px-sm"] = `${Math.round(smVariant.layout.pl)}px`;
+    }
+    const fs = getFirstTextSize(smVariant);
+    if (fs !== undefined) tokens["ds-button-text-sm"] = `${fs}px`;
+  }
+
+  const lgVariant = findCombo("default", "lg");
+  if (lgVariant) {
+    if (typeof lgVariant.size?.height === "number") {
+      tokens["ds-button-h-lg"] = `${Math.round(lgVariant.size.height)}px`;
+    }
+    if (typeof lgVariant.layout?.pl === "number") {
+      tokens["ds-button-px-lg"] = `${Math.round(lgVariant.layout.pl)}px`;
+    }
+    const fs = getFirstTextSize(lgVariant);
+    if (fs !== undefined) tokens["ds-button-text-lg"] = `${fs}px`;
+  }
+
+  const iconVariant = findCombo("default", "icon");
+  if (iconVariant && typeof iconVariant.size?.height === "number") {
+    tokens["ds-button-h-icon"] = `${Math.round(iconVariant.size.height)}px`;
+  }
+
   return tokens;
+}
+
+export function extractVariantContractsFromSnapshots(
+  snapshots: PrototypeSnapshot[],
+  source: string,
+): VariantContractsManifest {
+  const components: Record<string, VariantContractEntry> = {};
+
+  for (const snap of snapshots) {
+    if (snap.spec.type !== "COMPONENT_SET") continue;
+    const axes: Record<string, string[]> = {};
+    const defs = snap.spec.componentProperties as
+      | Record<string, { type?: string; variantOptions?: string[] }>
+      | undefined;
+
+    if (defs) {
+      for (const [propName, def] of Object.entries(defs)) {
+        if (def?.type === "VARIANT" && Array.isArray(def.variantOptions)) {
+          axes[propName.trim().toLowerCase()] = def.variantOptions.map((v) =>
+            v.trim(),
+          );
+        }
+      }
+    }
+
+    if (Object.keys(axes).length === 0) {
+      for (const child of snap.spec.children ?? []) {
+        for (const part of child.name.split(",")) {
+          const [rawKey, rawVal] = part.split("=").map((s) => s.trim());
+          if (!rawKey || !rawVal) continue;
+          const axisKey = rawKey.toLowerCase();
+          axes[axisKey] ??= [];
+          if (!axes[axisKey].includes(rawVal)) {
+            axes[axisKey].push(rawVal);
+          }
+        }
+      }
+    }
+
+    if (Object.keys(axes).length === 0) continue;
+    const key = snap.matchedComponent ?? snap.name.replace(/^DS\//i, "").trim();
+    components[key] = {
+      nodeId: snap.nodeId,
+      sourceFile: snap.sourceFile,
+      variantCount: snap.spec.children?.length ?? 0,
+      axes,
+    };
+  }
+
+  return {
+    source,
+    syncedAt: new Date().toISOString(),
+    components,
+  };
 }
 
 export function extractComponentTokensFromSpec(
@@ -695,6 +805,10 @@ const SNAPSHOTS_DIR = resolve(
   "packages/design-system/figma/snapshots",
 );
 const MANIFEST_PATH = resolve(SNAPSHOTS_DIR, "sync-manifest.json");
+export const DEFAULT_VARIANTS_PATH = resolve(
+  repoRoot,
+  "packages/design-system/figma/variants.json",
+);
 
 async function main() {
   loadEnvLocal(repoRoot);
@@ -775,6 +889,16 @@ async function main() {
   writeFileSync(
     MANIFEST_PATH,
     `${JSON.stringify(manifest, null, 2)}\n`,
+    "utf8",
+  );
+
+  const variantContracts = extractVariantContractsFromSnapshots(
+    snapshots,
+    `${fileKey}#${nodeId}`,
+  );
+  writeFileSync(
+    DEFAULT_VARIANTS_PATH,
+    `${JSON.stringify(variantContracts, null, 2)}\n`,
     "utf8",
   );
 

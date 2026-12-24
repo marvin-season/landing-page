@@ -1,6 +1,11 @@
 import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { dirname, relative, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
+import {
+  DEFAULT_VARIANTS_PATH,
+  type VariantContractEntry,
+  type VariantContractsManifest,
+} from "./pull-figma-ds";
 import { syncFigmaIcons } from "./sync-figma-icons";
 import { syncFigmaTokens } from "./sync-figma-tokens";
 
@@ -125,6 +130,246 @@ export function auditThemeCssSource(
   return violations;
 }
 
+function findMatchingBrace(source: string, openIndex: number): number {
+  let depth = 0;
+  let quote: '"' | "'" | "`" | null = null;
+  for (let i = openIndex; i < source.length; i += 1) {
+    const ch = source[i];
+    if (quote) {
+      if (ch === "\\") {
+        i += 1;
+      } else if (ch === quote) {
+        quote = null;
+      }
+      continue;
+    }
+    if (ch === "/" && source[i + 1] === "/") {
+      const nl = source.indexOf("\n", i);
+      if (nl === -1) return -1;
+      i = nl;
+      continue;
+    }
+    if (ch === "/" && source[i + 1] === "*") {
+      const end = source.indexOf("*/", i + 2);
+      if (end === -1) return -1;
+      i = end + 1;
+      continue;
+    }
+    if (ch === '"' || ch === "'" || ch === "`") {
+      quote = ch;
+      continue;
+    }
+    if (ch === "{") depth += 1;
+    else if (ch === "}") {
+      depth -= 1;
+      if (depth === 0) return i;
+    }
+  }
+  return -1;
+}
+
+function extractTopLevelObjectEntries(
+  blockBody: string,
+): Array<{ key: string; valueStart: number; valueEnd: number }> {
+  const entries: Array<{ key: string; valueStart: number; valueEnd: number }> =
+    [];
+  let i = 0;
+  const len = blockBody.length;
+  while (i < len) {
+    // skip whitespace, commas, comments
+    while (i < len && /[\s,]/.test(blockBody[i])) i += 1;
+    if (blockBody[i] === "/" && blockBody[i + 1] === "/") {
+      const nl = blockBody.indexOf("\n", i);
+      i = nl === -1 ? len : nl + 1;
+      continue;
+    }
+    if (blockBody[i] === "/" && blockBody[i + 1] === "*") {
+      const end = blockBody.indexOf("*/", i + 2);
+      i = end === -1 ? len : end + 2;
+      continue;
+    }
+    if (i >= len) break;
+
+    let key = "";
+    if (blockBody[i] === '"' || blockBody[i] === "'") {
+      const q = blockBody[i];
+      const endQ = blockBody.indexOf(q, i + 1);
+      if (endQ === -1) break;
+      key = blockBody.slice(i + 1, endQ);
+      i = endQ + 1;
+    } else {
+      const match = blockBody.slice(i).match(/^([a-zA-Z0-9_$-]+)/);
+      if (!match) break;
+      key = match[1];
+      i += key.length;
+    }
+
+    while (i < len && /\s/.test(blockBody[i])) i += 1;
+    if (blockBody[i] !== ":") {
+      // skip until next comma at depth 0
+      while (i < len && blockBody[i] !== ",") i += 1;
+      continue;
+    }
+    i += 1;
+    while (i < len && /\s/.test(blockBody[i])) i += 1;
+    const valueStart = i;
+
+    let depth = 0;
+    let quote: '"' | "'" | "`" | null = null;
+    while (i < len) {
+      const ch = blockBody[i];
+      if (quote) {
+        if (ch === "\\") i += 1;
+        else if (ch === quote) quote = null;
+      } else if (ch === '"' || ch === "'" || ch === "`") {
+        quote = ch;
+      } else if (ch === "{" || ch === "(" || ch === "[") {
+        depth += 1;
+      } else if (ch === "}" || ch === ")" || ch === "]") {
+        depth -= 1;
+      } else if (ch === "," && depth === 0) {
+        break;
+      }
+      i += 1;
+    }
+    entries.push({ key, valueStart, valueEnd: i });
+  }
+  return entries;
+}
+
+export function extractCvaVariantAxes(
+  source: string,
+): Record<string, string[]> {
+  const axes: Record<string, string[]> = {};
+  const cvaPattern = /\bcva\s*\(/g;
+
+  for (const match of source.matchAll(cvaPattern)) {
+    const startIdx = match.index ?? 0;
+    const variantsIdx = source.indexOf("variants", startIdx);
+    if (variantsIdx === -1) continue;
+    const colonIdx = source.indexOf(":", variantsIdx + "variants".length);
+    if (colonIdx === -1) continue;
+    const openBrace = source.indexOf("{", colonIdx);
+    if (openBrace === -1) continue;
+    const closeBrace = findMatchingBrace(source, openBrace);
+    if (closeBrace === -1) continue;
+
+    const variantsBody = source.slice(openBrace + 1, closeBrace);
+    for (const axisEntry of extractTopLevelObjectEntries(variantsBody)) {
+      const valText = variantsBody.slice(
+        axisEntry.valueStart,
+        axisEntry.valueEnd,
+      );
+      const innerOpen = valText.indexOf("{");
+      const innerClose = valText.lastIndexOf("}");
+      if (innerOpen === -1 || innerClose <= innerOpen) continue;
+      const innerBody = valText.slice(innerOpen + 1, innerClose);
+      const axisName = axisEntry.key.toLowerCase();
+      axes[axisName] ??= [];
+      for (const option of extractTopLevelObjectEntries(innerBody)) {
+        if (!axes[axisName].includes(option.key)) {
+          axes[axisName].push(option.key);
+        }
+      }
+    }
+  }
+
+  return axes;
+}
+
+function extractInlineUnionPropValues(
+  source: string,
+  propName: string,
+): string[] | null {
+  const pattern = new RegExp(
+    `\\b${propName}\\s*\\?:\\s*((?:["'][a-zA-Z0-9_-]+["']\\s*\\|?\\s*)+)`,
+  );
+  const match = source.match(pattern);
+  if (!match) return null;
+  const values = [...match[1].matchAll(/["']([a-zA-Z0-9_-]+)["']/g)].map(
+    (m) => m[1],
+  );
+  return values.length > 0 ? values : null;
+}
+
+export function auditDesignSystemVariants(
+  componentName: string,
+  sourceFile: string,
+  sourceContent: string,
+  contract: VariantContractEntry,
+): PilotViolation[] {
+  const violations: PilotViolation[] = [];
+  const cvaAxes = extractCvaVariantAxes(sourceContent);
+  const hasCva = Object.keys(cvaAxes).length > 0;
+
+  if (hasCva) {
+    for (const [axisName, codeValues] of Object.entries(cvaAxes)) {
+      const figmaValues = contract.axes[axisName];
+      if (!figmaValues) {
+        violations.push({
+          file: sourceFile,
+          line: 1,
+          rule: "figma-variant-contract",
+          message: `Code defines uncontrolled ${componentName} cva axis "${axisName}" not present in Figma prototype (${contract.nodeId}). Define it in Figma first and run \`nr figma:pull\`.`,
+        });
+        continue;
+      }
+
+      for (const value of codeValues) {
+        if (!figmaValues.includes(value)) {
+          violations.push({
+            file: sourceFile,
+            line: 1,
+            rule: "figma-variant-contract",
+            message: `Uncontrolled ${componentName} ${axisName} "${value}" is not defined in Figma prototype (${contract.nodeId}). Add it in Figma first and run \`nr figma:pull\`.`,
+          });
+        }
+      }
+
+      for (const figmaVal of figmaValues) {
+        if (!codeValues.includes(figmaVal)) {
+          violations.push({
+            file: sourceFile,
+            line: 1,
+            rule: "figma-variant-contract",
+            message: `Figma prototype (${contract.nodeId}) defines ${componentName} ${axisName} "${figmaVal}" missing in code.`,
+          });
+        }
+      }
+    }
+    return violations;
+  }
+
+  // Fallback for non-cva components with inline union variant/size props (e.g. Textarea, Select)
+  for (const [axisName, figmaValues] of Object.entries(contract.axes)) {
+    if (axisName !== "variant" && axisName !== "size") continue;
+    const codeValues = extractInlineUnionPropValues(sourceContent, axisName);
+    if (!codeValues) continue;
+    for (const value of codeValues) {
+      if (!figmaValues.includes(value)) {
+        violations.push({
+          file: sourceFile,
+          line: 1,
+          rule: "figma-variant-contract",
+          message: `Uncontrolled ${componentName} ${axisName} "${value}" is not defined in Figma prototype (${contract.nodeId}). Add it in Figma first and run \`nr figma:pull\`.`,
+        });
+      }
+    }
+    for (const figmaVal of figmaValues) {
+      if (!codeValues.includes(figmaVal)) {
+        violations.push({
+          file: sourceFile,
+          line: 1,
+          rule: "figma-variant-contract",
+          message: `Figma prototype (${contract.nodeId}) defines ${componentName} ${axisName} "${figmaVal}" missing in code.`,
+        });
+      }
+    }
+  }
+
+  return violations;
+}
+
 function collectSourceFiles(dir: string): string[] {
   if (!existsSync(dir)) return [];
   const results: string[] = [];
@@ -207,6 +452,28 @@ if (process.argv[1] && resolve(process.argv[1]) === currentFile) {
         readFileSync(cssPath, "utf8"),
       ),
     );
+  }
+
+  // Enforce Figma-driven variant contract: code cannot invent uncontrolled variants outside Figma prototypes
+  if (existsSync(DEFAULT_VARIANTS_PATH)) {
+    const variantManifest = JSON.parse(
+      readFileSync(DEFAULT_VARIANTS_PATH, "utf8"),
+    ) as VariantContractsManifest;
+    for (const [compName, contract] of Object.entries(
+      variantManifest.components,
+    )) {
+      if (!contract.sourceFile) continue;
+      const absSource = resolve(repoRoot, contract.sourceFile);
+      if (!existsSync(absSource)) continue;
+      violations.push(
+        ...auditDesignSystemVariants(
+          compName,
+          contract.sourceFile,
+          readFileSync(absSource, "utf8"),
+          contract,
+        ),
+      );
+    }
   }
 
   const viewDirs = discoverViewDirs(APP_ROOT_DIR);

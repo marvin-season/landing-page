@@ -22,10 +22,10 @@ const buttonVariants = cva(
         text: "bg-transparent text-foreground/80 hover:text-foreground",
       },
       size: {
-        sm: "h-8 px-4 text-xs",
+        sm: "h-ds-button-h-sm px-ds-button-px-sm text-ds-button-sm",
         md: "h-ds-button-h px-ds-button-px text-ds-button",
-        lg: "h-11 px-8 text-base",
-        icon: "size-10",
+        lg: "h-ds-button-h-lg px-ds-button-px-lg text-ds-button-lg",
+        icon: "size-ds-button-h-icon",
       },
     },
     defaultVariants: {

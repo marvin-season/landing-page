@@ -35,6 +35,13 @@
   --ds-button-height: 38px;
   --ds-button-px: 24px;
   --ds-button-font-size: 14px;
+  --ds-button-h-sm: 32px;
+  --ds-button-px-sm: 16px;
+  --ds-button-text-sm: 12px;
+  --ds-button-h-lg: 44px;
+  --ds-button-px-lg: 32px;
+  --ds-button-text-lg: 16px;
+  --ds-button-h-icon: 40px;
   --ds-input-height: 36px;
   --ds-input-px: 12px;
   --ds-select-height: 36px;
@@ -74,6 +81,13 @@
   --ds-button-height: 38px;
   --ds-button-px: 24px;
   --ds-button-font-size: 14px;
+  --ds-button-h-sm: 32px;
+  --ds-button-px-sm: 16px;
+  --ds-button-text-sm: 12px;
+  --ds-button-h-lg: 44px;
+  --ds-button-px-lg: 32px;
+  --ds-button-text-lg: 16px;
+  --ds-button-h-icon: 40px;
   --ds-input-height: 36px;
   --ds-input-px: 12px;
   --ds-select-height: 36px;

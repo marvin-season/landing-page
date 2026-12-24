@@ -89,9 +89,16 @@
   --color-ds-button-outline-border: var(--border);
   --color-ds-button-outline-fg: var(--foreground);
   --radius-ds-button: var(--ds-button-radius, 9999px);
-  --spacing-ds-button-h: var(--ds-button-height, 2.5rem);
+  --spacing-ds-button-h-sm: var(--ds-button-h-sm, 2rem);
+  --spacing-ds-button-px-sm: var(--ds-button-px-sm, 1rem);
+  --text-ds-button-sm: var(--ds-button-text-sm, 0.75rem);
+  --spacing-ds-button-h: var(--ds-button-height, 2.375rem);
   --spacing-ds-button-px: var(--ds-button-px, 1.5rem);
   --text-ds-button: var(--ds-button-font-size, 0.875rem);
+  --spacing-ds-button-h-lg: var(--ds-button-h-lg, 2.75rem);
+  --spacing-ds-button-px-lg: var(--ds-button-px-lg, 2rem);
+  --text-ds-button-lg: var(--ds-button-text-lg, 1rem);
+  --spacing-ds-button-h-icon: var(--ds-button-h-icon, 2.5rem);
 
   --color-ds-input-bg: transparent;
   --color-ds-input-border: var(--input);
