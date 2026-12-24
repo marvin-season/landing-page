@@ -6,7 +6,7 @@ import {
   type AiInputSubmitValue,
   type AiMentionItem,
 } from "@landing-page/biz-ui";
-import { Button, DsIcon, Switch } from "@landing-page/design-system";
+import { Button, DsIcon, Spinner, Switch } from "@landing-page/design-system";
 import { Trans, useLingui } from "@lingui/react/macro";
 import { useReducedMotion } from "motion/react";
 import dynamic from "next/dynamic";
@@ -268,11 +268,7 @@ export function DocumentChat({
                 className="flex items-center gap-2 text-xs text-muted-foreground"
                 role="status"
               >
-                <DsIcon
-                  name="loader-circle"
-                  size="sm"
-                  className="animate-spin motion-reduce:animate-none"
-                />
+                <Spinner size="sm" />
                 <Trans>Thinking…</Trans>
               </p>
             )

@@ -1,6 +1,6 @@
 "use client";
 
-import { Button, DsIcon, Switch } from "@landing-page/design-system";
+import { Button, DsIcon, Spinner, Switch } from "@landing-page/design-system";
 import { Trans, useLingui } from "@lingui/react/macro";
 import { useRef, useState } from "react";
 import {
@@ -106,10 +106,7 @@ export function GroupingSettingsCard({ disabled }: { disabled: boolean }) {
               onClick={add}
             >
               {pending ? (
-                <DsIcon
-                  name="loader-circle"
-                  className="size-4 animate-spin motion-reduce:animate-none"
-                />
+                <Spinner className="size-4 " />
               ) : (
                 <DsIcon name="plus" className="size-4" />
               )}

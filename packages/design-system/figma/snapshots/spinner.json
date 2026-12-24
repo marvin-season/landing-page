@@ -1,0 +1,36 @@
+{
+  "name": "Spinner",
+  "slug": "spinner",
+  "nodeId": "2048:18",
+  "matchedComponent": "Spinner",
+  "sourceFile": "packages/design-system/src/spinner.tsx",
+  "hash": "d2c24756405a3294",
+  "spec": {
+    "name": "Spinner",
+    "type": "COMPONENT",
+    "size": {
+      "width": 24,
+      "height": 24
+    },
+    "style": {
+      "radius": 0
+    },
+    "children": [
+      {
+        "name": "Vector",
+        "type": "VECTOR",
+        "size": {
+          "width": 18,
+          "height": 18
+        },
+        "style": {
+          "strokes": [
+            "#1d39c4"
+          ],
+          "strokeWeight": 2,
+          "radius": 0
+        }
+      }
+    ]
+  }
+}

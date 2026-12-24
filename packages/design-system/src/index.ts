@@ -54,22 +54,19 @@ export { HoverCard, HoverCardContent, HoverCardTrigger } from "./hover-card";
 export { DsIcon, type DsIconProps } from "./icons/ds-icon";
 export { DS_ICON_NAMES, type DsIconName } from "./icons/icons.generated";
 export { Input } from "./input";
-export {
-  Layout,
-  LayoutContent,
-  type LayoutDirection,
-  LayoutFooter,
-  LayoutHeader,
-  type LayoutProps,
-  LayoutSider,
-  type LayoutSiderProps,
-} from "./layout";
+export { Label, type LabelProps } from "./label";
 export { Pagination } from "./pagination";
 export {
   getPaginationItems,
   type PaginationEntry,
 } from "./pagination-items";
 export { Progress } from "./progress";
+export {
+  RadioGroup,
+  RadioGroupItem,
+  type RadioGroupItemProps,
+  type RadioGroupProps,
+} from "./radio-group";
 export {
   Select,
   SelectContent,
@@ -93,7 +90,17 @@ export {
   SheetTrigger,
 } from "./sheet";
 export { Toaster } from "./sonner";
+export { Spinner, type SpinnerProps } from "./spinner";
 export { Switch } from "./switch";
+export {
+  Tabs,
+  TabsContent,
+  type TabsContentProps,
+  TabsList,
+  type TabsProps,
+  TabsTrigger,
+  type TabsTriggerProps,
+} from "./tabs";
 export { default, Tag, type TagProps } from "./tag";
 export { Textarea } from "./textarea";
 export {

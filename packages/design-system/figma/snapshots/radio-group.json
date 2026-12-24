@@ -1,0 +1,177 @@
+{
+  "name": "RadioGroup",
+  "slug": "radio-group",
+  "nodeId": "2048:15",
+  "matchedComponent": "RadioGroup",
+  "sourceFile": "packages/design-system/src/radio-group.tsx",
+  "hash": "a655bf6a3cfd3593",
+  "spec": {
+    "name": "RadioGroup",
+    "type": "COMPONENT_SET",
+    "size": {
+      "width": 252,
+      "height": 63
+    },
+    "style": {
+      "radius": 5
+    },
+    "componentProperties": {
+      "state": {
+        "type": "VARIANT",
+        "defaultValue": "checked",
+        "variantOptions": [
+          "checked",
+          "unchecked"
+        ]
+      }
+    },
+    "children": [
+      {
+        "name": "state=checked",
+        "type": "COMPONENT",
+        "size": {
+          "width": 109,
+          "height": 31
+        },
+        "layout": {
+          "mode": "HORIZONTAL",
+          "mainAlign": "MIN",
+          "crossAlign": "CENTER",
+          "gap": 8,
+          "pt": 6,
+          "pr": 12,
+          "pb": 6,
+          "pl": 12
+        },
+        "style": {
+          "fills": [
+            "#faf9f6"
+          ],
+          "strokes": [
+            "#1d39c4"
+          ],
+          "strokeWeight": 1,
+          "radius": 8
+        },
+        "children": [
+          {
+            "name": "Indicator",
+            "type": "FRAME",
+            "size": {
+              "width": 16,
+              "height": 16
+            },
+            "style": {
+              "fills": [
+                "#faf9f6"
+              ],
+              "strokes": [
+                "#1d39c4"
+              ],
+              "strokeWeight": 1.5,
+              "radius": 999
+            },
+            "children": [
+              {
+                "name": "Dot",
+                "type": "ELLIPSE",
+                "size": {
+                  "width": 8,
+                  "height": 8
+                },
+                "style": {
+                  "fills": [
+                    "#1d39c4"
+                  ],
+                  "radius": 0
+                }
+              }
+            ]
+          },
+          {
+            "name": "Selected",
+            "type": "TEXT",
+            "size": {
+              "width": 59,
+              "height": 17
+            },
+            "style": {
+              "fills": [
+                "#181715"
+              ]
+            },
+            "typography": {
+              "text": "Selected",
+              "fontSize": 14
+            }
+          }
+        ]
+      },
+      {
+        "name": "state=unchecked",
+        "type": "COMPONENT",
+        "size": {
+          "width": 95,
+          "height": 31
+        },
+        "layout": {
+          "mode": "HORIZONTAL",
+          "mainAlign": "MIN",
+          "crossAlign": "CENTER",
+          "gap": 8,
+          "pt": 6,
+          "pr": 12,
+          "pb": 6,
+          "pl": 12
+        },
+        "style": {
+          "fills": [
+            "#faf9f6"
+          ],
+          "strokes": [
+            "#e7e4dc"
+          ],
+          "strokeWeight": 1,
+          "radius": 8
+        },
+        "children": [
+          {
+            "name": "Indicator",
+            "type": "FRAME",
+            "size": {
+              "width": 16,
+              "height": 16
+            },
+            "style": {
+              "fills": [
+                "#faf9f6"
+              ],
+              "strokes": [
+                "#d4cfc4"
+              ],
+              "strokeWeight": 1.5,
+              "radius": 999
+            }
+          },
+          {
+            "name": "Option",
+            "type": "TEXT",
+            "size": {
+              "width": 45,
+              "height": 17
+            },
+            "style": {
+              "fills": [
+                "#716d64"
+              ]
+            },
+            "typography": {
+              "text": "Option",
+              "fontSize": 14
+            }
+          }
+        ]
+      }
+    ]
+  }
+}

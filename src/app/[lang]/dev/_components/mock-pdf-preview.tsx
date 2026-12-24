@@ -1,6 +1,6 @@
 "use client";
 
-import { DsIcon } from "@landing-page/design-system";
+import { Spinner } from "@landing-page/design-system";
 import { useEffect, useRef, useState } from "react";
 import { Document, Page, pdfjs } from "react-pdf";
 import "react-pdf/dist/Page/AnnotationLayer.css";
@@ -65,10 +65,7 @@ export function MockPdfPreview() {
 
   const loading = (
     <div className="flex items-center justify-center gap-2 p-10 text-sm text-muted-foreground">
-      <DsIcon
-        name="loader-circle"
-        className="size-4 animate-spin motion-reduce:animate-none"
-      />
+      <Spinner className="size-4 " />
       Loading PDF…
     </div>
   );

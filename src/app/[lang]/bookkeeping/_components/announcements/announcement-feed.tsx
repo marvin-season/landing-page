@@ -5,6 +5,7 @@ import {
   AlertDescription,
   Button,
   DsIcon,
+  Spinner,
 } from "@landing-page/design-system";
 import { Trans, useLingui } from "@lingui/react/macro";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
@@ -123,7 +124,7 @@ function AnnouncementFeedContent() {
         >
           {feed.isFetching ? (
             <span className="flex items-center gap-2">
-              <DsIcon name="loader-circle" className="size-3.5 animate-spin" />
+              <Spinner className="size-3.5 " />
               <Trans>加载公告中…</Trans>
             </span>
           ) : feed.hasNextPage ? (

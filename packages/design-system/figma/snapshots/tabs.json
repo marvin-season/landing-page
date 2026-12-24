@@ -1,0 +1,117 @@
+{
+  "name": "Tabs",
+  "slug": "tabs",
+  "nodeId": "2048:3",
+  "matchedComponent": "Tabs",
+  "sourceFile": "packages/design-system/src/tabs.tsx",
+  "hash": "223bc6f04117b82c",
+  "spec": {
+    "name": "Tabs",
+    "type": "COMPONENT",
+    "size": {
+      "width": 173,
+      "height": 37
+    },
+    "layout": {
+      "mode": "HORIZONTAL",
+      "mainAlign": "MIN",
+      "crossAlign": "CENTER",
+      "gap": 4,
+      "pt": 4,
+      "pr": 4,
+      "pb": 4,
+      "pl": 4
+    },
+    "style": {
+      "fills": [
+        "#f3f1ec"
+      ],
+      "radius": 8
+    },
+    "children": [
+      {
+        "name": "TabActive",
+        "type": "FRAME",
+        "size": {
+          "width": 88,
+          "height": 29
+        },
+        "layout": {
+          "mode": "HORIZONTAL",
+          "mainAlign": "CENTER",
+          "crossAlign": "CENTER",
+          "gap": 0,
+          "pt": 6,
+          "pr": 12,
+          "pb": 6,
+          "pl": 12
+        },
+        "style": {
+          "fills": [
+            "#faf9f6"
+          ],
+          "radius": 6
+        },
+        "children": [
+          {
+            "name": "Overview",
+            "type": "TEXT",
+            "size": {
+              "width": 64,
+              "height": 17
+            },
+            "style": {
+              "fills": [
+                "#181715"
+              ]
+            },
+            "typography": {
+              "text": "Overview",
+              "fontSize": 14
+            }
+          }
+        ]
+      },
+      {
+        "name": "TabInactive",
+        "type": "FRAME",
+        "size": {
+          "width": 73,
+          "height": 29
+        },
+        "layout": {
+          "mode": "HORIZONTAL",
+          "mainAlign": "CENTER",
+          "crossAlign": "CENTER",
+          "gap": 0,
+          "pt": 6,
+          "pr": 12,
+          "pb": 6,
+          "pl": 12
+        },
+        "style": {
+          "radius": 6
+        },
+        "children": [
+          {
+            "name": "Tokens",
+            "type": "TEXT",
+            "size": {
+              "width": 49,
+              "height": 17
+            },
+            "style": {
+              "fills": [
+                "#716d64"
+              ]
+            },
+            "typography": {
+              "text": "Tokens",
+              "fontSize": 14
+            }
+          }
+        ]
+      }
+    ]
+  }
+}

@@ -3,6 +3,7 @@
 import type { CSSProperties } from "react";
 import { Toaster as Sonner, type ToasterProps } from "sonner";
 import { DsIcon } from "./icons/ds-icon";
+import { Spinner } from "./spinner";
 
 // shadcn/ui Sonner, with theme supplied by the app to keep this package portable.
 export function Toaster(props: ToasterProps) {
@@ -14,9 +15,7 @@ export function Toaster(props: ToasterProps) {
         info: <DsIcon name="info" size="md" />,
         warning: <DsIcon name="triangle-alert" size="md" />,
         error: <DsIcon name="octagon-x" size="md" />,
-        loading: (
-          <DsIcon name="loader-circle" size="md" className="animate-spin" />
-        ),
+        loading: <Spinner size="md" />,
       }}
       style={
         {

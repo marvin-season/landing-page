@@ -5,6 +5,7 @@ import {
   CollapsibleTitle,
   CollapsibleTrigger,
   DsIcon,
+  Spinner,
 } from "@landing-page/design-system";
 import { Trans, useLingui } from "@lingui/react/macro";
 import { isValidCleanupRange } from "@/lib/bbq/cleanup";
@@ -129,11 +130,7 @@ export function CleanupSettings({
             onClick={() => void cleanup()}
           >
             {task === "cleanup" ? (
-              <DsIcon
-                name="loader-circle"
-                className="size-4 animate-spin motion-reduce:animate-none"
-                aria-hidden="true"
-              />
+              <Spinner className="size-4 " aria-hidden="true" />
             ) : (
               <DsIcon name="trash-2" className="size-4" aria-hidden="true" />
             )}

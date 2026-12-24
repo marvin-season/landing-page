@@ -1,6 +1,6 @@
 "use client";
 
-import { Button, DsIcon } from "@landing-page/design-system";
+import { Button, DsIcon, Spinner } from "@landing-page/design-system";
 import { Trans, useLingui } from "@lingui/react/macro";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { useCallback, useRef, useState } from "react";
@@ -210,10 +210,7 @@ export function KnowledgeWorkspace() {
             >
               <span className="mb-6 flex size-14 items-center justify-center rounded-2xl border border-primary/10 bg-primary/5 text-primary transition-transform duration-300 group-hover:-translate-y-1 motion-reduce:transform-none motion-reduce:transition-none">
                 {reading ? (
-                  <DsIcon
-                    name="loader-circle"
-                    className="size-6 animate-spin motion-reduce:animate-none"
-                  />
+                  <Spinner className="size-6" />
                 ) : (
                   <DsIcon name="upload" className="size-6" />
                 )}
@@ -283,11 +280,7 @@ export function KnowledgeWorkspace() {
           className="mt-3 flex items-center gap-2 text-xs text-muted-foreground shrink-0"
           role="status"
         >
-          <DsIcon
-            name="loader-circle"
-            size="sm"
-            className="animate-spin motion-reduce:animate-none"
-          />
+          <Spinner size="sm" />
           <Trans>Reading document…</Trans>
         </p>
       ) : null}

@@ -1,6 +1,12 @@
 "use client";
 
-import { Button, DsIcon } from "@landing-page/design-system";
+import {
+  Button,
+  DsIcon,
+  RadioGroup,
+  RadioGroupItem,
+  Spinner,
+} from "@landing-page/design-system";
 import { Trans, useLingui } from "@lingui/react/macro";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import dynamic from "next/dynamic";
@@ -24,11 +30,7 @@ function PreviewLoading() {
       className="flex flex-1 items-center justify-center gap-2 p-8 text-sm text-muted-foreground"
       role="status"
     >
-      <DsIcon
-        name="loader-circle"
-        size="md"
-        className="animate-spin motion-reduce:animate-none"
-      />
+      <Spinner size="md" />
       <Trans>Loading preview…</Trans>
     </div>
   );
@@ -87,28 +89,25 @@ function TranslationLanguagePicker({
       <p className="mb-1 text-[11px] text-muted-foreground">
         <Trans>Translate to</Trans>
       </p>
-      <div
+      <RadioGroup
+        value={value}
+        onValueChange={(next) => onChange(next as TranslationLanguage)}
         className="grid grid-cols-4 gap-1"
-        role="radiogroup"
         aria-label={t`Translate to`}
       >
         {TRANSLATION_LANGUAGE_OPTIONS.map((option) => (
-          <Button
+          <RadioGroupItem
             key={option.value}
-            type="button"
-            size="sm"
-            variant={value === option.value ? "subtle" : "ghost"}
-            className="h-7 min-w-0 px-1 text-[11px] truncate"
-            role="radio"
-            aria-checked={value === option.value}
+            value={option.value}
+            showIndicator={false}
+            className="h-7 min-w-0 justify-center px-1 text-[11px] truncate"
             aria-label={option.label}
             onPointerDown={(event) => event.preventDefault()}
-            onClick={() => onChange(option.value)}
           >
             {option.label}
-          </Button>
+          </RadioGroupItem>
         ))}
-      </div>
+      </RadioGroup>
     </div>
   );
 }

@@ -12,6 +12,7 @@ import {
   DsIcon,
   Input,
   Switch,
+  Textarea,
 } from "@landing-page/design-system";
 import { cn as cls } from "@landing-page/utils";
 import { Trans, useLingui } from "@lingui/react/macro";
@@ -32,7 +33,6 @@ import type {
 } from "@/lib/bookkeeping-announcements/model";
 
 const fieldCls = cls`flex min-w-0 flex-col gap-1.5 text-sm`;
-const bodyInputCls = cls`min-h-40 w-full rounded-xl border border-input bg-background px-3 py-2 text-sm leading-6 outline-none focus-visible:ring-2 focus-visible:ring-ring`;
 const endpoint = "/api/admin/bookkeeping/announcements";
 
 function localDateTime(iso: string) {
@@ -363,8 +363,8 @@ function AnnouncementForm({
           <span>
             <Trans>公告内容</Trans>
           </span>
-          <textarea
-            className={bodyInputCls}
+          <Textarea
+            className="min-h-40 text-sm"
             value={body}
             onChange={(event) => setBody(event.target.value)}
             required

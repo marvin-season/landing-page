@@ -1,4 +1,4 @@
-import { Button, DsIcon, Switch } from "@landing-page/design-system";
+import { Button, DsIcon, Spinner, Switch } from "@landing-page/design-system";
 import { cn } from "@landing-page/utils";
 import { Trans, useLingui } from "@lingui/react/macro";
 import { useEffect, useRef, useState } from "react";
@@ -240,10 +240,7 @@ export function DishRow({
                 onClick={() => void remove()}
               >
                 {pending === "delete" ? (
-                  <DsIcon
-                    name="loader-circle"
-                    className="animate-spin motion-reduce:animate-none"
-                  />
+                  <Spinner />
                 ) : (
                   <DsIcon name="trash-2" strokeWidth={1.5} fill="none" />
                 )}
@@ -319,11 +316,7 @@ export function DishRow({
           onClick={() => void commit()}
         >
           {pending === "save" ? (
-            <DsIcon
-              name="loader-circle"
-              className="size-3.5 shrink-0 animate-spin motion-reduce:animate-none"
-              aria-hidden="true"
-            />
+            <Spinner className="size-3.5 shrink-0 " aria-hidden="true" />
           ) : (
             <DsIcon
               name="save"

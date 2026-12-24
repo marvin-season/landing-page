@@ -146,4 +146,6 @@
   --radius-ds-toaster: var(--ds-toaster-radius, 0.5rem);
   --radius-ds-collapsible: var(--ds-collapsible-radius, 0.75rem);
   --radius-ds-pagination: var(--ds-pagination-radius, 0.5rem);
+  --radius-ds-tabs: var(--ds-tabs-radius, 0.5rem);
+  --radius-ds-radio: var(--ds-radio-radius, 0.5rem);
 }

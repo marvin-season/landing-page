@@ -1,6 +1,6 @@
 {
   "source": "a8KkXFthBNIzeOtFg3QdQH#2003:2",
-  "syncedAt": "2026-12-24T14:37:54.306Z",
+  "syncedAt": "2026-12-24T23:56:05.908Z",
   "components": {
     "Button": {
       "nodeId": "2005:21",
@@ -56,6 +56,14 @@
       "variantCount": 2,
       "axes": {
         "variant": ["default", "destructive"]
+      }
+    },
+    "RadioGroup": {
+      "nodeId": "2048:15",
+      "sourceFile": "packages/design-system/src/radio-group.tsx",
+      "variantCount": 2,
+      "axes": {
+        "state": ["checked", "unchecked"]
       }
     }
   }

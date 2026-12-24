@@ -5,6 +5,7 @@ import {
   CollapsibleTitle,
   CollapsibleTrigger,
   DsIcon,
+  Spinner,
 } from "@landing-page/design-system";
 import { Trans, useLingui } from "@lingui/react/macro";
 import { useRef } from "react";
@@ -157,11 +158,7 @@ export function BackupSettings({
               className="flex items-center gap-2 text-xs text-muted-foreground"
               role="status"
             >
-              <DsIcon
-                name="loader-circle"
-                className="size-4 animate-spin motion-reduce:animate-none"
-                aria-hidden="true"
-              />
+              <Spinner className="size-4 " aria-hidden="true" />
               {task === "import" ? t`导入中…` : t`导出中…`}
             </p>
           ) : null}

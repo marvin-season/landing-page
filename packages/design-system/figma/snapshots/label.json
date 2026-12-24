@@ -1,0 +1,44 @@
+{
+  "name": "Label",
+  "slug": "label",
+  "nodeId": "2048:16",
+  "matchedComponent": "Label",
+  "sourceFile": "packages/design-system/src/label.tsx",
+  "hash": "c0d7ce0a2a16b577",
+  "spec": {
+    "name": "Label",
+    "type": "COMPONENT",
+    "size": {
+      "width": 68,
+      "height": 17
+    },
+    "layout": {
+      "mode": "HORIZONTAL",
+      "mainAlign": "MIN",
+      "crossAlign": "MIN",
+      "gap": 0
+    },
+    "style": {
+      "radius": 0
+    },
+    "children": [
+      {
+        "name": "Field label",
+        "type": "TEXT",
+        "size": {
+          "width": 68,
+          "height": 17
+        },
+        "style": {
+          "fills": [
+            "#181715"
+          ]
+        },
+        "typography": {
+          "text": "Field label",
+          "fontSize": 14
+        }
+      }
+    ]
+  }
+}

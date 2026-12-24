@@ -302,6 +302,8 @@ export function extractComponentTokensFromSpec(
     toaster: "ds-toaster-radius",
     collapsible: "ds-collapsible-radius",
     pagination: "ds-pagination-radius",
+    tabs: "ds-tabs-radius",
+    "radio-group": "ds-radio-radius",
   };
 
   if (slug in radiusTokenBySlug) {

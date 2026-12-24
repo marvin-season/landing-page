@@ -16,6 +16,7 @@ import {
   SelectItem,
   SelectTrigger,
   SelectValue,
+  Spinner,
 } from "@landing-page/design-system";
 import { Trans, useLingui } from "@lingui/react/macro";
 import { useRef, useState } from "react";
@@ -493,11 +494,7 @@ export function OrderEditor({ orderId }: { orderId?: string }) {
                 onClick={() => void save()}
               >
                 {saving ? (
-                  <DsIcon
-                    name="loader-circle"
-                    className="size-3.5 animate-spin motion-reduce:animate-none"
-                    aria-hidden="true"
-                  />
+                  <Spinner className="size-3.5 " aria-hidden="true" />
                 ) : done ? (
                   <DsIcon
                     name="circle-check"

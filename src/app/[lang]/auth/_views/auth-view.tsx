@@ -8,6 +8,7 @@ import {
   CardTitle,
   DsIcon,
   Input,
+  Label,
 } from "@landing-page/design-system";
 import type { AuthViewProps } from "../_types";
 
@@ -37,9 +38,7 @@ export function AuthView({
           <form action={formAction} className="flex flex-col gap-4">
             {hiddenFieldsSlot}
             <div className="flex flex-col gap-1.5">
-              <label htmlFor="username" className="text-sm text-foreground">
-                {usernameLabel}
-              </label>
+              <Label htmlFor="username">{usernameLabel}</Label>
               <Input
                 id="username"
                 name="username"
@@ -52,9 +51,7 @@ export function AuthView({
               />
             </div>
             <div className="flex flex-col gap-1.5">
-              <label htmlFor="password" className="text-sm text-foreground">
-                {passwordLabel}
-              </label>
+              <Label htmlFor="password">{passwordLabel}</Label>
               <Input
                 id="password"
                 name="password"

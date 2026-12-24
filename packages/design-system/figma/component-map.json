@@ -155,20 +155,6 @@
       "importPath": "@landing-page/design-system"
     },
     {
-      "figmaName": "DS/HoverCard",
-      "aliases": ["HoverCard", "hover-card", "hovercard"],
-      "exportName": "HoverCard",
-      "sourceFile": "packages/design-system/src/hover-card.tsx",
-      "importPath": "@landing-page/design-system"
-    },
-    {
-      "figmaName": "DS/Toaster",
-      "aliases": ["Toaster", "toaster", "Toast", "toast"],
-      "exportName": "Toaster",
-      "sourceFile": "packages/design-system/src/sonner.tsx",
-      "importPath": "@landing-page/design-system"
-    },
-    {
       "figmaName": "DS/Collapsible",
       "aliases": ["Collapsible", "collapsible"],
       "exportName": "Collapsible",
@@ -176,10 +162,33 @@
       "importPath": "@landing-page/design-system"
     },
     {
-      "figmaName": "DS/Pagination",
-      "aliases": ["Pagination", "pagination"],
-      "exportName": "Pagination",
-      "sourceFile": "packages/design-system/src/pagination.tsx",
+      "figmaName": "DS/Tabs",
+      "aliases": ["Tabs", "tabs"],
+      "exportName": "Tabs",
+      "sourceFile": "packages/design-system/src/tabs.tsx",
+      "importPath": "@landing-page/design-system",
+      "subcomponents": ["TabsList", "TabsTrigger", "TabsContent"]
+    },
+    {
+      "figmaName": "DS/RadioGroup",
+      "aliases": ["RadioGroup", "radio-group", "radiogroup"],
+      "exportName": "RadioGroup",
+      "sourceFile": "packages/design-system/src/radio-group.tsx",
+      "importPath": "@landing-page/design-system",
+      "subcomponents": ["RadioGroupItem"]
+    },
+    {
+      "figmaName": "DS/Label",
+      "aliases": ["Label", "label"],
+      "exportName": "Label",
+      "sourceFile": "packages/design-system/src/label.tsx",
+      "importPath": "@landing-page/design-system"
+    },
+    {
+      "figmaName": "DS/Spinner",
+      "aliases": ["Spinner", "spinner"],
+      "exportName": "Spinner",
+      "sourceFile": "packages/design-system/src/spinner.tsx",
       "importPath": "@landing-page/design-system"
     },
     {

@@ -1,6 +1,6 @@
 "use client";
 
-import { Button, DsIcon } from "@landing-page/design-system";
+import { Button, DsIcon, Spinner } from "@landing-page/design-system";
 import { Trans, useLingui } from "@lingui/react/macro";
 import type { PDFDocumentProxy } from "pdfjs-dist";
 import { useEffect, useMemo, useRef, useState } from "react";
@@ -113,11 +113,7 @@ export default function PdfPreview({
       className="flex items-center justify-center gap-2 p-10 text-sm text-muted-foreground"
       role="status"
     >
-      <DsIcon
-        name="loader-circle"
-        size="md"
-        className="animate-spin motion-reduce:animate-none"
-      />
+      <Spinner size="md" />
       <Trans>Loading PDF…</Trans>
     </div>
   );

@@ -216,15 +216,15 @@ describe("Figma pilot UI boundary gate", () => {
 });
 
 describe("Design system catalog loader", () => {
-  it("loads live tokens, icons, and full 17/17 Figma-synced component overview", () => {
+  it("loads live tokens, icons, and full 18/18 Figma-synced atomic component overview", () => {
     const catalog = loadDesignSystemCatalog();
     assert.ok(catalog.lightTokens.length > 0);
     assert.ok(catalog.darkTokens.length > 0);
     assert.ok(catalog.icons.length >= 8);
-    assert.equal(catalog.components.length, 17);
+    assert.equal(catalog.components.length, 18);
     assert.equal(
       catalog.components.filter((item) => item.syncedFromFigma).length,
-      17,
+      18,
     );
   });
 });

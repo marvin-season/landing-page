@@ -31,12 +31,11 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
   DsIcon,
-  HoverCard,
-  HoverCardContent,
-  HoverCardTrigger,
   Input,
-  Pagination,
+  Label,
   Progress,
+  RadioGroup,
+  RadioGroupItem,
   Select,
   SelectContent,
   SelectItem,
@@ -49,14 +48,18 @@ import {
   SheetHeader,
   SheetTitle,
   SheetTrigger,
+  Spinner,
   Switch,
+  Tabs,
+  TabsContent,
+  TabsList,
+  TabsTrigger,
   Tag,
   Textarea,
   Tooltip,
   TooltipContent,
   TooltipProvider,
   TooltipTrigger,
-  toast,
 } from "@landing-page/design-system";
 import { useState } from "react";
 
@@ -382,54 +385,6 @@ function TooltipShowcase() {
   );
 }
 
-function HoverCardShowcase() {
-  return (
-    <HoverCard>
-      <HoverCardTrigger asChild>
-        <Button variant="soft" size="sm">
-          鼠标悬停查看 HoverCard
-        </Button>
-      </HoverCardTrigger>
-      <HoverCardContent className="w-72">
-        <div className="flex flex-col gap-1.5">
-          <span className="text-sm font-semibold text-foreground">
-            @landing-page/design-system
-          </span>
-          <p className="text-xs leading-relaxed text-muted-foreground">
-            与 Figma 总 Frame 双向映射的原子组件库，支持多主题与自动 Token
-            同步。
-          </p>
-        </div>
-      </HoverCardContent>
-    </HoverCard>
-  );
-}
-
-function ToasterShowcase() {
-  return (
-    <div className="flex flex-wrap items-center gap-3">
-      <Button
-        variant="outline"
-        size="sm"
-        onClick={() =>
-          toast("已触发设计系统 Toast", {
-            description: "来自 @landing-page/design-system 的全局轻提示。",
-          })
-        }
-      >
-        触发默认 Toast
-      </Button>
-      <Button
-        variant="soft"
-        size="sm"
-        onClick={() => toast.success("Figma 设计系统同步成功")}
-      >
-        触发成功 Toast
-      </Button>
-    </div>
-  );
-}
-
 function CollapsibleShowcase() {
   return (
     <Collapsible variant="card" defaultOpen className="max-w-lg">
@@ -447,13 +402,64 @@ function CollapsibleShowcase() {
   );
 }
 
-function PaginationShowcase() {
-  const [page, setPage] = useState(3);
+function TabsShowcase() {
   return (
-    <div className="flex flex-col gap-2">
-      <Pagination count={12} page={page} onPageChange={setPage} />
+    <Tabs defaultValue="overview" className="max-w-md">
+      <TabsList>
+        <TabsTrigger value="overview">Overview</TabsTrigger>
+        <TabsTrigger value="tokens">Tokens</TabsTrigger>
+        <TabsTrigger value="icons">Icons</TabsTrigger>
+      </TabsList>
+      <TabsContent
+        value="overview"
+        className="rounded-lg border border-border bg-background p-3 text-xs text-muted-foreground"
+      >
+        Overview 面板内容，轨道与激活项均由 Figma 预设语义色驱动。
+      </TabsContent>
+      <TabsContent
+        value="tokens"
+        className="rounded-lg border border-border bg-background p-3 text-xs text-muted-foreground"
+      >
+        Tokens 面板内容，支持受控与非受控切换。
+      </TabsContent>
+      <TabsContent
+        value="icons"
+        className="rounded-lg border border-border bg-background p-3 text-xs text-muted-foreground"
+      >
+        Icons 面板内容，全部图标由 Figma Icons 单一驱动。
+      </TabsContent>
+    </Tabs>
+  );
+}
+
+function RadioGroupShowcase() {
+  const [selected, setSelected] = useState("light");
+  return (
+    <RadioGroup value={selected} onValueChange={setSelected}>
+      <RadioGroupItem value="light">Light</RadioGroupItem>
+      <RadioGroupItem value="dark">Dark</RadioGroupItem>
+      <RadioGroupItem value="system">System</RadioGroupItem>
+    </RadioGroup>
+  );
+}
+
+function LabelShowcase() {
+  return (
+    <div className="flex max-w-sm flex-col gap-2">
+      <Label htmlFor="demo-label-input">字段名称（Field label）</Label>
+      <Input id="demo-label-input" placeholder="绑定语义 Label 原语" />
+    </div>
+  );
+}
+
+function SpinnerShowcase() {
+  return (
+    <div className="flex items-center gap-4 text-primary">
+      <Spinner size="sm" />
+      <Spinner size="md" />
+      <Spinner size="lg" />
       <span className="text-xs text-muted-foreground">
-        当前页码：第 {page} / 12 页
+        内置 motion-reduce:animate-none 降级
       </span>
     </div>
   );
@@ -469,6 +475,10 @@ export function ComponentLivePreview({ componentId }: { componentId: string }) {
       return <TextareaShowcase />;
     case "select":
       return <SelectShowcase />;
+    case "label":
+      return <LabelShowcase />;
+    case "radio-group":
+      return <RadioGroupShowcase />;
     case "switch":
       return <SwitchShowcase />;
     case "card":
@@ -487,14 +497,12 @@ export function ComponentLivePreview({ componentId }: { componentId: string }) {
       return <DropdownMenuShowcase />;
     case "tooltip":
       return <TooltipShowcase />;
-    case "hover-card":
-      return <HoverCardShowcase />;
-    case "toaster":
-      return <ToasterShowcase />;
+    case "spinner":
+      return <SpinnerShowcase />;
     case "collapsible":
       return <CollapsibleShowcase />;
-    case "pagination":
-      return <PaginationShowcase />;
+    case "tabs":
+      return <TabsShowcase />;
     default:
       return null;
   }
