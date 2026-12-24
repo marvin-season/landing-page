@@ -48,8 +48,6 @@ export function NavigationCarouselViewport({
         autoScroll.play();
       }
     };
-    // The plugin resumes hover and focus independently. Recheck both after its
-    // play event so leaving with the mouse cannot restart a keyboard-focused card.
     const scheduleSync = () => queueMicrotask(syncPlayback);
 
     carousel.on("autoScroll:play", scheduleSync).on("reInit", syncPlayback);
