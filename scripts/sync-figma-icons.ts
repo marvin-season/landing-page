@@ -9,6 +9,11 @@ import {
 } from "node:fs";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
+import {
+  fetchFigmaApiWithRotation,
+  getFigmaTokenPool,
+  loadEnvLocal,
+} from "./figma-auth";
 import { type FigmaRawNode, parseFigmaFrameUrl } from "./pull-figma-ds";
 
 export interface FigmaIconNodeRef {
@@ -377,7 +382,8 @@ export function syncFigmaIcons(options?: {
 }
 
 export async function pullIconsFromFigmaArea(options: {
-  token: string;
+  token?: string;
+  tokens?: string[];
   fileKey: string;
   iconsArea: FigmaRawNode;
   iconsDir?: string;
@@ -396,11 +402,20 @@ export async function pullIconsFromFigmaArea(options: {
     return { total: 0, added: [], modified: [], removed: [], localOnly: [] };
   }
 
+  const tokenPool =
+    options.tokens && options.tokens.length > 0
+      ? options.tokens
+      : options.token
+        ? [options.token]
+        : getFigmaTokenPool();
+
   const idsParam = iconRefs.map((ref) => ref.nodeId).join(",");
   const imagesUrl = `https://api.figma.com/v1/images/${encodeURIComponent(options.fileKey)}?ids=${encodeURIComponent(idsParam)}&format=svg&svg_include_id=false`;
-  const imagesRes = await fetch(imagesUrl, {
-    headers: { "X-Figma-Token": options.token },
-  });
+  const { response: imagesRes } = await fetchFigmaApiWithRotation(
+    imagesUrl,
+    repoRoot,
+    tokenPool,
+  );
 
   if (!imagesRes.ok) {
     const body = await imagesRes.text();
@@ -487,45 +502,23 @@ export async function pullIconsFromFigmaArea(options: {
   return { total: nextSlugs.size, added, modified, removed, localOnly };
 }
 
-function loadEnvLocal(root: string): void {
-  const envPath = resolve(root, ".env.local");
-  if (!existsSync(envPath)) return;
-  for (const rawLine of readFileSync(envPath, "utf8").split("\n")) {
-    const line = rawLine.trim();
-    if (!line || line.startsWith("#")) continue;
-    const eqIndex = line.indexOf("=");
-    if (eqIndex <= 0) continue;
-    const key = line.slice(0, eqIndex).trim();
-    let value = line.slice(eqIndex + 1).trim();
-    if (
-      (value.startsWith('"') && value.endsWith('"')) ||
-      (value.startsWith("'") && value.endsWith("'"))
-    ) {
-      value = value.slice(1, -1);
-    }
-    if (!process.env[key]) {
-      process.env[key] = value;
-    }
-  }
-}
-
 async function runCli() {
   loadEnvLocal(repoRoot);
   const checkOnly = process.argv.includes("--check");
   const pullRemote = process.argv.includes("--pull");
 
   if (pullRemote) {
-    const token = process.env.FIGMA_TOKEN?.trim();
+    const tokenPool = getFigmaTokenPool();
     const iconsFrameUrl =
       process.env.FIGMA_ICONS_FRAME_URL?.trim() ||
       process.env.FIGMA_PROTOTYPE_FRAME_URL?.trim();
 
-    if (!token || !iconsFrameUrl) {
+    if (tokenPool.length === 0 || !iconsFrameUrl) {
       console.error(
         [
           "[figma:pull-icons] Missing Figma configuration in environment or .env.local.",
           "Required:",
-          "  FIGMA_TOKEN=<your Figma Personal Access Token>",
+          "  FIGMA_TOKEN=<token> (or comma-separated FIGMA_TOKENS=<t1>,<t2>)",
           "  FIGMA_ICONS_FRAME_URL=https://www.figma.com/design/<fileKey>/...?node-id=<iconsFrameId>",
           "  (or FIGMA_PROTOTYPE_FRAME_URL containing an `Icons` child area)",
         ].join("\n"),
@@ -534,9 +527,10 @@ async function runCli() {
     }
 
     const { fileKey, nodeId } = parseFigmaFrameUrl(iconsFrameUrl);
-    const res = await fetch(
+    const { response: res } = await fetchFigmaApiWithRotation(
       `https://api.figma.com/v1/files/${encodeURIComponent(fileKey)}/nodes?ids=${encodeURIComponent(nodeId)}`,
-      { headers: { "X-Figma-Token": token } },
+      repoRoot,
+      tokenPool,
     );
     if (!res.ok) {
       throw new Error(`Figma API failed (${res.status}): ${await res.text()}`);
@@ -555,7 +549,7 @@ async function runCli() {
       ) ?? rootDoc;
 
     const summary = await pullIconsFromFigmaArea({
-      token,
+      tokens: tokenPool,
       fileKey,
       iconsArea,
       prune: process.argv.includes("--prune"),
