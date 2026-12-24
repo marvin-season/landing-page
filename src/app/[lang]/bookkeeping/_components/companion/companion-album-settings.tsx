@@ -9,6 +9,7 @@ import {
   CollapsibleDescription,
   CollapsibleTitle,
   CollapsibleTrigger,
+  DsIcon,
   Select,
   SelectContent,
   SelectGroup,
@@ -18,7 +19,6 @@ import {
 } from "@landing-page/design-system";
 import { msg } from "@lingui/core/macro";
 import { Trans, useLingui } from "@lingui/react/macro";
-import { FileDown, FileUp, Images, Trash2 } from "lucide-react";
 import { useRef, useState } from "react";
 import {
   blobDataUrl,
@@ -163,7 +163,7 @@ export function CompanionAlbumSettings({
       variant="card"
     >
       <CollapsibleTrigger variant="flush">
-        <Images data-icon="inline-start" aria-hidden="true" />
+        <DsIcon name="images" data-icon="inline-start" aria-hidden="true" />
         <CollapsibleTitle>
           <Trans>自定义图集</Trans>
         </CollapsibleTitle>
@@ -191,7 +191,7 @@ export function CompanionAlbumSettings({
               className="h-9 min-w-0 rounded-lg px-3"
               onClick={() => albumInput.current?.click()}
             >
-              <FileUp data-icon="inline-start" />
+              <DsIcon name="file-up" data-icon="inline-start" />
               <Trans>一键导入图集</Trans>
             </Button>
             <Button
@@ -202,7 +202,7 @@ export function CompanionAlbumSettings({
               disabled={!configuredCount}
               onClick={() => void exportAlbum()}
             >
-              <FileDown data-icon="inline-start" />
+              <DsIcon name="file-down" data-icon="inline-start" />
               <Trans>导出图集</Trans>
             </Button>
             <a
@@ -313,7 +313,7 @@ export function CompanionAlbumSettings({
                   void run(() => companionImages.clear(), t`图集已清空。`);
               }}
             >
-              <Trash2 data-icon="inline-start" />
+              <DsIcon name="trash-2" data-icon="inline-start" />
               <Trans>清空图集</Trans>
             </Button>
           </div>

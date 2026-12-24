@@ -32,6 +32,14 @@
   --ds-progress-bar: #1d39c4;
   --ds-alert-radius: 8px;
   --ds-dialog-radius: 8px;
+  --ds-button-height: 38px;
+  --ds-button-px: 24px;
+  --ds-button-font-size: 14px;
+  --ds-input-height: 36px;
+  --ds-input-px: 12px;
+  --ds-select-height: 36px;
+  --ds-select-px: 12px;
+  --ds-card-padding: 24px;
 }
 
 .dark {
@@ -63,4 +71,12 @@
   --ds-progress-bar: #1d39c4;
   --ds-alert-radius: 8px;
   --ds-dialog-radius: 8px;
+  --ds-button-height: 38px;
+  --ds-button-px: 24px;
+  --ds-button-font-size: 14px;
+  --ds-input-height: 36px;
+  --ds-input-px: 12px;
+  --ds-select-height: 36px;
+  --ds-select-px: 12px;
+  --ds-card-padding: 24px;
 }

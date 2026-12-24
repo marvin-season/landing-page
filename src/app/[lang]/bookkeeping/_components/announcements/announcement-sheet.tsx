@@ -2,6 +2,7 @@
 
 import {
   Button,
+  DsIcon,
   Sheet,
   SheetContent,
   SheetDescription,
@@ -10,7 +11,6 @@ import {
   SheetTrigger,
 } from "@landing-page/design-system";
 import { Trans } from "@lingui/react/macro";
-import { Megaphone } from "lucide-react";
 import { usePathname, useSearchParams } from "next/navigation";
 import { AnnouncementFeed } from "./announcement-feed";
 
@@ -22,7 +22,7 @@ export function AnnouncementSheet() {
     <Sheet key={`${pathname}?${searchParams.toString()}`}>
       <SheetTrigger asChild>
         <Button type="button" variant="ghost" size="sm" className="shrink-0">
-          <Megaphone data-icon="inline-start" />
+          <DsIcon name="megaphone" data-icon="inline-start" />
           <Trans>公告</Trans>
         </Button>
       </SheetTrigger>

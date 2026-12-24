@@ -5,8 +5,8 @@ import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuTrigger,
+  DsIcon,
 } from "@landing-page/design-system";
-import { Palette } from "lucide-react";
 import { ThemeSwitcher } from "./theme-switcher";
 
 export function ThemeMenu() {
@@ -15,7 +15,7 @@ export function ThemeMenu() {
       <DropdownMenu>
         <DropdownMenuTrigger asChild>
           <Button variant="outline" size="icon" aria-label="Theme">
-            <Palette className="size-4" />
+            <DsIcon name="palette" size="md" />
           </Button>
         </DropdownMenuTrigger>
         <DropdownMenuContent align="end" className="w-56 p-3">

@@ -4,15 +4,9 @@ import {
   CollapsibleContent,
   CollapsibleTitle,
   CollapsibleTrigger,
+  DsIcon,
 } from "@landing-page/design-system";
 import { Trans, useLingui } from "@lingui/react/macro";
-import {
-  DatabaseBackup,
-  FileDown,
-  FileUp,
-  FlaskConical,
-  LoaderCircle,
-} from "lucide-react";
 import { useRef } from "react";
 import type { SettingsData } from "../../_hooks/use-settings-data";
 import {
@@ -56,7 +50,11 @@ export function BackupSettings({
       variant="card"
     >
       <CollapsibleTrigger variant="flush">
-        <DatabaseBackup data-icon="inline-start" aria-hidden="true" />
+        <DsIcon
+          name="database-backup"
+          data-icon="inline-start"
+          aria-hidden="true"
+        />
         <CollapsibleTitle>
           <Trans>备份&还原</Trans>
         </CollapsibleTitle>
@@ -106,7 +104,11 @@ export function BackupSettings({
                 variant="ghost"
                 onClick={() => void exportBackup()}
               >
-                <FileDown className="size-4" aria-hidden="true" />
+                <DsIcon
+                  name="file-down"
+                  className="size-4"
+                  aria-hidden="true"
+                />
                 <Trans>导出备份</Trans>
               </SettingsAction>
               <SettingsAction
@@ -114,7 +116,7 @@ export function BackupSettings({
                 variant="ghost"
                 onClick={() => importInputRef.current?.click()}
               >
-                <FileUp className="size-4" aria-hidden="true" />
+                <DsIcon name="file-up" className="size-4" aria-hidden="true" />
                 <Trans>导入完整备份</Trans>
               </SettingsAction>
               <SettingsAction
@@ -122,7 +124,11 @@ export function BackupSettings({
                 variant="ghost"
                 onClick={() => void importSamples()}
               >
-                <FlaskConical className="size-4" aria-hidden="true" />
+                <DsIcon
+                  name="flask-conical"
+                  className="size-4"
+                  aria-hidden="true"
+                />
                 <Trans>导入示例数据</Trans>
               </SettingsAction>
               <p className="text-xs text-muted-foreground">
@@ -151,7 +157,8 @@ export function BackupSettings({
               className="flex items-center gap-2 text-xs text-muted-foreground"
               role="status"
             >
-              <LoaderCircle
+              <DsIcon
+                name="loader-circle"
                 className="size-4 animate-spin motion-reduce:animate-none"
                 aria-hidden="true"
               />

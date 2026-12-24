@@ -2,7 +2,6 @@
 
 import { Card, DsIcon } from "@landing-page/design-system";
 import { Trans } from "@lingui/react/macro";
-import { Github } from "lucide-react";
 import { BookkeepingCard } from "../shared/bookkeeping-layout";
 
 export function SupportCard() {
@@ -15,7 +14,11 @@ export function SupportCard() {
           rel="noopener noreferrer"
           className="cursor-pointer text-sm font-medium text-foreground flex min-h-14 items-center gap-2 rounded-xl bg-transparent px-3 py-2 transition-colors hover:bg-muted/40 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-inset focus-visible:ring-primary/50 w-full text-left"
         >
-          <Github className="size-4 shrink-0 text-primary" aria-hidden="true" />
+          <DsIcon
+            name="github"
+            className="size-4 shrink-0 text-primary"
+            aria-hidden="true"
+          />
           <h2 className="min-w-0 flex-1">
             <Trans>支持开源</Trans>
           </h2>

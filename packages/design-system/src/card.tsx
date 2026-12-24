@@ -22,7 +22,7 @@ function CardHeader({ className, ...props }: DivProps) {
   return (
     <div
       data-slot="card-header"
-      className={cn("flex flex-col gap-1.5 p-6", className)}
+      className={cn("flex flex-col gap-1.5 p-ds-card-p", className)}
       {...props}
     />
   );
@@ -52,7 +52,7 @@ function CardContent({ className, ...props }: DivProps) {
   return (
     <div
       data-slot="card-content"
-      className={cn("p-6 pt-0", className)}
+      className={cn("p-ds-card-p pt-0", className)}
       {...props}
     />
   );
@@ -62,7 +62,7 @@ function CardFooter({ className, ...props }: DivProps) {
   return (
     <div
       data-slot="card-footer"
-      className={cn("flex items-center p-6 pt-0", className)}
+      className={cn("flex items-center p-ds-card-p pt-0", className)}
       {...props}
     />
   );

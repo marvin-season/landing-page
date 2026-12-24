@@ -1,10 +1,14 @@
 "use client";
 
-import { Alert, AlertDescription, Button } from "@landing-page/design-system";
+import {
+  Alert,
+  AlertDescription,
+  Button,
+  DsIcon,
+} from "@landing-page/design-system";
 import { Trans, useLingui } from "@lingui/react/macro";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { useDebounce } from "ahooks";
-import { LoaderCircle, Megaphone } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { AnnouncementTimeline } from "@/components/bookkeeping/announcement-timeline";
 import { getBuiltinAnnouncements } from "@/lib/bookkeeping-announcements/builtin";
@@ -109,7 +113,7 @@ function AnnouncementFeedContent() {
         <AnnouncementTimeline items={items} />
         {items.length === 0 && !feed.isPending ? (
           <div className="flex flex-col items-center gap-2 py-12 text-sm text-muted-foreground">
-            <Megaphone className="size-6" />
+            <DsIcon name="megaphone" className="size-6" />
             <Trans>暂无匹配的公告</Trans>
           </div>
         ) : null}
@@ -119,7 +123,7 @@ function AnnouncementFeedContent() {
         >
           {feed.isFetching ? (
             <span className="flex items-center gap-2">
-              <LoaderCircle className="size-3.5 animate-spin" />
+              <DsIcon name="loader-circle" className="size-3.5 animate-spin" />
               <Trans>加载公告中…</Trans>
             </span>
           ) : feed.hasNextPage ? (

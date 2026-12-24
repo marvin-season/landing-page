@@ -413,6 +413,18 @@ export function extractButtonTokensFromSpec(
     return undefined;
   };
 
+  const getFirstTextSize = (node: NormalizedFigmaNode): number | undefined => {
+    for (const child of node.children ?? []) {
+      if (child.type === "TEXT") {
+        const fontSize = child.typography?.fontSize;
+        if (typeof fontSize === "number") return Math.round(fontSize);
+      }
+      const nested = getFirstTextSize(child);
+      if (nested !== undefined) return nested;
+    }
+    return undefined;
+  };
+
   const defaultVariant = findVariant("default") ?? variants[0];
   if (defaultVariant) {
     const fills = defaultVariant.style?.fills as string[] | undefined;
@@ -422,6 +434,18 @@ export function extractButtonTokensFromSpec(
     const radius = defaultVariant.style?.radius as number | undefined;
     if (typeof radius === "number") {
       tokens["ds-button-radius"] = `${radius}px`;
+    }
+    if (typeof defaultVariant.size?.height === "number") {
+      tokens["ds-button-height"] =
+        `${Math.round(defaultVariant.size.height)}px`;
+    }
+    const pl = defaultVariant.layout?.pl;
+    if (typeof pl === "number") {
+      tokens["ds-button-px"] = `${Math.round(pl)}px`;
+    }
+    const fontSize = getFirstTextSize(defaultVariant);
+    if (fontSize !== undefined) {
+      tokens["ds-button-font-size"] = `${fontSize}px`;
     }
   }
 
@@ -463,6 +487,21 @@ export function extractComponentTokensFromSpec(
     const radius = base?.style?.radius as number | undefined;
     if (typeof radius === "number") {
       tokens[`ds-${slug}-radius`] = `${radius}px`;
+    }
+    if (slug === "input" || slug === "select") {
+      if (typeof base?.size?.height === "number") {
+        tokens[`ds-${slug}-height`] = `${Math.round(base.size.height)}px`;
+      }
+      const pl = base?.layout?.pl;
+      if (typeof pl === "number") {
+        tokens[`ds-${slug}-px`] = `${Math.round(pl)}px`;
+      }
+    }
+    if (slug === "card") {
+      const pt = base?.layout?.pt;
+      if (typeof pt === "number") {
+        tokens["ds-card-padding"] = `${Math.round(pt)}px`;
+      }
     }
   } else if (slug === "switch") {
     const onVariant = findVariant("on") ?? variants[0];
@@ -623,8 +662,13 @@ async function fetchMasterFrameFromFigmaApi(
 
   if (!response.ok) {
     const body = await response.text();
+    const retryAfter = response.headers.get("retry-after");
+    const retryHint =
+      response.status === 429
+        ? ` (Figma API rate limit — wait ${retryAfter ? `${retryAfter}s` : "a few minutes"} and retry)`
+        : "";
     throw new Error(
-      `Figma API request failed (${response.status}): ${body.slice(0, 300)}`,
+      `Figma API request failed (${response.status})${retryHint}: ${body.slice(0, 300)}`,
     );
   }
 

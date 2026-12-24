@@ -9,9 +9,9 @@ import {
   DialogPortal,
   DialogTitle,
   DialogTrigger,
+  DsIcon,
 } from "@landing-page/design-system";
 import { Trans, useLingui } from "@lingui/react/macro";
-import { X } from "lucide-react";
 import dynamic from "next/dynamic";
 import { type ReactElement, useState } from "react";
 import { CalendarControl } from "./calendar-controls";
@@ -58,7 +58,7 @@ export function BusinessDayCalendar({
                 className="size-11"
                 aria-label={t`关闭日历`}
               >
-                <X className="size-4" aria-hidden="true" />
+                <DsIcon name="x" className="size-4" aria-hidden="true" />
               </CalendarControl>
             </DialogClose>
           </div>

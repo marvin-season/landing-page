@@ -8,15 +8,6 @@ import {
 } from "@landing-page/biz-ui";
 import { Button, DsIcon, Switch } from "@landing-page/design-system";
 import { Trans, useLingui } from "@lingui/react/macro";
-import {
-  ArrowDown,
-  Bot,
-  Gauge,
-  Loader2,
-  MessageSquare,
-  Quote,
-  X,
-} from "lucide-react";
 import { useReducedMotion } from "motion/react";
 import dynamic from "next/dynamic";
 import {
@@ -56,7 +47,7 @@ function ScrollToLatest() {
       aria-label={t`Scroll to latest message`}
       onClick={() => scrollToBottom()}
     >
-      <ArrowDown className="size-4" />
+      <DsIcon name="arrow-down" size="md" />
     </Button>
   );
 }
@@ -76,7 +67,7 @@ function QuoteBlock({
         onClick={() => onLocate(quote)}
       >
         <span className="mb-1 flex max-w-full items-center gap-1.5 text-primary hover:underline">
-          <Quote className="size-3 shrink-0" />
+          <DsIcon name="quote" size="xs" />
           <span className="truncate">{quote.documentName}</span>
           {quote.pageNumber ? (
             <span className="shrink-0">
@@ -159,7 +150,7 @@ export function DocumentChat({
         description: cited.pageNumber
           ? `${t`Page ${cited.pageNumber}`} · ${cited.text.slice(0, 48)}`
           : cited.text.slice(0, 64),
-        icon: <Quote />,
+        icon: <DsIcon name="quote" />,
         data: { kind: "quote", quote: cited },
       });
     }
@@ -176,7 +167,7 @@ export function DocumentChat({
   return (
     <div className="flex min-h-0 flex-1 flex-col bg-card/50">
       <div className="flex shrink-0 items-center gap-2 border-b border-border/60 px-4 py-4">
-        <MessageSquare className="size-4 text-primary" />
+        <DsIcon name="message-square" size="md" className="text-primary" />
         <h2 className="text-sm font-medium">
           <Trans>Document chat</Trans>
         </h2>
@@ -195,7 +186,7 @@ export function DocumentChat({
                   : t`Throttle off. The full conversation is sent.`
               }
             >
-              <Gauge className="size-3.5" />
+              <DsIcon name="gauge" size="sm" />
               <Trans>Throttle</Trans>
             </Button>
           ) : null}
@@ -216,7 +207,7 @@ export function DocumentChat({
           {messages.length === 0 ? (
             <div className="flex flex-1 flex-col items-center justify-center px-4 py-12 text-center">
               <div className="mb-5 flex size-12 items-center justify-center rounded-2xl border border-primary/10 bg-primary/5 text-primary">
-                <Bot className="size-6" />
+                <DsIcon name="bot" className="size-6" />
               </div>
               <h3 className="text-lg font-medium">
                 <Trans>A conversation with your document</Trans>
@@ -243,7 +234,7 @@ export function DocumentChat({
                     <Trans>You</Trans>
                   ) : (
                     <>
-                      <Bot className="size-3.5" />
+                      <DsIcon name="bot" size="sm" />
                       <Trans>Assistant</Trans>
                     </>
                   )}
@@ -267,7 +258,7 @@ export function DocumentChat({
             streamingText ? (
               <div className="mr-auto w-full space-y-3 py-2">
                 <p className="flex items-center gap-1.5 text-xs font-medium text-muted-foreground">
-                  <Bot className="size-3.5" />
+                  <DsIcon name="bot" size="sm" />
                   <Trans>Assistant</Trans>
                 </p>
                 <DocumentMarkdown content={streamingText} hasNextChunk />
@@ -277,7 +268,11 @@ export function DocumentChat({
                 className="flex items-center gap-2 text-xs text-muted-foreground"
                 role="status"
               >
-                <Loader2 className="size-3.5 animate-spin motion-reduce:animate-none" />
+                <DsIcon
+                  name="loader-circle"
+                  size="sm"
+                  className="animate-spin motion-reduce:animate-none"
+                />
                 <Trans>Thinking…</Trans>
               </p>
             )
@@ -356,7 +351,7 @@ export function DocumentChat({
                   aria-label={t`Remove quote`}
                   onClick={() => setQuote(null)}
                 >
-                  <X className="size-3.5" />
+                  <DsIcon name="x" size="sm" />
                 </Button>
               </div>
             ) : null

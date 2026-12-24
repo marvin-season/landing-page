@@ -2,13 +2,6 @@
 
 import { Button, DsIcon } from "@landing-page/design-system";
 import { Trans, useLingui } from "@lingui/react/macro";
-import {
-  ChevronLeft,
-  ChevronRight,
-  Loader2,
-  LockKeyhole,
-  Minus,
-} from "lucide-react";
 import type { PDFDocumentProxy } from "pdfjs-dist";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Document, Page, pdfjs } from "react-pdf";
@@ -120,7 +113,11 @@ export default function PdfPreview({
       className="flex items-center justify-center gap-2 p-10 text-sm text-muted-foreground"
       role="status"
     >
-      <Loader2 className="size-4 animate-spin motion-reduce:animate-none" />
+      <DsIcon
+        name="loader-circle"
+        size="md"
+        className="animate-spin motion-reduce:animate-none"
+      />
       <Trans>Loading PDF…</Trans>
     </div>
   );
@@ -147,7 +144,7 @@ export default function PdfPreview({
             disabled={!pdf || pageNumber <= 1}
             onClick={() => onPageChange(pageNumber - 1)}
           >
-            <ChevronLeft className="size-4" />
+            <DsIcon name="chevron-left" size="md" />
           </Button>
           <label className="flex items-center gap-2 text-xs text-muted-foreground">
             <span className="sr-only">
@@ -186,7 +183,7 @@ export default function PdfPreview({
             disabled={!pdf || pageNumber >= pdf.numPages}
             onClick={() => onPageChange(pageNumber + 1)}
           >
-            <ChevronRight className="size-4" />
+            <DsIcon name="chevron-right" size="md" />
           </Button>
         </div>
         <div className="flex items-center gap-1 shrink-0">
@@ -199,7 +196,7 @@ export default function PdfPreview({
             disabled={zoom <= 0.5}
             onClick={() => setZoom((value) => Math.max(0.5, value - 0.25))}
           >
-            <Minus className="size-4" />
+            <DsIcon name="minus" size="md" />
           </Button>
           <Button
             type="button"
@@ -239,7 +236,7 @@ export default function PdfPreview({
               setPassword("");
             }}
           >
-            <LockKeyhole className="size-6 text-primary" />
+            <DsIcon name="lock-keyhole" className="size-6 text-primary" />
             <label htmlFor="pdf-password" className="text-sm">
               <Trans>This PDF is password protected.</Trans>
             </label>

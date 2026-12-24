@@ -1,4 +1,5 @@
 "use client";
+import { DsIcon } from "@landing-page/design-system";
 import { cn } from "@landing-page/utils";
 
 import { useLingui } from "@lingui/react/macro";
@@ -41,7 +42,7 @@ export function MobileNav() {
             label,
             href,
             segment: itemSegment,
-            icon: Icon,
+            icon,
             requiresBusinessHours,
           }) => {
             const active = segment === itemSegment;
@@ -62,7 +63,7 @@ export function MobileNav() {
                   if (active || disabled) event.preventDefault();
                 }}
               >
-                <Icon className="size-5" aria-hidden="true" />
+                <DsIcon name={icon} size="lg" />
                 <span>
                   {disabled && canCreate === false
                     ? t`记账·休息中`

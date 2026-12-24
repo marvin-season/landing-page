@@ -2,7 +2,6 @@
 
 import { Button, DsIcon } from "@landing-page/design-system";
 import { Trans, useLingui } from "@lingui/react/macro";
-import { Loader2, Quote, Text, X } from "lucide-react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import dynamic from "next/dynamic";
 import { useEffect, useRef, useState } from "react";
@@ -25,7 +24,11 @@ function PreviewLoading() {
       className="flex flex-1 items-center justify-center gap-2 p-8 text-sm text-muted-foreground"
       role="status"
     >
-      <Loader2 className="size-4 animate-spin motion-reduce:animate-none" />
+      <DsIcon
+        name="loader-circle"
+        size="md"
+        className="animate-spin motion-reduce:animate-none"
+      />
       <Trans>Loading preview…</Trans>
     </div>
   );
@@ -239,7 +242,7 @@ export function DocumentPreview({
             aria-label={t`Selected text`}
           >
             <div className="mb-3 flex items-start gap-2">
-              <Quote className="mt-0.5 size-4 shrink-0 text-primary" />
+              <DsIcon name="quote" size="md" className="mt-0.5 text-primary" />
               <p className="line-clamp-2 min-w-0 flex-1 text-xs leading-5 text-muted-foreground">
                 {selection.text}
               </p>
@@ -254,7 +257,7 @@ export function DocumentPreview({
                   setSelection(null);
                 }}
               >
-                <X className="size-3.5" />
+                <DsIcon name="x" size="sm" />
               </Button>
             </div>
             {selection.text.length > MAX_QUOTE_CHARACTERS ? (
@@ -282,7 +285,7 @@ export function DocumentPreview({
                   finishSelection();
                 }}
               >
-                <Quote className="size-3.5" />
+                <DsIcon name="quote" size="sm" />
                 <Trans>Chat</Trans>
               </Button>
               <Button
@@ -316,7 +319,7 @@ export function DocumentPreview({
                   finishSelection();
                 }}
               >
-                <Text className="size-3.5" />
+                <DsIcon name="text" size="sm" />
                 <Trans>Summarize</Trans>
               </Button>
             </div>

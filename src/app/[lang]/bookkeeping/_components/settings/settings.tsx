@@ -2,7 +2,6 @@
 
 import { Alert, AlertDescription, DsIcon } from "@landing-page/design-system";
 import { Trans, useLingui } from "@lingui/react/macro";
-import { Palette, Smartphone } from "lucide-react";
 import { useSearchParams } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { LanguageSwitcher } from "@/components/language/language-switcher";
@@ -100,7 +99,11 @@ export function Settings() {
           </div>
           <div className="flex items-center justify-between gap-2 px-3 py-1.5">
             <h2 className="flex items-center gap-1.5 text-sm font-medium">
-              <Palette className="size-4 text-primary" aria-hidden="true" />
+              <DsIcon
+                name="palette"
+                className="size-4 text-primary"
+                aria-hidden="true"
+              />
               <Trans>主题</Trans>
             </h2>
             <SettingsPreference>
@@ -135,7 +138,8 @@ export function Settings() {
           <div className="flex items-center gap-3">
             <div className="min-w-0 flex-1">
               <h2 className="flex items-center gap-2 text-sm font-medium">
-                <Smartphone
+                <DsIcon
+                  name="smartphone"
                   className="size-4 text-primary"
                   aria-hidden="true"
                 />

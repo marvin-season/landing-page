@@ -2,7 +2,6 @@
 
 import { Button, DsIcon, Switch } from "@landing-page/design-system";
 import { Trans, useLingui } from "@lingui/react/macro";
-import { Folder, LoaderCircle, Trash2 } from "lucide-react";
 import { useRef, useState } from "react";
 import {
   groupNameLength,
@@ -61,7 +60,11 @@ export function GroupingSettingsCard({ disabled }: { disabled: boolean }) {
           id="grouping-setting-label"
           className="flex items-center gap-2 text-sm font-medium"
         >
-          <Folder className="size-4 text-primary" aria-hidden="true" />
+          <DsIcon
+            name="folder"
+            className="size-4 text-primary"
+            aria-hidden="true"
+          />
           <Trans>启用分组</Trans>
         </h2>
         <Switch
@@ -103,7 +106,10 @@ export function GroupingSettingsCard({ disabled }: { disabled: boolean }) {
               onClick={add}
             >
               {pending ? (
-                <LoaderCircle className="size-4 animate-spin motion-reduce:animate-none" />
+                <DsIcon
+                  name="loader-circle"
+                  className="size-4 animate-spin motion-reduce:animate-none"
+                />
               ) : (
                 <DsIcon name="plus" className="size-4" />
               )}
@@ -137,7 +143,11 @@ export function GroupingSettingsCard({ disabled }: { disabled: boolean }) {
                       })
                     }
                   >
-                    <Trash2 className="size-4" aria-hidden="true" />
+                    <DsIcon
+                      name="trash-2"
+                      className="size-4"
+                      aria-hidden="true"
+                    />
                   </Button>
                 </li>
               ))}

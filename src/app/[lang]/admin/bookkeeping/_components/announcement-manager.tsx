@@ -17,7 +17,6 @@ import { cn as cls } from "@landing-page/utils";
 import { Trans, useLingui } from "@lingui/react/macro";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useDebounce } from "ahooks";
-import { Pencil, Save, Trash2 } from "lucide-react";
 import { useEffect, useState } from "react";
 import { AnnouncementTimeline } from "@/components/bookkeeping/announcement-timeline";
 import { Link } from "@/components/link/link";
@@ -240,7 +239,7 @@ export function AnnouncementManager() {
                       window.scrollTo({ top: 0, behavior: "smooth" });
                     }}
                   >
-                    <Pencil />
+                    <DsIcon name="pencil" size="md" />
                   </Button>
                   <Button
                     size="icon"
@@ -261,7 +260,7 @@ export function AnnouncementManager() {
                       }
                     }}
                   >
-                    <Trash2 />
+                    <DsIcon name="trash-2" size="md" />
                   </Button>
                 </div>
               </article>
@@ -417,7 +416,7 @@ function AnnouncementForm({
               disabled={!title.trim() || !body.trim()}
             >
               {item ? (
-                <Save className="size-4" />
+                <DsIcon name="save" size="md" />
               ) : (
                 <DsIcon name="plus" size="md" />
               )}

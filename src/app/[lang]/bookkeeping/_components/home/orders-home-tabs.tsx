@@ -1,7 +1,7 @@
 "use client";
 
+import { DsIcon } from "@landing-page/design-system";
 import { Trans, useLingui } from "@lingui/react/macro";
-import { ChevronDown } from "lucide-react";
 import { businessDayLabel } from "../../_lib/i18n";
 import { BookkeepingTab } from "../shared/bookkeeping-tab";
 
@@ -53,7 +53,11 @@ export function OrdersHomeTabs({
                 {day.endsWith("#off") ? t` 休息` : ""}
               </span>
             ) : null}
-            <ChevronDown className="size-3.5 shrink-0" aria-hidden="true" />
+            <DsIcon
+              name="chevron-down"
+              className="size-3.5 shrink-0"
+              aria-hidden="true"
+            />
           </BookkeepingTab>
         </BusinessDayCalendar>
         <BookkeepingTab

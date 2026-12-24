@@ -1,6 +1,5 @@
 import { DsIcon } from "@landing-page/design-system";
 import { Trans } from "@lingui/react/macro";
-import { BookOpen, Bot, FileUser, Globe, Shapes, Wallet } from "lucide-react";
 import type { ReactNode } from "react";
 
 export interface HomeProfileData {
@@ -58,7 +57,7 @@ export const navLinks: HomeNavLinkData[] = [
       </Trans>
     ),
     badge: "Core",
-    iconSlot: <BookOpen className="size-4" aria-hidden="true" />,
+    iconSlot: <DsIcon name="book-open" size="md" />,
   },
   {
     href: "/bookkeeping",
@@ -71,7 +70,7 @@ export const navLinks: HomeNavLinkData[] = [
       </>
     ),
     badge: "NEW",
-    iconSlot: <Wallet className="size-4" aria-hidden="true" />,
+    iconSlot: <DsIcon name="wallet" size="md" />,
   },
   {
     href: "/agent",
@@ -79,7 +78,7 @@ export const navLinks: HomeNavLinkData[] = [
     title: <Trans>Agent UI</Trans>,
     description: <Trans>Main chat flow powered by Mastra</Trans>,
     badge: "Chat",
-    iconSlot: <Bot className="size-4" aria-hidden="true" />,
+    iconSlot: <DsIcon name="bot" size="md" />,
   },
   {
     href: "/agent/worlds",
@@ -87,7 +86,7 @@ export const navLinks: HomeNavLinkData[] = [
     title: <Trans>开放世界</Trans>,
     description: <Trans>设定一个世界，与多个角色一起展开故事</Trans>,
     badge: "NEW",
-    iconSlot: <Globe className="size-4" aria-hidden="true" />,
+    iconSlot: <DsIcon name="globe" size="md" />,
   },
   {
     href: "/saltline-fable-5.2",
@@ -96,7 +95,7 @@ export const navLinks: HomeNavLinkData[] = [
     title: "Saltline Fable 5.2",
     description: "打开 Saltline Fable 5.2",
     badge: "NEW",
-    iconSlot: <BookOpen className="size-4" aria-hidden="true" />,
+    iconSlot: <DsIcon name="book-open" size="md" />,
   },
   {
     href: "/resume",
@@ -104,7 +103,7 @@ export const navLinks: HomeNavLinkData[] = [
     title: <Trans>About me in detail</Trans>,
     description: <Trans>Experience, projects, and personal profile</Trans>,
     badge: "Profile",
-    iconSlot: <FileUser className="size-4" aria-hidden="true" />,
+    iconSlot: <DsIcon name="file-user" size="md" />,
   },
   {
     href: "https://marvin-season.github.io/registry-template/",
@@ -112,7 +111,7 @@ export const navLinks: HomeNavLinkData[] = [
     title: <Trans>Design System & Component Libs</Trans>,
     description: <Trans>Reusable UI components and design references</Trans>,
     badge: "External",
-    iconSlot: <Shapes className="size-4" aria-hidden="true" />,
+    iconSlot: <DsIcon name="shapes" size="md" />,
   },
   {
     href: "/changelog",

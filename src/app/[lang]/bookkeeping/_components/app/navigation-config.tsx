@@ -1,14 +1,8 @@
 "use client";
 
+import type { DsIconName } from "@landing-page/design-system";
 import type { I18n, MessageDescriptor } from "@lingui/core";
 import { msg } from "@lingui/core/macro";
-import {
-  BookOpen,
-  type LucideIcon,
-  NotebookPen,
-  Settings as SettingsIcon,
-  Wrench,
-} from "lucide-react";
 import type { ReactNode } from "react";
 import {
   type BookkeepingRoute,
@@ -23,7 +17,7 @@ import { Tools } from "../tools/tools";
 
 type NavigationItem = {
   label: MessageDescriptor;
-  icon: LucideIcon;
+  icon: DsIconName;
   requiresBusinessHours?: boolean;
 };
 
@@ -40,7 +34,7 @@ export const bookkeepingPages: Record<BookkeepingRoute["page"], PageConfig> = {
     render: () => <OrdersHome />,
     navigation: {
       label: msg`账本`,
-      icon: BookOpen,
+      icon: "book-open",
     },
   },
   "orders/new": {
@@ -48,7 +42,7 @@ export const bookkeepingPages: Record<BookkeepingRoute["page"], PageConfig> = {
     render: () => <OrderEditor />,
     navigation: {
       label: msg`记一笔`,
-      icon: NotebookPen,
+      icon: "notebook-pen",
       requiresBusinessHours: true,
     },
   },
@@ -57,7 +51,7 @@ export const bookkeepingPages: Record<BookkeepingRoute["page"], PageConfig> = {
     render: () => <Tools />,
     navigation: {
       label: msg`工具`,
-      icon: Wrench,
+      icon: "wrench",
     },
   },
   settings: {
@@ -65,7 +59,7 @@ export const bookkeepingPages: Record<BookkeepingRoute["page"], PageConfig> = {
     render: () => <Settings />,
     navigation: {
       label: msg`设置`,
-      icon: SettingsIcon,
+      icon: "settings",
     },
   },
   announcements: {

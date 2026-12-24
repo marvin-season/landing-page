@@ -5,7 +5,6 @@ import { cn } from "@landing-page/utils";
 import type { I18n } from "@lingui/core";
 import { msg } from "@lingui/core/macro";
 import { Trans, useLingui } from "@lingui/react/macro";
-import { Camera, ChevronRight } from "lucide-react";
 import {
   type CSSProperties,
   type RefObject,
@@ -348,7 +347,7 @@ function OrderSummary({
             <>
               <span aria-hidden="true">·</span>
               <span className="inline-flex items-center gap-1">
-                <Camera className="size-3.5" aria-hidden="true" />
+                <DsIcon name="camera" className="size-3.5" aria-hidden="true" />
                 {order.photos.length}
               </span>
             </>
@@ -368,7 +367,8 @@ function OrderSummary({
           {formatYuan(order.totalCents)}
         </p>
         {showChevron ? (
-          <ChevronRight
+          <DsIcon
+            name="chevron-right"
             className={`size-4 transition-transform duration-200 motion-reduce:transition-none ${isSelected ? "rotate-90 text-primary" : "text-muted-foreground"} shrink-0`}
             aria-hidden="true"
           />

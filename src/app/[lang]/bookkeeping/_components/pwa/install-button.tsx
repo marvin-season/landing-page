@@ -10,9 +10,9 @@ import {
   DialogPortal,
   DialogTitle,
   DialogTrigger,
+  DsIcon,
 } from "@landing-page/design-system";
 import { Trans, useLingui } from "@lingui/react/macro";
-import { Smartphone, X } from "lucide-react";
 import {
   createContext,
   type PropsWithChildren,
@@ -123,7 +123,7 @@ export function InstallButton() {
             void install();
           }}
         >
-          <Smartphone className="size-4" aria-hidden="true" />
+          <DsIcon name="smartphone" className="size-4" aria-hidden="true" />
           <Trans>安装应用</Trans>
         </Button>
       </DialogTrigger>
@@ -142,7 +142,7 @@ export function InstallButton() {
                 className="size-11"
                 aria-label={t`关闭安装说明`}
               >
-                <X className="size-4" aria-hidden="true" />
+                <DsIcon name="x" className="size-4" aria-hidden="true" />
               </Button>
             </DialogClose>
           </div>

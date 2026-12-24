@@ -9,9 +9,9 @@ import {
   DialogPopup,
   DialogPortal,
   DialogTitle,
+  DsIcon,
 } from "@landing-page/design-system";
 import { Trans, useLingui } from "@lingui/react/macro";
-import { Camera, CheckCircle2, Pencil, RotateCcw, X } from "lucide-react";
 import Image from "next/image";
 import { useRef, useState } from "react";
 import { summarizeCalories } from "@/lib/bbq/calories";
@@ -81,7 +81,11 @@ export function OrderDetail({
             <section className="mt-4 border-t pt-4">
               <div className="flex items-center justify-between gap-3">
                 <div className="flex items-center gap-1.5">
-                  <Camera className="size-4 text-primary" aria-hidden="true" />
+                  <DsIcon
+                    name="camera"
+                    className="size-4 text-primary"
+                    aria-hidden="true"
+                  />
                   <h3 className="text-sm font-medium text-foreground">
                     <Trans>留存照片</Trans>
                   </h3>
@@ -125,9 +129,13 @@ export function OrderDetail({
             onClick={() => void onToggleStatus(order)}
           >
             {order.status === "open" ? (
-              <CheckCircle2 className="size-4" aria-hidden="true" />
+              <DsIcon
+                name="circle-check"
+                className="size-4"
+                aria-hidden="true"
+              />
             ) : (
-              <RotateCcw className="size-4" aria-hidden="true" />
+              <DsIcon name="rotate-ccw" className="size-4" aria-hidden="true" />
             )}
             {updatingStatusId === order.id
               ? t`处理中…`
@@ -143,7 +151,7 @@ export function OrderDetail({
             <Link
               href={bookkeepingPath(`orders/${encodeURIComponent(order.id)}`)}
             >
-              <Pencil className="size-4" aria-hidden="true" />
+              <DsIcon name="pencil" className="size-4" aria-hidden="true" />
               <Trans>修改记录</Trans>
             </Link>
           </Button>
@@ -188,7 +196,7 @@ export function OrderDetail({
                 className="absolute top-1 right-1 size-11"
                 aria-label={t`关闭照片预览`}
               >
-                <X className="size-4" aria-hidden="true" />
+                <DsIcon name="x" className="size-4" aria-hidden="true" />
               </Button>
             </DialogClose>
           </DialogPopup>

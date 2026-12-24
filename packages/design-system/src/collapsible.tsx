@@ -3,8 +3,8 @@
 import { cn as cls } from "@landing-page/utils";
 import * as CollapsiblePrimitive from "@radix-ui/react-collapsible";
 import { cva, type VariantProps } from "class-variance-authority";
-import { ChevronDown } from "lucide-react";
 import type * as React from "react";
+import { DsIcon, type DsIconProps } from "./icons/ds-icon";
 
 const triggerVariants = cva(
   cls`
@@ -148,15 +148,16 @@ function CollapsibleDescription({
 function CollapsibleChevron({
   className,
   ...props
-}: React.ComponentProps<typeof ChevronDown>) {
+}: Omit<DsIconProps, "name">) {
   return (
-    <ChevronDown
+    <DsIcon
+      name="chevron-down"
+      size="md"
       data-slot="collapsible-chevron"
       className={cls(
-        "size-4 shrink-0 text-muted-foreground transition-transform duration-200 group-data-[state=open]/collapsible-trigger:rotate-180 motion-reduce:transition-none",
+        "text-muted-foreground transition-transform duration-200 group-data-[state=open]/collapsible-trigger:rotate-180 motion-reduce:transition-none",
         className,
       )}
-      aria-hidden="true"
       {...props}
     />
   );

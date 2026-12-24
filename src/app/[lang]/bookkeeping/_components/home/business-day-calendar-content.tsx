@@ -1,8 +1,7 @@
 "use client";
 
-import { DialogClose } from "@landing-page/design-system";
+import { DialogClose, DsIcon } from "@landing-page/design-system";
 import { Trans, useLingui } from "@lingui/react/macro";
-import { ChevronLeft, ChevronRight } from "lucide-react";
 import { useEffect, useState } from "react";
 import {
   currentBusinessDayKey,
@@ -87,7 +86,7 @@ export function CalendarContent({ day }: { day: string }) {
           aria-label={t`上个月`}
           onClick={() => shiftMonth(-1)}
         >
-          <ChevronLeft className="size-4" aria-hidden="true" />
+          <DsIcon name="chevron-left" className="size-4" aria-hidden="true" />
         </CalendarControl>
         <select
           aria-label={t`选择月份`}
@@ -113,7 +112,7 @@ export function CalendarContent({ day }: { day: string }) {
           aria-label={t`下个月`}
           onClick={() => shiftMonth(1)}
         >
-          <ChevronRight className="size-4" aria-hidden="true" />
+          <DsIcon name="chevron-right" className="size-4" aria-hidden="true" />
         </CalendarControl>
       </div>
       <div

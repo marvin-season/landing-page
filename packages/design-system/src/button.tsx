@@ -23,7 +23,7 @@ const buttonVariants = cva(
       },
       size: {
         sm: "h-8 px-4 text-xs",
-        md: "h-10 px-6 text-sm",
+        md: "h-ds-button-h px-ds-button-px text-ds-button",
         lg: "h-11 px-8 text-base",
         icon: "size-10",
       },

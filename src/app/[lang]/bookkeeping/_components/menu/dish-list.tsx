@@ -8,7 +8,6 @@ import {
   DsIcon,
 } from "@landing-page/design-system";
 import { Trans, useLingui } from "@lingui/react/macro";
-import { Bookmark } from "lucide-react";
 import { type RefObject, useState } from "react";
 import { matchesTag, resolveTagFilter } from "@/lib/bbq/tags";
 import type { Dish, ItemTag } from "@/lib/bbq/types";
@@ -112,7 +111,7 @@ export function DishList({
         }}
       >
         <CollapsibleTrigger variant="flush">
-          <Bookmark data-icon="inline-start" aria-hidden="true" />
+          <DsIcon name="bookmark" data-icon="inline-start" aria-hidden="true" />
           <CollapsibleTitle>
             <Trans>我的常用</Trans>
           </CollapsibleTitle>

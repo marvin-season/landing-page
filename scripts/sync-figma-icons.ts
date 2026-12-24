@@ -332,6 +332,7 @@ function normalizeCodeForCompare(code: string): string {
   return code
     .replace(/\s+/g, " ")
     .replace(/\s*\/>/g, "/>")
+    .replace(/>\s+</g, "><")
     .trim();
 }
 

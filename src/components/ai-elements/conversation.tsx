@@ -1,8 +1,7 @@
 "use client";
 
-import { Button } from "@landing-page/design-system";
+import { Button, DsIcon } from "@landing-page/design-system";
 import { cn } from "@landing-page/utils";
-import { ArrowDownIcon } from "lucide-react";
 import type { ComponentProps } from "react";
 import { useCallback } from "react";
 import { StickToBottom, useStickToBottomContext } from "use-stick-to-bottom";
@@ -93,7 +92,7 @@ export const ConversationScrollButton = ({
         variant="outline"
         {...props}
       >
-        <ArrowDownIcon className="size-4" />
+        <DsIcon name="arrow-down" size="md" />
       </Button>
     )
   );

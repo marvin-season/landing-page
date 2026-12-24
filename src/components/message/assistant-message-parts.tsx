@@ -1,6 +1,6 @@
+import { DsIcon } from "@landing-page/design-system";
 import type { UIMessage } from "ai";
 import { isToolOrDynamicToolUIPart } from "ai";
-import { BrainCircuit } from "lucide-react";
 import { ToolBlock } from "@/app/agent/_components/ToolBlock";
 import Markdown from "@/components/markdown";
 
@@ -47,7 +47,11 @@ export default function AssistantMessageParts(props: { m: UIMessage }) {
               className="my-3 overflow-hidden rounded-xl border border-border/50 bg-muted/30"
             >
               <div className="flex items-center gap-2 border-b border-border/40 px-3 py-2">
-                <BrainCircuit className="size-3.5 text-muted-foreground" />
+                <DsIcon
+                  name="brain-circuit"
+                  size="sm"
+                  className="text-muted-foreground"
+                />
                 <span className="text-xs font-medium uppercase tracking-wider text-muted-foreground">
                   Reasoning
                 </span>

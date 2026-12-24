@@ -63,11 +63,33 @@
   },
   "overrides": [
     {
-      "includes": ["**/*.test.{ts,tsx,js,jsx}"],
+      "includes": ["**/*.test.{ts,tsx,js,jsx}", "**/*.generated.{ts,tsx}"],
       "linter": {
         "rules": {
           "style": {
             "noExcessiveLinesPerFile": "off"
+          }
+        }
+      }
+    },
+    {
+      "includes": [
+        "packages/design-system/src/**/*.{ts,tsx}",
+        "src/components/**/*.{ts,tsx}",
+        "src/app/**/*.{ts,tsx}",
+        "!src/app/agent/**"
+      ],
+      "linter": {
+        "rules": {
+          "style": {
+            "noRestrictedImports": {
+              "level": "error",
+              "options": {
+                "paths": {
+                  "lucide-react": "Icons are controlled by Figma Icons. Add the icon in Figma, run `nr figma:pull`, and render `<DsIcon />` from @landing-page/design-system."
+                }
+              }
+            }
           }
         }
       }

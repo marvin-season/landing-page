@@ -1,7 +1,6 @@
-import { Button } from "@landing-page/design-system";
+import { Button, DsIcon } from "@landing-page/design-system";
 import { cn } from "@landing-page/utils";
 import { Trans, useLingui } from "@lingui/react/macro";
-import { Camera, ImagePlus, X } from "lucide-react";
 import Image from "next/image";
 import type { ComponentProps } from "react";
 import { MAX_ORDER_PHOTOS } from "@/lib/bbq/order-photo";
@@ -25,7 +24,8 @@ export function OrderPhotos({
       <div className="flex items-start justify-between gap-3">
         <div>
           <h2 className="text-sm font-medium text-foreground flex items-center gap-1.5">
-            <Camera
+            <DsIcon
+              name="camera"
               className="size-4 shrink-0 text-primary"
               aria-hidden="true"
             />
@@ -43,7 +43,7 @@ export function OrderPhotos({
       </div>
       <div className="mt-3 grid grid-cols-2 gap-2">
         <PhotoAction>
-          <Camera className="size-4" aria-hidden="true" />
+          <DsIcon name="camera" className="size-4" aria-hidden="true" />
           {processingPhotos ? t`处理照片中…` : t`拍照`}
           <input
             type="file"
@@ -60,7 +60,7 @@ export function OrderPhotos({
           />
         </PhotoAction>
         <PhotoAction>
-          <ImagePlus className="size-4" aria-hidden="true" />
+          <DsIcon name="image-plus" className="size-4" aria-hidden="true" />
           {processingPhotos ? t`处理照片中…` : t`从相册选择`}
           <input
             type="file"
@@ -100,7 +100,7 @@ export function OrderPhotos({
                 aria-label={t`删除第 ${index + 1} 张照片`}
                 onClick={() => removePhoto(photo.id)}
               >
-                <X className="size-3.5" aria-hidden="true" />
+                <DsIcon name="x" className="size-3.5" aria-hidden="true" />
               </Button>
             </li>
           ))}

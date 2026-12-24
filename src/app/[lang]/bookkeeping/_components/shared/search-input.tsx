@@ -2,7 +2,6 @@
 
 import { Button, DsIcon, Input } from "@landing-page/design-system";
 import { useLingui } from "@lingui/react/macro";
-import { X } from "lucide-react";
 
 export function SearchInput({
   value,
@@ -38,7 +37,7 @@ export function SearchInput({
           aria-label={t`清空搜索`}
           onClick={() => onChange("")}
         >
-          <X className="size-4" aria-hidden="true" />
+          <DsIcon name="x" className="size-4" aria-hidden="true" />
         </Button>
       ) : null}
     </div>

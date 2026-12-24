@@ -17,7 +17,6 @@ import {
   Tag,
 } from "@landing-page/design-system";
 import { Trans, useLingui } from "@lingui/react/macro";
-import { ChevronDown, Save, Trash2, X } from "lucide-react";
 import { useRef, useState } from "react";
 import { bbqStore } from "@/lib/bbq/idb-store";
 import { DEFAULT_TAG } from "@/lib/bbq/tags";
@@ -149,7 +148,7 @@ export function ItemTagSelect({
                     <ItemTagBadge key={tag.id} tag={tag} wrap />
                   ))}
               </span>
-              <ChevronDown className="size-3.5 shrink-0" />
+              <DsIcon name="chevron-down" className="size-3.5 shrink-0" />
             </DishTagButton>
           </DropdownMenuTrigger>
           <DropdownMenuContent
@@ -178,7 +177,7 @@ export function ItemTagSelect({
                       onSelect={() => void remove(tag)}
                       className="size-9 shrink-0 justify-center [&_svg]:size-3.5"
                     >
-                      <Trash2 />
+                      <DsIcon name="trash-2" />
                     </DropdownMenuItem>
                   ) : null}
                 </div>
@@ -228,7 +227,7 @@ export function ItemTagSelect({
             onClick={() => void add()}
             className="size-9 shrink-0"
           >
-            <Save className="size-3.5" />
+            <DsIcon name="save" className="size-3.5" />
           </DishTagButton>
           <DishTagButton
             type="button"
@@ -243,7 +242,7 @@ export function ItemTagSelect({
             }}
             className="size-9 shrink-0"
           >
-            <X className="size-3.5" />
+            <DsIcon name="x" className="size-3.5" />
           </DishTagButton>
         </div>
       ) : null}

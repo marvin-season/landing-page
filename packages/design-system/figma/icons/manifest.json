@@ -1,6 +1,6 @@
 {
   "source": "a8KkXFthBNIzeOtFg3QdQH#2005:24",
-  "syncedAt": "2026-12-24T09:50:56.703Z",
+  "syncedAt": "2026-12-24T13:44:11.572Z",
   "icons": [
     {
       "slug": "alert-circle",
@@ -8,6 +8,13 @@
       "nodeId": "2009:34",
       "multicolor": false,
       "hash": "24a381cb69b84c07"
+    },
+    {
+      "slug": "arrow-down",
+      "name": "arrow-down",
+      "nodeId": "2022:6",
+      "multicolor": false,
+      "hash": "ffe425026c87434f"
     },
     {
       "slug": "arrow-left",
@@ -24,11 +31,109 @@
       "hash": "a9a86c7745b173d3"
     },
     {
+      "slug": "arrow-up",
+      "name": "arrow-up",
+      "nodeId": "2022:10",
+      "multicolor": false,
+      "hash": "db3e9284f2f20595"
+    },
+    {
       "slug": "arrow-up-right",
       "name": "arrow-up-right",
       "nodeId": "2009:38",
       "multicolor": false,
       "hash": "36dda80515beeaf6"
+    },
+    {
+      "slug": "book-open",
+      "name": "book-open",
+      "nodeId": "2022:14",
+      "multicolor": false,
+      "hash": "0bfa7530762cd7cb"
+    },
+    {
+      "slug": "bookmark",
+      "name": "bookmark",
+      "nodeId": "2027:5",
+      "multicolor": false,
+      "hash": "23e992f9f7359918"
+    },
+    {
+      "slug": "bot",
+      "name": "bot",
+      "nodeId": "2022:22",
+      "multicolor": false,
+      "hash": "fd503ae938d65036"
+    },
+    {
+      "slug": "brain-circuit",
+      "name": "brain-circuit",
+      "nodeId": "2022:37",
+      "multicolor": false,
+      "hash": "881e651225f3b134"
+    },
+    {
+      "slug": "camera",
+      "name": "camera",
+      "nodeId": "2027:9",
+      "multicolor": false,
+      "hash": "94ae08566b6f7987"
+    },
+    {
+      "slug": "check",
+      "name": "check",
+      "nodeId": "2027:12",
+      "multicolor": false,
+      "hash": "3ecc00f23805633a"
+    },
+    {
+      "slug": "chevron-down",
+      "name": "chevron-down",
+      "nodeId": "2022:40",
+      "multicolor": false,
+      "hash": "eb81600eb38a65a8"
+    },
+    {
+      "slug": "chevron-left",
+      "name": "chevron-left",
+      "nodeId": "2022:43",
+      "multicolor": false,
+      "hash": "4473a493d4bd97e5"
+    },
+    {
+      "slug": "chevron-right",
+      "name": "chevron-right",
+      "nodeId": "2022:46",
+      "multicolor": false,
+      "hash": "c41c620255a06329"
+    },
+    {
+      "slug": "chevron-up",
+      "name": "chevron-up",
+      "nodeId": "2027:15",
+      "multicolor": false,
+      "hash": "42a9b4c28a197223"
+    },
+    {
+      "slug": "circle",
+      "name": "circle",
+      "nodeId": "2027:18",
+      "multicolor": false,
+      "hash": "bf54b28d46095ac6"
+    },
+    {
+      "slug": "circle-check",
+      "name": "circle-check",
+      "nodeId": "2027:22",
+      "multicolor": false,
+      "hash": "8292b6685093d80c"
+    },
+    {
+      "slug": "database-backup",
+      "name": "database-backup",
+      "nodeId": "2027:30",
+      "multicolor": false,
+      "hash": "46c779ca22d5afae"
     },
     {
       "slug": "external-link",
@@ -38,11 +143,74 @@
       "hash": "1344570d5d6f0489"
     },
     {
+      "slug": "file-down",
+      "name": "file-down",
+      "nodeId": "2027:36",
+      "multicolor": false,
+      "hash": "8650ae1a9646a6da"
+    },
+    {
       "slug": "file-text",
       "name": "file-text",
       "nodeId": "2016:32",
       "multicolor": false,
       "hash": "51bd66cb38570918"
+    },
+    {
+      "slug": "file-up",
+      "name": "file-up",
+      "nodeId": "2027:42",
+      "multicolor": false,
+      "hash": "f8e5ef85fbcf32d4"
+    },
+    {
+      "slug": "file-user",
+      "name": "file-user",
+      "nodeId": "2022:52",
+      "multicolor": false,
+      "hash": "a85ea824d005acdc"
+    },
+    {
+      "slug": "flask-conical",
+      "name": "flask-conical",
+      "nodeId": "2027:47",
+      "multicolor": false,
+      "hash": "54b4062a6c92be32"
+    },
+    {
+      "slug": "folder",
+      "name": "folder",
+      "nodeId": "2027:50",
+      "multicolor": false,
+      "hash": "d213902081fab889"
+    },
+    {
+      "slug": "folder-open",
+      "name": "folder-open",
+      "nodeId": "2022:55",
+      "multicolor": false,
+      "hash": "1c35bcfef518d88d"
+    },
+    {
+      "slug": "gauge",
+      "name": "gauge",
+      "nodeId": "2022:59",
+      "multicolor": false,
+      "hash": "4e6125163e6ffb77"
+    },
+    {
+      "slug": "github",
+      "name": "github",
+      "nodeId": "2027:54",
+      "multicolor": false,
+      "hash": "8371903e9f1663b3"
+    },
+    {
+      "slug": "globe",
+      "name": "globe",
+      "nodeId": "2022:64",
+      "multicolor": false,
+      "hash": "8c596c5f945e7ce4"
     },
     {
       "slug": "highlighter",
@@ -59,6 +227,27 @@
       "hash": "2e4224cb6b2aad9e"
     },
     {
+      "slug": "image-plus",
+      "name": "image-plus",
+      "nodeId": "2027:61",
+      "multicolor": false,
+      "hash": "3b6440ab024d814e"
+    },
+    {
+      "slug": "images",
+      "name": "images",
+      "nodeId": "2027:67",
+      "multicolor": false,
+      "hash": "a86cf9385b598616"
+    },
+    {
+      "slug": "info",
+      "name": "info",
+      "nodeId": "2027:72",
+      "multicolor": false,
+      "hash": "e2331b3b0f75266f"
+    },
+    {
       "slug": "languages",
       "name": "languages",
       "nodeId": "2016:19",
@@ -73,11 +262,102 @@
       "hash": "2a6c21e47e005849"
     },
     {
+      "slug": "loader-circle",
+      "name": "loader-circle",
+      "nodeId": "2022:67",
+      "multicolor": false,
+      "hash": "a1cd598b3231c358"
+    },
+    {
+      "slug": "lock-keyhole",
+      "name": "lock-keyhole",
+      "nodeId": "2022:72",
+      "multicolor": false,
+      "hash": "a8cefc56ad1d7f3c"
+    },
+    {
+      "slug": "megaphone",
+      "name": "megaphone",
+      "nodeId": "2027:77",
+      "multicolor": false,
+      "hash": "a66eeb781fcd5c5e"
+    },
+    {
+      "slug": "message-square",
+      "name": "message-square",
+      "nodeId": "2022:75",
+      "multicolor": false,
+      "hash": "952254e64748e80d"
+    },
+    {
+      "slug": "minus",
+      "name": "minus",
+      "nodeId": "2022:78",
+      "multicolor": false,
+      "hash": "2a98930b4aa7d278"
+    },
+    {
+      "slug": "monitor",
+      "name": "monitor",
+      "nodeId": "2022:83",
+      "multicolor": false,
+      "hash": "c3c3a161a4f3f154"
+    },
+    {
+      "slug": "moon",
+      "name": "moon",
+      "nodeId": "2022:86",
+      "multicolor": false,
+      "hash": "78ee35c6a88425da"
+    },
+    {
+      "slug": "notebook-pen",
+      "name": "notebook-pen",
+      "nodeId": "2027:85",
+      "multicolor": false,
+      "hash": "91d352cd771f59ae"
+    },
+    {
+      "slug": "octagon-x",
+      "name": "octagon-x",
+      "nodeId": "2027:90",
+      "multicolor": false,
+      "hash": "9ff1b1e3634bfbf9"
+    },
+    {
+      "slug": "palette",
+      "name": "palette",
+      "nodeId": "2022:93",
+      "multicolor": false,
+      "hash": "4d31e3dc8f606b0e"
+    },
+    {
+      "slug": "pencil",
+      "name": "pencil",
+      "nodeId": "2022:97",
+      "multicolor": false,
+      "hash": "9df58715e6825687"
+    },
+    {
       "slug": "plus",
       "name": "plus",
       "nodeId": "2005:53",
       "multicolor": false,
       "hash": "139c4ea98282e460"
+    },
+    {
+      "slug": "quote",
+      "name": "quote",
+      "nodeId": "2022:101",
+      "multicolor": false,
+      "hash": "dad6b12dc401ba7a"
+    },
+    {
+      "slug": "receipt-text",
+      "name": "receipt-text",
+      "nodeId": "2027:96",
+      "multicolor": false,
+      "hash": "546efec4e4995ab9"
     },
     {
       "slug": "refresh-cw",
@@ -87,11 +367,144 @@
       "hash": "0844db2b1d4860f2"
     },
     {
+      "slug": "replace",
+      "name": "replace",
+      "nodeId": "2022:110",
+      "multicolor": false,
+      "hash": "4a98d6a85f1ad319"
+    },
+    {
+      "slug": "rotate-ccw",
+      "name": "rotate-ccw",
+      "nodeId": "2027:100",
+      "multicolor": false,
+      "hash": "48f5c63cebe7b943"
+    },
+    {
+      "slug": "save",
+      "name": "save",
+      "nodeId": "2022:115",
+      "multicolor": false,
+      "hash": "f9786c37f017e0d9"
+    },
+    {
+      "slug": "scan-text",
+      "name": "scan-text",
+      "nodeId": "2022:124",
+      "multicolor": false,
+      "hash": "92c9168c862df9db"
+    },
+    {
       "slug": "search",
       "name": "search",
       "nodeId": "2005:54",
       "multicolor": false,
       "hash": "8201d77d65aae766"
+    },
+    {
+      "slug": "settings",
+      "name": "settings",
+      "nodeId": "2027:104",
+      "multicolor": false,
+      "hash": "7c659e77cb702140"
+    },
+    {
+      "slug": "shapes",
+      "name": "shapes",
+      "nodeId": "2022:129",
+      "multicolor": false,
+      "hash": "21bd8afbd54182a7"
+    },
+    {
+      "slug": "shopping-basket",
+      "name": "shopping-basket",
+      "nodeId": "2027:113",
+      "multicolor": false,
+      "hash": "6b960519cb682f49"
+    },
+    {
+      "slug": "smartphone",
+      "name": "smartphone",
+      "nodeId": "2027:117",
+      "multicolor": false,
+      "hash": "7ea5c3d07217ad96"
+    },
+    {
+      "slug": "sparkles",
+      "name": "sparkles",
+      "nodeId": "2022:135",
+      "multicolor": false,
+      "hash": "fa3c8a4212c3df52"
+    },
+    {
+      "slug": "sun",
+      "name": "sun",
+      "nodeId": "2022:146",
+      "multicolor": false,
+      "hash": "5e5da4227ad07a67"
+    },
+    {
+      "slug": "text",
+      "name": "text",
+      "nodeId": "2022:151",
+      "multicolor": false,
+      "hash": "793510c264ae8a63"
+    },
+    {
+      "slug": "trash-2",
+      "name": "trash-2",
+      "nodeId": "2022:158",
+      "multicolor": false,
+      "hash": "4bbe56da05486712"
+    },
+    {
+      "slug": "triangle-alert",
+      "name": "triangle-alert",
+      "nodeId": "2027:122",
+      "multicolor": false,
+      "hash": "5ac130d044a03de7"
+    },
+    {
+      "slug": "upload",
+      "name": "upload",
+      "nodeId": "2022:163",
+      "multicolor": false,
+      "hash": "603e69819a0abd80"
+    },
+    {
+      "slug": "user",
+      "name": "user",
+      "nodeId": "2022:167",
+      "multicolor": false,
+      "hash": "a0d920b53f8137d0"
+    },
+    {
+      "slug": "utensils-crossed",
+      "name": "utensils-crossed",
+      "nodeId": "2027:128",
+      "multicolor": false,
+      "hash": "66a2b3d321f0269b"
+    },
+    {
+      "slug": "wallet",
+      "name": "wallet",
+      "nodeId": "2022:171",
+      "multicolor": false,
+      "hash": "62b1cd58aaeb9843"
+    },
+    {
+      "slug": "wrench",
+      "name": "wrench",
+      "nodeId": "2027:131",
+      "multicolor": false,
+      "hash": "86282d9c382c1e58"
+    },
+    {
+      "slug": "x",
+      "name": "x",
+      "nodeId": "2022:175",
+      "multicolor": false,
+      "hash": "5ede5b9cf79fcd75"
     }
   ]
 }

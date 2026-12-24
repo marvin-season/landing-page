@@ -18,16 +18,6 @@ import {
   SelectValue,
 } from "@landing-page/design-system";
 import { Trans, useLingui } from "@lingui/react/macro";
-import {
-  CheckCircle2,
-  ChevronDown,
-  LoaderCircle,
-  ReceiptText,
-  Save,
-  ShoppingBasket,
-  Trash2,
-  UtensilsCrossed,
-} from "lucide-react";
 import { useRef, useState } from "react";
 import { formatShanghaiHm } from "@/lib/bbq/business-day";
 import { formatYuan } from "@/lib/bbq/money";
@@ -319,7 +309,8 @@ export function OrderEditor({ orderId }: { orderId?: string }) {
                             </div>
                             {dishes.length === 0 ? (
                               <div className="mt-3 flex min-h-36 flex-col items-center justify-center px-4 text-center pb-3">
-                                <UtensilsCrossed
+                                <DsIcon
+                                  name="utensils-crossed"
                                   className="size-7 text-muted-foreground/60"
                                   aria-hidden="true"
                                 />
@@ -398,7 +389,8 @@ export function OrderEditor({ orderId }: { orderId?: string }) {
                   className="h-auto min-h-11 w-full justify-between rounded-none px-3 py-3"
                 >
                   <span className="flex min-w-0 items-center gap-2">
-                    <ReceiptText
+                    <DsIcon
+                      name="receipt-text"
                       className="size-4 shrink-0 text-primary"
                       aria-hidden="true"
                     />
@@ -411,7 +403,11 @@ export function OrderEditor({ orderId }: { orderId?: string }) {
                   </span>
                   <span className="flex shrink-0 items-center gap-1 text-xs text-muted-foreground">
                     <Trans>收起</Trans>
-                    <ChevronDown className="size-4" aria-hidden="true" />
+                    <DsIcon
+                      name="chevron-down"
+                      className="size-4"
+                      aria-hidden="true"
+                    />
                   </span>
                 </Button>
               </CollapsibleTrigger>
@@ -436,7 +432,11 @@ export function OrderEditor({ orderId }: { orderId?: string }) {
                       disabled={saving}
                       onClick={() => void removeOrder()}
                     >
-                      <Trash2 className="size-4" aria-hidden="true" />
+                      <DsIcon
+                        name="trash-2"
+                        className="size-4"
+                        aria-hidden="true"
+                      />
                       <Trans>删除这条记录</Trans>
                     </Button>
                   </section>
@@ -456,7 +456,11 @@ export function OrderEditor({ orderId }: { orderId?: string }) {
                   className="h-auto min-h-11 min-w-0 justify-start gap-2 rounded-lg px-1 py-1 text-left"
                 >
                   <span className="relative flex size-10 shrink-0 items-center justify-center rounded-full bg-primary/10 text-primary">
-                    <ShoppingBasket className="size-5" aria-hidden="true" />
+                    <DsIcon
+                      name="shopping-basket"
+                      className="size-5"
+                      aria-hidden="true"
+                    />
                     {itemCount > 0 ? (
                       <span className="absolute -top-1 -right-1 min-w-4 rounded-full bg-primary px-1 text-center text-[10px] leading-4 tabular-nums text-primary-foreground">
                         {itemCount}
@@ -474,7 +478,8 @@ export function OrderEditor({ orderId }: { orderId?: string }) {
                       <Trans>这一笔</Trans>
                     </span>
                   </span>
-                  <ChevronDown
+                  <DsIcon
+                    name="chevron-down"
                     className="size-4 shrink-0 rotate-180 transition-transform duration-200 [[data-state=open]_&]:rotate-0 motion-reduce:transition-none"
                     aria-hidden="true"
                   />
@@ -488,14 +493,19 @@ export function OrderEditor({ orderId }: { orderId?: string }) {
                 onClick={() => void save()}
               >
                 {saving ? (
-                  <LoaderCircle
+                  <DsIcon
+                    name="loader-circle"
                     className="size-3.5 animate-spin motion-reduce:animate-none"
                     aria-hidden="true"
                   />
                 ) : done ? (
-                  <CheckCircle2 className="size-3.5" aria-hidden="true" />
+                  <DsIcon
+                    name="circle-check"
+                    className="size-3.5"
+                    aria-hidden="true"
+                  />
                 ) : (
-                  <Save className="size-3.5" aria-hidden="true" />
+                  <DsIcon name="save" className="size-3.5" aria-hidden="true" />
                 )}
                 {saving
                   ? t`保存中…`

@@ -1,7 +1,6 @@
 import { Button, DsIcon } from "@landing-page/design-system";
 import { cn } from "@landing-page/utils";
 import { Trans, useLingui } from "@lingui/react/macro";
-import { Minus, Trash2 } from "lucide-react";
 import type { ComponentProps } from "react";
 import { summarizeCalories } from "@/lib/bbq/calories";
 import { formatYuan, lineCents } from "@/lib/bbq/money";
@@ -77,9 +76,13 @@ export function OrderLines({
                 onClick={() => changeQuantity(line.key, -1)}
               >
                 {line.quantity === 1 ? (
-                  <Trash2 className="size-4" aria-hidden="true" />
+                  <DsIcon
+                    name="trash-2"
+                    className="size-4"
+                    aria-hidden="true"
+                  />
                 ) : (
-                  <Minus className="size-4" aria-hidden="true" />
+                  <DsIcon name="minus" className="size-4" aria-hidden="true" />
                 )}
               </QuantityControl>
               <span className="min-w-6 text-center text-sm font-medium tabular-nums">

@@ -1,6 +1,5 @@
 import { Button, DsIcon } from "@landing-page/design-system";
 import { msg } from "@lingui/core/macro";
-import { BookOpen, Quote, ScanText } from "lucide-react";
 import type { Metadata } from "next";
 import { Link } from "@/components/link/link";
 import { getI18nInstance, type PageLangParam } from "@/lib/i18n/appRouterI18n";
@@ -46,10 +45,7 @@ export default async function KnowledgePage({ params }: PageLangParam) {
 
             <header className="flex flex-col items-start gap-5">
               <span className="inline-flex items-center gap-2 rounded-full border border-border/70 bg-card/70 px-3 py-1 text-xs font-medium text-muted-foreground">
-                <BookOpen
-                  className="size-3.5 text-primary"
-                  aria-hidden="true"
-                />
+                <DsIcon name="book-open" size="sm" className="text-primary" />
                 {i18n._(msg`Docs`)}
               </span>
               <h1 className="text-4xl font-semibold leading-tight text-foreground sm:text-5xl">
@@ -78,7 +74,7 @@ export default async function KnowledgePage({ params }: PageLangParam) {
                 </p>
               </article>
               <article className="space-y-3">
-                <Quote className="size-5 text-primary" aria-hidden="true" />
+                <DsIcon name="quote" size="lg" className="text-primary" />
                 <h2 className="text-base font-medium">
                   {i18n._(msg`Keep the passages that matter`)}
                 </h2>
@@ -89,7 +85,7 @@ export default async function KnowledgePage({ params }: PageLangParam) {
                 </p>
               </article>
               <article className="space-y-3">
-                <ScanText className="size-5 text-primary" aria-hidden="true" />
+                <DsIcon name="scan-text" size="lg" className="text-primary" />
                 <h2 className="text-base font-medium">
                   {i18n._(msg`Find every quote in context`)}
                 </h2>

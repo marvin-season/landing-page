@@ -2,7 +2,6 @@ import "server-only";
 
 import { DsIcon } from "@landing-page/design-system";
 import { Trans } from "@lingui/react/macro";
-import { Sparkles } from "lucide-react";
 import { Link } from "@/components/link/link";
 import { defaultHomeProfile, navLinks } from "../_services/home-data";
 import type { HomeNavCardItem } from "../_types";
@@ -28,7 +27,7 @@ export function HomeContainer() {
     <HomeView
       hero={{
         eyebrowIcon: (
-          <Sparkles className="size-3.5 text-primary" aria-hidden="true" />
+          <DsIcon name="sparkles" size="sm" className="text-primary" />
         ),
         eyebrow: defaultHomeProfile.eyebrow,
         name: defaultHomeProfile.name,

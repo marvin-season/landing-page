@@ -1,7 +1,6 @@
 import { Button, DsIcon, Switch } from "@landing-page/design-system";
 import { cn } from "@landing-page/utils";
 import { Trans, useLingui } from "@lingui/react/macro";
-import { ChevronDown, LoaderCircle, Pencil, Save, Trash2 } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { bbqStore } from "@/lib/bbq/idb-store";
 import { centsToYuanInput, parseYuanToCents } from "@/lib/bbq/money";
@@ -229,7 +228,7 @@ export function DishRow({
                 onClick={cancelEditing}
               >
                 <Trans>收起</Trans>
-                <ChevronDown data-icon="inline-end" />
+                <DsIcon name="chevron-down" data-icon="inline-end" />
               </Button>
               <Button
                 type="button"
@@ -241,9 +240,12 @@ export function DishRow({
                 onClick={() => void remove()}
               >
                 {pending === "delete" ? (
-                  <LoaderCircle className="animate-spin motion-reduce:animate-none" />
+                  <DsIcon
+                    name="loader-circle"
+                    className="animate-spin motion-reduce:animate-none"
+                  />
                 ) : (
-                  <Trash2 strokeWidth={1.5} fill="none" />
+                  <DsIcon name="trash-2" strokeWidth={1.5} fill="none" />
                 )}
               </Button>
             </>
@@ -259,7 +261,7 @@ export function DishRow({
                 title={t`编辑`}
                 onClick={() => setEditing(true)}
               >
-                <Pencil strokeWidth={1.5} fill="none" />
+                <DsIcon name="pencil" strokeWidth={1.5} fill="none" />
               </Button>
               {!managing ? (
                 <Button
@@ -317,12 +319,17 @@ export function DishRow({
           onClick={() => void commit()}
         >
           {pending === "save" ? (
-            <LoaderCircle
+            <DsIcon
+              name="loader-circle"
               className="size-3.5 shrink-0 animate-spin motion-reduce:animate-none"
               aria-hidden="true"
             />
           ) : (
-            <Save className="size-3.5 shrink-0" aria-hidden="true" />
+            <DsIcon
+              name="save"
+              className="size-3.5 shrink-0"
+              aria-hidden="true"
+            />
           )}
           <span className="min-w-0 wrap-anywhere">
             {pending === "save" ? t`保存中…` : isNew ? t`添加项目` : t`完成`}

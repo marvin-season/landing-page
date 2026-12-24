@@ -6,16 +6,17 @@ import {
   DropdownMenuRadioGroup,
   DropdownMenuRadioItem,
   DropdownMenuTrigger,
+  DsIcon,
+  type DsIconName,
 } from "@landing-page/design-system";
-import { Monitor, Moon, Sun } from "lucide-react";
 import { useEffect, useState } from "react";
 import { type Theme, themeNames, useTheme } from "@/hooks/use-theme";
 
-const themeIcons = {
-  light: Sun,
-  dark: Moon,
-  system: Monitor,
-} as const;
+const themeIcons: Record<Theme, DsIconName> = {
+  light: "sun",
+  dark: "moon",
+  system: "monitor",
+};
 
 const themeShortNames: Record<Theme, string> = {
   light: "Light",
@@ -53,15 +54,12 @@ export function ThemePicker({
           value={mounted ? theme : undefined}
           onValueChange={(value) => setTheme(value as Theme)}
         >
-          {themes.map((themeValue) => {
-            const Icon = themeIcons[themeValue];
-            return (
-              <DropdownMenuRadioItem key={themeValue} value={themeValue}>
-                <Icon className="size-4" aria-hidden />
-                {themeNames[themeValue]}
-              </DropdownMenuRadioItem>
-            );
-          })}
+          {themes.map((themeValue) => (
+            <DropdownMenuRadioItem key={themeValue} value={themeValue}>
+              <DsIcon name={themeIcons[themeValue]} size="md" />
+              {themeNames[themeValue]}
+            </DropdownMenuRadioItem>
+          ))}
         </DropdownMenuRadioGroup>
       </DropdownMenuContent>
     </DropdownMenu>

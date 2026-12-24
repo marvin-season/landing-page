@@ -2,7 +2,6 @@
 
 import { Button, DsIcon } from "@landing-page/design-system";
 import { Trans, useLingui } from "@lingui/react/macro";
-import { FolderOpen, Loader2, Replace, Upload, X } from "lucide-react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { useCallback, useRef, useState } from "react";
 import { DocumentChat } from "./document/chat";
@@ -120,7 +119,7 @@ export function KnowledgeWorkspace() {
       <div className="mb-4 flex flex-wrap items-center justify-between gap-3 shrink-0">
         <div className="flex min-w-0 items-center gap-3">
           <span className="flex size-9 shrink-0 items-center justify-center rounded-xl border border-border/60 bg-card/70">
-            <FolderOpen className="size-4 text-primary" />
+            <DsIcon name="folder-open" size="md" className="text-primary" />
           </span>
           <div className="min-w-0">
             <h2 className="text-sm font-medium">
@@ -149,7 +148,7 @@ export function KnowledgeWorkspace() {
               onClick={() => inputRef.current?.click()}
               disabled={reading}
             >
-              <Replace className="size-3.5" />
+              <DsIcon name="replace" size="sm" />
               <Trans>Replace</Trans>
             </Button>
             <Button
@@ -160,7 +159,7 @@ export function KnowledgeWorkspace() {
               aria-label={t`Remove document`}
               onClick={removeDocument}
             >
-              <X className="size-4" />
+              <DsIcon name="x" size="md" />
             </Button>
           </div>
         ) : null}
@@ -211,9 +210,12 @@ export function KnowledgeWorkspace() {
             >
               <span className="mb-6 flex size-14 items-center justify-center rounded-2xl border border-primary/10 bg-primary/5 text-primary transition-transform duration-300 group-hover:-translate-y-1 motion-reduce:transform-none motion-reduce:transition-none">
                 {reading ? (
-                  <Loader2 className="size-6 animate-spin motion-reduce:animate-none" />
+                  <DsIcon
+                    name="loader-circle"
+                    className="size-6 animate-spin motion-reduce:animate-none"
+                  />
                 ) : (
-                  <Upload className="size-6" />
+                  <DsIcon name="upload" className="size-6" />
                 )}
               </span>
               <span className="text-xl font-medium">
@@ -271,7 +273,7 @@ export function KnowledgeWorkspace() {
       {dragging ? (
         <div className="pointer-events-none absolute inset-0 z-30 flex items-center justify-center rounded-2xl border-2 border-dashed border-primary bg-background/90 backdrop-blur-sm">
           <p className="flex items-center gap-3 text-sm font-medium text-primary">
-            <Upload className="size-5" />
+            <DsIcon name="upload" size="lg" />
             <Trans>Drop to open this document</Trans>
           </p>
         </div>
@@ -281,7 +283,11 @@ export function KnowledgeWorkspace() {
           className="mt-3 flex items-center gap-2 text-xs text-muted-foreground shrink-0"
           role="status"
         >
-          <Loader2 className="size-3.5 animate-spin motion-reduce:animate-none" />
+          <DsIcon
+            name="loader-circle"
+            size="sm"
+            className="animate-spin motion-reduce:animate-none"
+          />
           <Trans>Reading document…</Trans>
         </p>
       ) : null}

@@ -1,7 +1,6 @@
 "use client";
 
 import { cn } from "@landing-page/utils";
-import { ChevronLeft, ChevronRight } from "lucide-react";
 import { type ReactNode, useState } from "react";
 import { Button } from "./button";
 import {
@@ -10,6 +9,7 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "./dropdown-menu";
+import { DsIcon } from "./icons/ds-icon";
 import { getPaginationItems } from "./pagination-items";
 
 export function Pagination({
@@ -68,7 +68,7 @@ export function Pagination({
         disabled={disabled || current <= 1}
         onClick={() => select(current - 1)}
       >
-        <ChevronLeft />
+        <DsIcon name="chevron-left" size="md" />
       </Button>
       {items.map((item) =>
         item.type === "ellipsis" ? (
@@ -112,7 +112,7 @@ export function Pagination({
         disabled={disabled || current >= count}
         onClick={() => select(current + 1)}
       >
-        <ChevronRight />
+        <DsIcon name="chevron-right" size="md" />
       </Button>
     </nav>
   );

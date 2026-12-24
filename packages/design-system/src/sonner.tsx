@@ -1,14 +1,8 @@
 "use client";
 
-import {
-  CircleCheckIcon,
-  InfoIcon,
-  Loader2Icon,
-  OctagonXIcon,
-  TriangleAlertIcon,
-} from "lucide-react";
 import type { CSSProperties } from "react";
 import { Toaster as Sonner, type ToasterProps } from "sonner";
+import { DsIcon } from "./icons/ds-icon";
 
 // shadcn/ui Sonner, with theme supplied by the app to keep this package portable.
 export function Toaster(props: ToasterProps) {
@@ -16,11 +10,13 @@ export function Toaster(props: ToasterProps) {
     <Sonner
       className="toaster group"
       icons={{
-        success: <CircleCheckIcon className="size-4" />,
-        info: <InfoIcon className="size-4" />,
-        warning: <TriangleAlertIcon className="size-4" />,
-        error: <OctagonXIcon className="size-4" />,
-        loading: <Loader2Icon className="size-4 animate-spin" />,
+        success: <DsIcon name="circle-check" size="md" />,
+        info: <DsIcon name="info" size="md" />,
+        warning: <DsIcon name="triangle-alert" size="md" />,
+        error: <DsIcon name="octagon-x" size="md" />,
+        loading: (
+          <DsIcon name="loader-circle" size="md" className="animate-spin" />
+        ),
       }}
       style={
         {

@@ -1,7 +1,7 @@
 "use client";
 
+import { DsIcon } from "@landing-page/design-system";
 import { Trans, useLingui } from "@lingui/react/macro";
-import { ArrowUp, ChevronDown } from "lucide-react";
 import {
   motion,
   useMotionValueEvent,
@@ -110,7 +110,11 @@ export function KnowledgeScenes({ overview }: { overview: ReactNode }) {
                             }
                       }
                     >
-                      <ChevronDown className="size-5" strokeWidth={2.25} />
+                      <DsIcon
+                        name="chevron-down"
+                        size="lg"
+                        strokeWidth={2.25}
+                      />
                     </motion.span>
                   ))}
                 </span>
@@ -139,7 +143,7 @@ export function KnowledgeScenes({ overview }: { overview: ReactNode }) {
             onClick={() => scrollToScene(false)}
             className="inline-flex h-9 w-fit shrink-0 items-center gap-2 pr-12 text-xs text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring sm:h-10"
           >
-            <ArrowUp className="size-3.5" aria-hidden="true" />
+            <DsIcon name="arrow-up" size="sm" />
             <Trans>Back to overview</Trans>
           </button>
           <KnowledgeWorkspace />

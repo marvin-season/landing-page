@@ -1,5 +1,5 @@
+import { DsIcon } from "@landing-page/design-system";
 import { cn } from "@landing-page/utils";
-import { Bot, User } from "lucide-react";
 import type { ReactNode } from "react";
 
 type ChatMessageRole = "user" | "assistant";
@@ -19,14 +19,14 @@ const ROLE_STYLES: Record<
       "max-w-[85%] rounded-2xl bg-muted px-4 py-3 text-sm leading-relaxed",
     avatar:
       "flex size-8 shrink-0 items-center justify-center rounded-full bg-muted text-muted-foreground",
-    icon: <User className="size-4" />,
+    icon: <DsIcon name="user" size="md" />,
   },
   assistant: {
     row: "",
     bubble: "min-w-0 max-w-[85%] text-sm leading-relaxed",
     avatar:
       "flex size-8 shrink-0 items-center justify-center rounded-full bg-muted text-muted-foreground",
-    icon: <Bot className="size-4" />,
+    icon: <DsIcon name="bot" size="md" />,
   },
 };
 

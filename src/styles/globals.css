@@ -89,14 +89,21 @@
   --color-ds-button-outline-border: var(--border);
   --color-ds-button-outline-fg: var(--foreground);
   --radius-ds-button: var(--ds-button-radius, 9999px);
+  --spacing-ds-button-h: var(--ds-button-height, 2.5rem);
+  --spacing-ds-button-px: var(--ds-button-px, 1.5rem);
+  --text-ds-button: var(--ds-button-font-size, 0.875rem);
 
   --color-ds-input-bg: transparent;
   --color-ds-input-border: var(--input);
   --radius-ds-input: var(--ds-input-radius, 0.375rem);
+  --spacing-ds-input-h: var(--ds-input-height, 2.25rem);
+  --spacing-ds-input-px: var(--ds-input-px, 0.75rem);
 
   --color-ds-select-bg: transparent;
   --color-ds-select-border: var(--input);
   --radius-ds-select: var(--ds-select-radius, 0.375rem);
+  --spacing-ds-select-h: var(--ds-select-height, 2.25rem);
+  --spacing-ds-select-px: var(--ds-select-px, 0.75rem);
 
   --color-ds-switch-on: var(--ds-switch-on-bg, var(--primary));
   --color-ds-switch-off: var(--input);
@@ -104,6 +111,7 @@
   --color-ds-card-bg: var(--card);
   --color-ds-card-border: var(--border);
   --radius-ds-card: var(--ds-card-radius, 0.75rem);
+  --spacing-ds-card-p: var(--ds-card-padding, 1.5rem);
 
   --color-ds-textarea-bg: color-mix(in oklch, var(--muted) 40%, transparent);
   --color-ds-textarea-border: var(--border);

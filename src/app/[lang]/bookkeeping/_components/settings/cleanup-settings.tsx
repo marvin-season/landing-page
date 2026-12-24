@@ -4,9 +4,9 @@ import {
   CollapsibleContent,
   CollapsibleTitle,
   CollapsibleTrigger,
+  DsIcon,
 } from "@landing-page/design-system";
 import { Trans, useLingui } from "@lingui/react/macro";
-import { LoaderCircle, Trash2 } from "lucide-react";
 import { isValidCleanupRange } from "@/lib/bbq/cleanup";
 import type { SettingsData } from "../../_hooks/use-settings-data";
 import {
@@ -49,7 +49,7 @@ export function CleanupSettings({
   return (
     <Collapsible open={open} onOpenChange={onOpenChange} variant="card">
       <CollapsibleTrigger variant="flush">
-        <Trash2 data-icon="inline-start" aria-hidden="true" />
+        <DsIcon name="trash-2" data-icon="inline-start" aria-hidden="true" />
         <CollapsibleTitle>
           <Trans>清理瘦身</Trans>
         </CollapsibleTitle>
@@ -129,12 +129,13 @@ export function CleanupSettings({
             onClick={() => void cleanup()}
           >
             {task === "cleanup" ? (
-              <LoaderCircle
+              <DsIcon
+                name="loader-circle"
                 className="size-4 animate-spin motion-reduce:animate-none"
                 aria-hidden="true"
               />
             ) : (
-              <Trash2 className="size-4" aria-hidden="true" />
+              <DsIcon name="trash-2" className="size-4" aria-hidden="true" />
             )}
             {task === "cleanup" ? t`清理中…` : t`清理所选范围`}
           </SettingsAction>
