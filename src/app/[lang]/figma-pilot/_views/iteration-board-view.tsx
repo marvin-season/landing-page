@@ -10,6 +10,7 @@ import {
   CardDescription,
   CardHeader,
   CardTitle,
+  DsIcon,
   Input,
   Progress,
   Select,
@@ -20,14 +21,6 @@ import {
   Switch,
   Tag,
 } from "@landing-page/design-system";
-import {
-  AlertCircle,
-  ArrowUpRight,
-  Layers,
-  Plus,
-  RefreshCw,
-  Search,
-} from "lucide-react";
 import type {
   IterationBoardViewProps,
   IterationStage,
@@ -89,7 +82,7 @@ export function IterationBoardView({
         <header className="flex flex-col gap-4 border-b border-border pb-6 sm:flex-row sm:items-end sm:justify-between">
           <div className="flex flex-col gap-1.5">
             <div className="flex items-center gap-2 text-xs text-muted-foreground">
-              <Layers className="size-3.5 text-primary" />
+              <DsIcon name="layers" size="sm" className="text-primary" />
               <span>Figma-Driven UI Pilot · _views / _containers 物理隔离</span>
             </div>
             <h1 className="text-2xl font-semibold tracking-tight text-foreground">
@@ -108,7 +101,7 @@ export function IterationBoardView({
             className="shrink-0"
             onClick={onOpenCreate}
           >
-            <Plus className="size-4" />
+            <DsIcon name="plus" size="md" />
             <span>新建试点任务</span>
           </Button>
         </header>
@@ -174,7 +167,11 @@ export function IterationBoardView({
 
         <section className="flex flex-col gap-3 sm:flex-row sm:items-center">
           <div className="relative flex-1">
-            <Search className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground" />
+            <DsIcon
+              name="search"
+              size="md"
+              className="pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 text-muted-foreground"
+            />
             <Input
               className="pl-9"
               placeholder="搜索任务编号、名称、模块或负责人..."
@@ -240,7 +237,11 @@ export function IterationBoardView({
                 <Alert className="border-destructive/40">
                   <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
                     <div className="flex items-start gap-2.5">
-                      <AlertCircle className="mt-0.5 size-4 shrink-0 text-destructive" />
+                      <DsIcon
+                        name="alert-circle"
+                        size="md"
+                        className="mt-0.5 text-destructive"
+                      />
                       <div>
                         <AlertTitle>数据加载异常</AlertTitle>
                         <AlertDescription>{errorMessage}</AlertDescription>
@@ -252,7 +253,7 @@ export function IterationBoardView({
                       className="shrink-0"
                       onClick={onRetry}
                     >
-                      <RefreshCw className="size-3.5" />
+                      <DsIcon name="refresh-cw" size="sm" />
                       <span>重新加载</span>
                     </Button>
                   </div>
@@ -323,7 +324,7 @@ export function IterationBoardView({
                         onClick={() => onSelectTask(item.id)}
                       >
                         <span>查看详情</span>
-                        <ArrowUpRight className="size-3.5" />
+                        <DsIcon name="arrow-up-right" size="sm" />
                       </Button>
                     </div>
                   </div>

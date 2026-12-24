@@ -51,6 +51,8 @@ export {
   DropdownMenuTrigger,
 } from "./dropdown-menu";
 export { HoverCard, HoverCardContent, HoverCardTrigger } from "./hover-card";
+export { DsIcon, type DsIconProps } from "./icons/ds-icon";
+export { DS_ICON_NAMES, type DsIconName } from "./icons/icons.generated";
 export { Input } from "./input";
 export {
   Layout,

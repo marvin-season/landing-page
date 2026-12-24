@@ -10,6 +10,11 @@ import {
   type SyncManifest,
 } from "../../../../scripts/pull-figma-ds";
 import {
+  collectIconNodesFromArea,
+  compileIconsModule,
+  sanitizeFigmaSvg,
+} from "../../../../scripts/sync-figma-icons";
+import {
   compileFigmaTokensCss,
   type FigmaTokensSchema,
   resolveTokenValue,
@@ -64,6 +69,7 @@ describe("Figma pilot UI boundary gate", () => {
     const badSource = [
       'import { useIterationBoard } from "../_hooks/use-iteration-board";',
       'import { useRouter } from "next/navigation";',
+      'import { Search } from "lucide-react";',
       'const res = fetch("/api/tasks");',
       'const el = <button className="bg-[#ff0000] p-[13px]">Save</button>;',
     ].join("\n");
@@ -76,6 +82,7 @@ describe("Figma pilot UI boundary gate", () => {
     assert.ok(rules.has("no-hardcoded-color"));
     assert.ok(rules.has("no-arbitrary-px"));
     assert.ok(rules.has("use-design-system-controls"));
+    assert.ok(violations.some((item) => item.message.includes("<DsIcon />")));
   });
 
   it("passes clean design-system presentational views", () => {
@@ -242,5 +249,63 @@ describe("Single-frame Figma prototype pull and diff", () => {
       restyledDiff.find((item) => item.slug === "input")?.status,
       "unchanged",
     );
+  });
+});
+
+describe("Figma icon sync compiler", () => {
+  it("strips fixed dimensions and normalizes monochrome stroke/fill to currentColor", () => {
+    const raw =
+      '<svg width="24" height="24" viewBox="0 0 24 24" fill="none"><path d="M5 12h14" stroke="#181715" stroke-width="2" stroke-linecap="round"/></svg>';
+    const clean = sanitizeFigmaSvg(raw);
+
+    assert.doesNotMatch(clean, /<svg\b[^>]*\swidth=/);
+    assert.doesNotMatch(clean, /<svg\b[^>]*\sheight=/);
+    assert.match(clean, /stroke="currentColor"/);
+    assert.match(clean, /fill="none"/);
+  });
+
+  it("preserves original colors for multicolor icons", () => {
+    const raw =
+      '<svg width="24" height="24" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="#2f54eb"/></svg>';
+    const clean = sanitizeFigmaSvg(raw, { multicolor: true });
+
+    assert.match(clean, /fill="#2f54eb"/);
+  });
+
+  it("compiles SVGs to JSX definitions and collects icon nodes from a Figma Icons area", () => {
+    const code = compileIconsModule([
+      {
+        slug: "plus",
+        svg: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14" stroke-linejoin="round" /></svg>',
+      },
+    ]);
+
+    assert.match(
+      code,
+      /export const DS_ICON_NAMES = \[\n {2}"plus",\n\] as const;/,
+    );
+    assert.match(code, /strokeWidth: "2"/);
+    assert.match(code, /strokeLinejoin="round"/);
+
+    const iconsArea: FigmaRawNode = {
+      id: "2:0",
+      name: "Icons",
+      type: "FRAME",
+      children: [
+        { id: "2:1", name: "Icon/Search", type: "COMPONENT" },
+        { id: "2:2", name: "color/BrandLogo", type: "COMPONENT" },
+      ],
+    };
+
+    const collected = collectIconNodesFromArea(iconsArea);
+    assert.deepEqual(collected, [
+      { name: "Icon/Search", slug: "search", nodeId: "2:1", multicolor: false },
+      {
+        name: "color/BrandLogo",
+        slug: "brand-logo",
+        nodeId: "2:2",
+        multicolor: true,
+      },
+    ]);
   });
 });

@@ -2,6 +2,7 @@
 
 import {
   Button,
+  DsIcon,
   Progress,
   Sheet,
   SheetContent,
@@ -11,7 +12,6 @@ import {
   SheetTitle,
   Tag,
 } from "@landing-page/design-system";
-import { ArrowRight, ExternalLink } from "lucide-react";
 import type { IterationStage, IterationTask } from "../_types";
 
 interface IterationDetailSheetProps {
@@ -94,7 +94,7 @@ export function IterationDetailSheet({
                     className="inline-flex items-start gap-1.5 text-primary hover:underline"
                   >
                     <span>{task.figmaNodeUrl}</span>
-                    <ExternalLink className="mt-0.5 size-3.5 shrink-0" />
+                    <DsIcon name="external-link" size="sm" className="mt-0.5" />
                   </a>
                 </div>
               </section>
@@ -124,7 +124,7 @@ export function IterationDetailSheet({
                   onClick={() => onAdvanceStage(task.id)}
                 >
                   <span>{isAdvancing ? "状态更新中..." : nextLabel}</span>
-                  <ArrowRight className="size-4" />
+                  <DsIcon name="arrow-right" size="md" />
                 </Button>
               ) : (
                 <Button

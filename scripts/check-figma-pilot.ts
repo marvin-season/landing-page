@@ -1,6 +1,7 @@
 import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { dirname, relative, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
+import { syncFigmaIcons } from "./sync-figma-icons";
 import { syncFigmaTokens } from "./sync-figma-tokens";
 
 export interface PilotViolation {
@@ -21,6 +22,12 @@ const FORBIDDEN_IMPORT_PATTERNS: Array<{ pattern: RegExp; reason: string }> = [
       /from\s+["'](?:next\/navigation|@\/lib\/trpc|@tanstack\/react-query|axios)["']/,
     reason:
       "Views must receive data and navigation callbacks via props instead of importing routing or data clients.",
+  },
+  {
+    pattern:
+      /from\s+["'](?:lucide-react|@heroicons\/|react-icons(?:\/)?)[^"']*["']/,
+    reason:
+      "Views must use <DsIcon /> from @landing-page/design-system (synced from Figma Icons) instead of third-party icon libraries.",
   },
 ];
 
@@ -128,6 +135,17 @@ if (process.argv[1] && resolve(process.argv[1]) === currentFile) {
       rule: "figma-tokens-in-sync",
       message:
         "Generated Figma CSS is out of sync with packages/design-system/figma/tokens.json. Run `nr figma:sync-tokens`.",
+    });
+  }
+
+  const iconStatus = syncFigmaIcons({ checkOnly: true });
+  if (iconStatus.changed) {
+    violations.push({
+      file: "packages/design-system/src/icons/icons.generated.tsx",
+      line: 1,
+      rule: "figma-icons-in-sync",
+      message:
+        "Generated Figma Icons module is out of sync with packages/design-system/figma/icons/*.svg. Run `nr figma:sync-icons`.",
     });
   }
 

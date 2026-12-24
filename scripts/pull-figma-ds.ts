@@ -2,6 +2,7 @@ import { createHash } from "node:crypto";
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, relative, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
+import { pullIconsFromFigmaArea } from "./sync-figma-icons";
 import {
   DEFAULT_TOKENS_PATH,
   type FigmaTokensSchema,
@@ -633,6 +634,22 @@ async function main() {
     syncFigmaTokens();
     console.log(
       "[figma:pull] Synced Tokens area -> tokens.json -> figma-pilot.generated.css",
+    );
+  }
+
+  const iconsArea = masterFrame.children?.find(
+    (child) =>
+      child.visible !== false && /^(?:DS\/)?icons?$/i.test(child.name.trim()),
+  );
+  const figmaToken = process.env.FIGMA_TOKEN?.trim();
+  if (iconsArea && !fixturePath && figmaToken) {
+    const iconSummary = await pullIconsFromFigmaArea({
+      token: figmaToken,
+      fileKey,
+      iconsArea,
+    });
+    console.log(
+      `[figma:pull] Synced Icons area (${iconSummary.total} icon(s): +${iconSummary.added.length} ~${iconSummary.modified.length} -${iconSummary.removed.length}) -> icons.generated.tsx`,
     );
   }
 

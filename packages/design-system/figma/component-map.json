@@ -139,6 +139,18 @@
       "sourceFile": "packages/design-system/src/alert.tsx",
       "importPath": "@landing-page/design-system",
       "subcomponents": ["AlertTitle", "AlertDescription"]
+    },
+    {
+      "figmaName": "DS/Icons",
+      "aliases": ["Icons", "icons", "Icon", "icon"],
+      "exportName": "DsIcon",
+      "sourceFile": "packages/design-system/src/icons/ds-icon.tsx",
+      "importPath": "@landing-page/design-system",
+      "props": {
+        "name": "DsIconName (auto-generated from packages/design-system/figma/icons/*.svg)",
+        "size": ["xs", "sm", "md", "lg"]
+      },
+      "example": "<DsIcon name=\"search\" size=\"md\" />"
     }
   ]
 }
