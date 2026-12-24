@@ -1,7 +1,10 @@
 import { existsSync, readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { DS_ICON_NAMES } from "@landing-page/design-system";
-import type { SyncManifest } from "../../../../../scripts/pull-figma-ds";
+import type {
+  SyncManifest,
+  VariantContractsManifest,
+} from "../../../../../scripts/pull-figma-ds";
 import type { IconManifest } from "../../../../../scripts/sync-figma-icons";
 import {
   type FigmaTokensSchema,
@@ -224,6 +227,9 @@ export function loadDesignSystemCatalog(
   const iconManifest = readJsonIfExists<IconManifest>(
     resolve(figmaDir, "icons/manifest.json"),
   );
+  const variantsManifest = readJsonIfExists<VariantContractsManifest>(
+    resolve(figmaDir, "variants.json"),
+  );
 
   const fileKey = syncManifest?.fileKey ?? null;
   const prototypeFrameId = syncManifest?.prototypeFrameId ?? null;
@@ -238,6 +244,7 @@ export function loadDesignSystemCatalog(
     const matched = spec.slugs
       .map((slug) => syncedBySlug.get(slug))
       .find((entry) => entry && entry.status !== "removed");
+    const variantContract = variantsManifest?.components[spec.exportName];
 
     return {
       id: spec.id,
@@ -251,6 +258,8 @@ export function loadDesignSystemCatalog(
         matched && matched.status !== "removed" ? matched.status : "unlinked",
       nodeId: matched?.nodeId ?? null,
       figmaNodeUrl: buildFigmaNodeUrl(fileKey, matched?.nodeId ?? null),
+      variantCount: variantContract?.variantCount ?? null,
+      variantAxes: variantContract?.axes ?? null,
     };
   });
 

@@ -60,6 +60,14 @@ export const navLinks: HomeNavLinkData[] = [
     iconSlot: <DsIcon name="book-open" size="md" />,
   },
   {
+    href: "/figma-pilot",
+    analyticsId: "figma_pilot",
+    title: "Design System",
+    description: "Figma 驱动的语义色板、72 个矢量图标与 17 个基础组件实时预览",
+    badge: "DS",
+    iconSlot: <DsIcon name="layers" size="md" />,
+  },
+  {
     href: "/bookkeeping",
     analyticsId: "bookkeeping",
     title: <Trans>记露</Trans>,

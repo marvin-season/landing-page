@@ -1,5 +1,5 @@
 /* AUTO-GENERATED FILE — DO NOT EDIT MANUALLY. */
-/* Source: packages/design-system/figma/tokens.json (v2.0.0) */
+/* Source: packages/design-system/figma/tokens.json (v2.1.0) */
 /* Run `nr figma:sync-tokens` to regenerate after updating Figma Variables. */
 
 :root,
@@ -20,16 +20,16 @@
   --accent-foreground: #10239e;
   --input: #d4cfc4;
   --ring: #2f54eb;
-  --ds-button-bg: #ff383c;
-  --ds-button-fg: #ffffff;
+  --ds-button-bg: var(--primary);
+  --ds-button-fg: var(--primary-foreground);
   --ds-button-radius: 999px;
   --ds-input-radius: 6px;
   --ds-select-radius: 6px;
-  --ds-switch-on-bg: #1d39c4;
+  --ds-switch-on-bg: var(--primary);
   --ds-card-radius: 12px;
   --ds-textarea-radius: 8px;
-  --ds-progress-track: rgba(29, 57, 196, 0.2);
-  --ds-progress-bar: #1d39c4;
+  --ds-progress-track: var(--muted);
+  --ds-progress-bar: var(--primary);
   --ds-alert-radius: 8px;
   --ds-dialog-radius: 8px;
   --ds-button-height: 38px;
@@ -66,16 +66,16 @@
   --accent-foreground: #faf9f6;
   --input: #3a3731;
   --ring: #2f54eb;
-  --ds-button-bg: #ff383c;
-  --ds-button-fg: #ffffff;
+  --ds-button-bg: var(--primary);
+  --ds-button-fg: var(--primary-foreground);
   --ds-button-radius: 999px;
   --ds-input-radius: 6px;
   --ds-select-radius: 6px;
-  --ds-switch-on-bg: #1d39c4;
+  --ds-switch-on-bg: var(--primary);
   --ds-card-radius: 12px;
   --ds-textarea-radius: 8px;
-  --ds-progress-track: rgba(29, 57, 196, 0.2);
-  --ds-progress-bar: #1d39c4;
+  --ds-progress-track: var(--muted);
+  --ds-progress-bar: var(--primary);
   --ds-alert-radius: 8px;
   --ds-dialog-radius: 8px;
   --ds-button-height: 38px;

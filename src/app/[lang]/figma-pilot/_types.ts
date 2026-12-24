@@ -31,6 +31,8 @@ export interface ComponentCatalogItem {
   syncStatus: "added" | "modified" | "unchanged" | "unlinked";
   nodeId: string | null;
   figmaNodeUrl: string | null;
+  variantCount: number | null;
+  variantAxes: Record<string, string[]> | null;
 }
 
 export interface DesignSystemCatalogData {

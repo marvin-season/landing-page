@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import {
+  auditComponentTokensPresetOnly,
   auditDesignSystemVariants,
   auditViewSource,
 } from "../../../../scripts/check-figma-pilot";
@@ -151,6 +152,28 @@ describe("Figma pilot UI boundary gate", () => {
     assert.ok(violations.every((v) => v.rule === "figma-variant-contract"));
     assert.ok(violations.some((v) => v.message.includes('"neon"')));
     assert.ok(violations.some((v) => v.message.includes('"xl"')));
+  });
+
+  it("enforces component color tokens only reference preset semantic color variables", () => {
+    const validSchema: FigmaTokensSchema = {
+      meta: { source: "test", version: "1.0.0", scopeSelector: ":root" },
+      semantic: {
+        light: { primary: "#1d39c4", "ds-button-bg": "var(--primary)" },
+        dark: { primary: "#2f54eb", "ds-button-bg": "var(--primary)" },
+      },
+    };
+    assert.deepEqual(auditComponentTokensPresetOnly(validSchema), []);
+
+    const invalidSchema: FigmaTokensSchema = {
+      meta: { source: "test", version: "1.0.0", scopeSelector: ":root" },
+      semantic: {
+        light: { primary: "#1d39c4", "ds-button-bg": "#ff383c" },
+        dark: { primary: "#2f54eb", "ds-button-bg": "var(--unknown-color)" },
+      },
+    };
+    const violations = auditComponentTokensPresetOnly(invalidSchema);
+    assert.equal(violations.length, 2);
+    assert.ok(violations.every((v) => v.rule === "figma-preset-color-only"));
   });
 });
 

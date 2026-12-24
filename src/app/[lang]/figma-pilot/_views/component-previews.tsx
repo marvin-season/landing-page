@@ -62,38 +62,17 @@ import { useState } from "react";
 
 function ButtonShowcase() {
   return (
-    <div className="flex flex-col gap-5">
-      <div className="flex flex-col gap-2">
-        <span className="text-xs text-muted-foreground">
-          Variants（变体：default / outline / ghost / soft / subtle / text）
-        </span>
-        <div className="flex flex-wrap items-center gap-3">
-          <Button variant="default">Default</Button>
-          <Button variant="outline">Outline</Button>
-          <Button variant="ghost">Ghost</Button>
-          <Button variant="soft">Soft</Button>
-          <Button variant="subtle">Subtle</Button>
-          <Button variant="text">Text</Button>
-        </div>
-      </div>
-
-      <div className="flex flex-col gap-2">
-        <span className="text-xs text-muted-foreground">
-          Sizes & States（尺寸与禁用态：sm / md / lg / icon / disabled）
-        </span>
-        <div className="flex flex-wrap items-center gap-3">
-          <Button size="sm">Small</Button>
-          <Button size="md">Medium</Button>
-          <Button size="lg">Large</Button>
-          <Button size="icon" variant="outline" title="Icon Button">
-            <DsIcon name="plus" size="md" />
-          </Button>
-          <Button disabled>Disabled</Button>
-          <Button variant="outline" disabled>
-            Outline Disabled
-          </Button>
-        </div>
-      </div>
+    <div className="flex flex-wrap items-center gap-3">
+      <Button variant="default">Default</Button>
+      <Button variant="outline">Outline</Button>
+      <Button variant="ghost">Ghost</Button>
+      <Button variant="soft">Soft</Button>
+      <Button variant="subtle">Subtle</Button>
+      <Button variant="text">Text</Button>
+      <Button size="icon" variant="outline" title="Icon Button">
+        <DsIcon name="plus" size="md" />
+      </Button>
+      <Button disabled>Disabled</Button>
     </div>
   );
 }

@@ -395,8 +395,48 @@ export function extractTokensFromArea(tokensNode: FigmaRawNode): {
   return result;
 }
 
+export function resolvePresetColorVar(
+  rawColor: string,
+  presetPalette: Record<string, string>,
+  preferredOrder?: string[],
+): string | null {
+  const target = rawColor.trim().toLowerCase();
+  const keys = preferredOrder
+    ? [
+        ...preferredOrder.filter((k) => k in presetPalette),
+        ...Object.keys(presetPalette).filter(
+          (k) => !preferredOrder.includes(k),
+        ),
+      ]
+    : Object.keys(presetPalette);
+  for (const name of keys) {
+    if (name.startsWith("ds-") || name === "radius") continue;
+    if (presetPalette[name]?.trim().toLowerCase() === target) {
+      return `var(--${name})`;
+    }
+  }
+  return null;
+}
+
+function requirePresetColorVar(
+  label: string,
+  rawColor: string,
+  presetPalette: Record<string, string> | undefined,
+  preferredOrder: string[],
+): string {
+  if (!presetPalette || Object.keys(presetPalette).length === 0) {
+    return rawColor;
+  }
+  const mapped = resolvePresetColorVar(rawColor, presetPalette, preferredOrder);
+  if (mapped) return mapped;
+  throw new Error(
+    `[figma:pull] ${label} "${rawColor}" is not in the preset Colors palette. Bind it to one of the preset Colors Variables in Figma.`,
+  );
+}
+
 export function extractButtonTokensFromSpec(
   buttonSpec: NormalizedFigmaNode,
+  presetPalette?: Record<string, string>,
 ): Record<string, string> {
   const variants =
     buttonSpec.type === "COMPONENT_SET"
@@ -455,9 +495,37 @@ export function extractButtonTokensFromSpec(
     findCombo("default", "md") ?? findCombo("default") ?? variants[0];
   if (defaultVariant) {
     const fills = defaultVariant.style?.fills as string[] | undefined;
-    if (fills?.[0]) tokens["ds-button-bg"] = fills[0];
+    if (fills?.[0]) {
+      tokens["ds-button-bg"] = requirePresetColorVar(
+        "Button default fill",
+        fills[0],
+        presetPalette,
+        [
+          "primary",
+          "destructive",
+          "secondary",
+          "accent",
+          "card",
+          "background",
+          "muted",
+        ],
+      );
+    }
     const textColor = getFirstTextColor(defaultVariant);
-    if (textColor) tokens["ds-button-fg"] = textColor;
+    if (textColor) {
+      tokens["ds-button-fg"] = requirePresetColorVar(
+        "Button default text color",
+        textColor,
+        presetPalette,
+        [
+          "primary-foreground",
+          "foreground",
+          "secondary-foreground",
+          "accent-foreground",
+          "muted-foreground",
+        ],
+      );
+    }
     const radius = defaultVariant.style?.radius as number | undefined;
     if (typeof radius === "number") {
       tokens["ds-button-radius"] = `${radius}px`;
@@ -565,9 +633,10 @@ export function extractVariantContractsFromSnapshots(
 export function extractComponentTokensFromSpec(
   slug: string,
   spec: NormalizedFigmaNode,
+  presetPalette?: Record<string, string>,
 ): Record<string, string> {
   if (slug === "button") {
-    return extractButtonTokensFromSpec(spec);
+    return extractButtonTokensFromSpec(spec, presetPalette);
   }
 
   const variants =
@@ -616,14 +685,35 @@ export function extractComponentTokensFromSpec(
   } else if (slug === "switch") {
     const onVariant = findVariant("on") ?? variants[0];
     const onFill = (onVariant?.style?.fills as string[] | undefined)?.[0];
-    if (onFill) tokens["ds-switch-on-bg"] = onFill;
+    if (onFill) {
+      tokens["ds-switch-on-bg"] = requirePresetColorVar(
+        "Switch active fill",
+        onFill,
+        presetPalette,
+        ["primary", "accent", "destructive"],
+      );
+    }
   } else if (slug === "progress") {
     const base = variants[0];
     const indicator = base?.children?.[0];
     const trackFill = (base?.style?.fills as string[] | undefined)?.[0];
     const barFill = (indicator?.style?.fills as string[] | undefined)?.[0];
-    if (trackFill) tokens["ds-progress-track"] = trackFill;
-    if (barFill) tokens["ds-progress-bar"] = barFill;
+    if (trackFill) {
+      tokens["ds-progress-track"] = requirePresetColorVar(
+        "Progress track fill",
+        trackFill,
+        presetPalette,
+        ["muted", "secondary", "accent", "border"],
+      );
+    }
+    if (barFill) {
+      tokens["ds-progress-bar"] = requirePresetColorVar(
+        "Progress bar fill",
+        barFill,
+        presetPalette,
+        ["primary", "destructive", "accent-foreground"],
+      );
+    }
   }
 
   return tokens;
@@ -646,12 +736,13 @@ export function buildSnapshotsFromMasterFrame(
   };
   let hasTokens = false;
 
-  for (const child of masterFrame.children ?? []) {
-    if (child.visible === false) continue;
-    const cleanName = child.name.trim();
-    const slug = slugifyPrototypeName(cleanName);
-    if (!slug) continue;
+  const visibleChildren = (masterFrame.children ?? []).filter(
+    (child) => child.visible !== false,
+  );
 
+  // Pass 1: Extract preset light/dark color palettes first so component fills resolve strictly against them
+  for (const child of visibleChildren) {
+    const slug = slugifyPrototypeName(child.name.trim());
     if (slug === "tokens" || slug === "light" || slug === "dark") {
       const pulled = extractTokensFromArea(child);
       Object.assign(mergedTokens.light, pulled.light);
@@ -663,9 +754,22 @@ export function buildSnapshotsFromMasterFrame(
         hasTokens = true;
       }
     }
+  }
+
+  const presetLightPalette = { ...mergedTokens.light };
+
+  // Pass 2: Normalize all prototype nodes and extract component tokens mapped to preset color vars
+  for (const child of visibleChildren) {
+    const cleanName = child.name.trim();
+    const slug = slugifyPrototypeName(cleanName);
+    if (!slug) continue;
 
     const spec = normalizePrototypeNode(child);
-    const componentTokens = extractComponentTokensFromSpec(slug, spec);
+    const componentTokens = extractComponentTokensFromSpec(
+      slug,
+      spec,
+      presetLightPalette,
+    );
     if (Object.keys(componentTokens).length > 0) {
       Object.assign(mergedTokens.light, componentTokens);
       Object.assign(mergedTokens.dark, componentTokens);

@@ -7,7 +7,11 @@ import {
   type VariantContractsManifest,
 } from "./pull-figma-ds";
 import { syncFigmaIcons } from "./sync-figma-icons";
-import { syncFigmaTokens } from "./sync-figma-tokens";
+import {
+  DEFAULT_TOKENS_PATH,
+  type FigmaTokensSchema,
+  syncFigmaTokens,
+} from "./sync-figma-tokens";
 
 export interface PilotViolation {
   file: string;
@@ -306,6 +310,10 @@ export function auditDesignSystemVariants(
     for (const [axisName, codeValues] of Object.entries(cvaAxes)) {
       const figmaValues = contract.axes[axisName];
       if (!figmaValues) {
+        // Size scale is defined in Figma Sizing Variables rather than duplicated across all visual variants.
+        if (axisName === "size" && "variant" in contract.axes) {
+          continue;
+        }
         violations.push({
           file: sourceFile,
           line: 1,
@@ -370,6 +378,40 @@ export function auditDesignSystemVariants(
   return violations;
 }
 
+const COMPONENT_COLOR_TOKEN_KEY =
+  /^ds-[a-z0-9-]+(?:-(?:bg|fg|border|track|bar|color))$/;
+
+export function auditComponentTokensPresetOnly(
+  tokensSchema: FigmaTokensSchema,
+  filePath = "packages/design-system/figma/tokens.json",
+): PilotViolation[] {
+  const violations: PilotViolation[] = [];
+
+  for (const mode of ["light", "dark"] as const) {
+    const entries = tokensSchema.semantic[mode];
+    const presetColors = new Set(
+      Object.keys(entries).filter(
+        (key) => !key.startsWith("ds-") && key !== "radius",
+      ),
+    );
+
+    for (const [key, value] of Object.entries(entries)) {
+      if (!COMPONENT_COLOR_TOKEN_KEY.test(key)) continue;
+      const varRef = value.trim().match(/^var\(--([a-z0-9-]+)\)$/);
+      if (!varRef || !presetColors.has(varRef[1])) {
+        violations.push({
+          file: filePath,
+          line: 1,
+          rule: "figma-preset-color-only",
+          message: `Component color token "${key}" (${mode}) = "${value}" must reference one of the preset semantic color variables (e.g. var(--primary)), never a raw color literal.`,
+        });
+      }
+    }
+  }
+
+  return violations;
+}
+
 function collectSourceFiles(dir: string): string[] {
   if (!existsSync(dir)) return [];
   const results: string[] = [];
@@ -421,6 +463,13 @@ if (process.argv[1] && resolve(process.argv[1]) === currentFile) {
       message:
         "Generated Figma CSS is out of sync with packages/design-system/figma/tokens.json. Run `nr figma:sync-tokens`.",
     });
+  }
+
+  if (existsSync(DEFAULT_TOKENS_PATH)) {
+    const tokensSchema = JSON.parse(
+      readFileSync(DEFAULT_TOKENS_PATH, "utf8"),
+    ) as FigmaTokensSchema;
+    violations.push(...auditComponentTokensPresetOnly(tokensSchema));
   }
 
   const iconStatus = syncFigmaIcons({ checkOnly: true });

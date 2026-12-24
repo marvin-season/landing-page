@@ -362,6 +362,17 @@ export function DesignSystemOverviewView({
                         <p className="text-xs text-muted-foreground">
                           {comp.description}
                         </p>
+                        {comp.variantAxes ? (
+                          <div className="mt-1 flex flex-wrap items-center gap-1.5">
+                            {Object.entries(comp.variantAxes).map(
+                              ([axis, values]) => (
+                                <Tag key={axis} size="compact">
+                                  {axis}: {values.join(" | ")}
+                                </Tag>
+                              ),
+                            )}
+                          </div>
+                        ) : null}
                       </div>
 
                       <div className="flex shrink-0 items-center gap-3 text-xs text-muted-foreground">

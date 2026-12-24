@@ -157,9 +157,9 @@ flowchart TB
 ## 8. 质量与工具
 
 - **Biome & Figma 约束门禁**：
-  - `biome.json` 负责全仓 lint / format，并对 `src/app/**/_views/**` 启用 `noRestrictedImports`（禁止直接引入 `lucide-react`、`next/navigation`、tRPC、React Query 等）。
-  - `nr check` 与 `pre-commit`（经 `simple-git-hooks`）同步运行 `scripts/check-figma-pilot.ts`（`nr pilot:check`），强制校验：禁止在 `src/styles/globals.css` 与 `src/styles/themes/` 定义手写色值、`figma-pilot.generated.css` / `icons.generated.tsx` 与 Figma 源同步无漂移、`_views/` 严禁硬编码色值/任意像素与原生表单控件。
-  - **视觉变更规范**：所有明暗色值、组件圆角/品牌强调色与 `<DsIcon />` 均由 Figma 单一控制，不要直接修改项目里的生成文件或新增色值变量；修改 Figma 后执行 `nr figma:pull`。
+  - `biome.json` 负责全仓 lint / format，对 `packages/design-system/src`、`src/components` 与 `src/app`（排除 `src/app/agent`）禁用 `lucide-react`（统一走 Figma `<DsIcon />`），并对 `src/app/**/_views/**` 启用 `noRestrictedImports`（禁止直接引入 `next/navigation`、tRPC、React Query 等）。
+  - `nr check`、`pre-commit`（经 `simple-git-hooks`）与 GitHub Actions CI（`.github/workflows/ci.yml`）同步运行 `scripts/check-figma-pilot.ts`（`nr pilot:check`），强制校验：禁止在 `src/styles/globals.css` 与 `src/styles/themes/` 定义手写色值、`figma-pilot.generated.css` / `icons.generated.tsx` 与 Figma 源同步无漂移、`packages/design-system/src/*.tsx` 变体严格遵守 Figma 原型契约（`packages/design-system/figma/variants.json`，代码不可私自新增未声明变体）、`_views/` 严禁硬编码色值/任意像素与原生表单控件。
+  - **视觉变更规范**：Figma 内已建立 `Colors` / `Radius` / `Sizing` Local Variables 并与 17/17 原型组件绑定；所有明暗色值、组件几何/圆角/变体与 `<DsIcon />` 均由 Figma 单一控制，不要直接修改项目里的生成文件或新增色值变量/不可控变体；修改 Figma 后执行 `nr figma:pull`。
 - **React Compiler**：`next.config.ts` 中 `reactCompiler: true`。
 - **包管理**：`pnpm`（`packageManager` 字段锁定版本）。
 

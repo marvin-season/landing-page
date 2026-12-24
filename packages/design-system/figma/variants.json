@@ -1,14 +1,13 @@
 {
   "source": "a8KkXFthBNIzeOtFg3QdQH#2003:2",
-  "syncedAt": "2026-12-24T14:06:00.000Z",
+  "syncedAt": "2026-12-24T14:20:00.000Z",
   "components": {
     "Button": {
       "nodeId": "2005:21",
       "sourceFile": "packages/design-system/src/button.tsx",
-      "variantCount": 24,
+      "variantCount": 6,
       "axes": {
-        "variant": ["default", "outline", "ghost", "soft", "subtle", "text"],
-        "size": ["sm", "md", "lg", "icon"]
+        "variant": ["default", "outline", "ghost", "soft", "subtle", "text"]
       }
     },
     "Input": {

@@ -18,7 +18,7 @@ const buttonVariants = cva(
           "bg-transparent text-foreground hover:bg-muted hover:text-foreground",
         soft: "bg-secondary text-secondary-foreground hover:bg-secondary/80",
         subtle:
-          "bg-primary/10 text-primary hover:bg-primary/15 hover:text-primary",
+          "bg-accent text-accent-foreground hover:bg-accent/80 hover:text-accent-foreground",
         text: "bg-transparent text-foreground/80 hover:text-foreground",
       },
       size: {
