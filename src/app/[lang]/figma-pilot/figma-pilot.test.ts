@@ -1,0 +1,246 @@
+import assert from "node:assert/strict";
+import { describe, it } from "node:test";
+import { auditViewSource } from "../../../../scripts/check-figma-pilot";
+import {
+  buildSnapshotsFromMasterFrame,
+  type ComponentMapFile,
+  diffSnapshots,
+  type FigmaRawNode,
+  parseFigmaFrameUrl,
+  type SyncManifest,
+} from "../../../../scripts/pull-figma-ds";
+import {
+  compileFigmaTokensCss,
+  type FigmaTokensSchema,
+  resolveTokenValue,
+} from "../../../../scripts/sync-figma-tokens";
+import { getNextIterationStage } from "./_services/iteration-service";
+
+describe("Figma token sync compiler", () => {
+  const sampleSchema: FigmaTokensSchema = {
+    meta: {
+      source: "test",
+      version: "1.0.0",
+      scopeSelector: '[data-figma-tokens="synced"]',
+    },
+    primitives: {
+      brand: {
+        500: "#2f54eb",
+      },
+      white: "#ffffff",
+      black: "#11100e",
+    },
+    semantic: {
+      light: {
+        primary: "{primitives.brand.500}",
+        background: "{primitives.white}",
+      },
+      dark: {
+        primary: "{primitives.brand.500}",
+        background: "{primitives.black}",
+      },
+    },
+  };
+
+  it("resolves token aliases into scoped light and dark CSS blocks", () => {
+    const css = compileFigmaTokensCss(sampleSchema);
+    assert.match(css, /\[data-figma-tokens="synced"\] \{/);
+    assert.match(css, /--primary: #2f54eb;/);
+    assert.match(css, /--background: #ffffff;/);
+    assert.match(css, /\.dark \[data-figma-tokens="synced"\] \{/);
+    assert.match(css, /--background: #11100e;/);
+  });
+
+  it("throws on missing token references", () => {
+    assert.throws(
+      () => resolveTokenValue("{primitives.brand.999}", sampleSchema),
+      /Unresolved Figma token reference/,
+    );
+  });
+});
+
+describe("Figma pilot UI boundary gate", () => {
+  it("flags logic imports, fetch calls, hardcoded colors, arbitrary px, and raw controls", () => {
+    const badSource = [
+      'import { useIterationBoard } from "../_hooks/use-iteration-board";',
+      'import { useRouter } from "next/navigation";',
+      'const res = fetch("/api/tasks");',
+      'const el = <button className="bg-[#ff0000] p-[13px]">Save</button>;',
+    ].join("\n");
+
+    const violations = auditViewSource("bad-view.tsx", badSource);
+    const rules = new Set(violations.map((item) => item.rule));
+
+    assert.ok(rules.has("no-logic-import"));
+    assert.ok(rules.has("no-direct-fetch"));
+    assert.ok(rules.has("no-hardcoded-color"));
+    assert.ok(rules.has("no-arbitrary-px"));
+    assert.ok(rules.has("use-design-system-controls"));
+  });
+
+  it("passes clean design-system presentational views", () => {
+    const cleanSource = [
+      'import { Button, Card } from "@landing-page/design-system";',
+      'import type { IterationTask } from "../_types";',
+      "export function CleanView({ task }: { task: IterationTask }) {",
+      '  return <Card className="bg-card text-foreground p-6"><Button variant="default">{task.title}</Button></Card>;',
+      "}",
+    ].join("\n");
+
+    assert.deepEqual(auditViewSource("clean-view.tsx", cleanSource), []);
+  });
+});
+
+describe("Iteration stage progression", () => {
+  it("advances sequentially and stops at ready_for_qa", () => {
+    assert.equal(getNextIterationStage("figma_design"), "ai_generated");
+    assert.equal(getNextIterationStage("ai_generated"), "logic_wired");
+    assert.equal(getNextIterationStage("logic_wired"), "ready_for_qa");
+    assert.equal(getNextIterationStage("ready_for_qa"), null);
+  });
+});
+
+describe("Single-frame Figma prototype pull and diff", () => {
+  const componentMap: ComponentMapFile = {
+    version: "1.1.0",
+    package: "@landing-page/design-system",
+    components: [
+      {
+        figmaName: "DS/Button",
+        aliases: ["Button", "button"],
+        exportName: "Button",
+        sourceFile: "packages/design-system/src/button.tsx",
+        importPath: "@landing-page/design-system",
+      },
+      {
+        figmaName: "DS/Input",
+        aliases: ["Input", "input"],
+        exportName: "Input",
+        sourceFile: "packages/design-system/src/input.tsx",
+        importPath: "@landing-page/design-system",
+      },
+    ],
+  };
+
+  function makeMasterFrame(options: {
+    buttonX: number;
+    buttonRadius: number;
+  }): FigmaRawNode {
+    return {
+      id: "1:2",
+      name: "设计原型组件",
+      type: "FRAME",
+      children: [
+        {
+          id: "1:10",
+          name: "Button",
+          type: "COMPONENT_SET",
+          absoluteBoundingBox: {
+            x: options.buttonX,
+            y: 40,
+            width: 120,
+            height: 40,
+          },
+          cornerRadius: options.buttonRadius,
+          fills: [{ type: "SOLID", color: { r: 0.114, g: 0.224, b: 0.769 } }],
+          componentPropertyDefinitions: {
+            Variant: { type: "VARIANT", defaultValue: "default" },
+          },
+        },
+        {
+          id: "1:20",
+          name: "input",
+          type: "COMPONENT",
+          absoluteBoundingBox: { x: 20, y: 110, width: 260, height: 36 },
+          cornerRadius: 6,
+        },
+        {
+          id: "1:30",
+          name: "Tokens",
+          type: "FRAME",
+          children: [
+            {
+              id: "1:31",
+              name: "light/primary",
+              type: "RECTANGLE",
+              fills: [
+                { type: "SOLID", color: { r: 0.114, g: 0.224, b: 0.769 } },
+              ],
+            },
+          ],
+        },
+      ],
+    };
+  }
+
+  it("parses Figma prototype frame URLs into fileKey and colon nodeId", () => {
+    const parsed = parseFigmaFrameUrl(
+      "https://www.figma.com/design/abcXYZ123/Pilot-DS?node-id=104-28&t=foo",
+    );
+    assert.deepEqual(parsed, { fileKey: "abcXYZ123", nodeId: "104:28" });
+  });
+
+  it("splits child areas, matches DS source files, ignores canvas x/y moves, and flags real style edits", () => {
+    const initial = buildSnapshotsFromMasterFrame(
+      makeMasterFrame({ buttonX: 20, buttonRadius: 9999 }),
+      componentMap,
+    );
+
+    assert.equal(initial.snapshots.length, 3);
+    assert.equal(
+      initial.snapshots.find((item) => item.slug === "button")?.sourceFile,
+      "packages/design-system/src/button.tsx",
+    );
+    assert.equal(
+      initial.snapshots.find((item) => item.slug === "input")?.sourceFile,
+      "packages/design-system/src/input.tsx",
+    );
+    assert.equal(initial.extractedTokens?.light.primary, "#1d39c4");
+
+    const manifestAfterFirstPull: SyncManifest = {
+      fileKey: "abcXYZ123",
+      prototypeFrameId: "1:2",
+      prototypeFrameName: "设计原型组件",
+      syncedAt: "2026-12-24T00:00:00.000Z",
+      items: diffSnapshots(
+        initial.snapshots,
+        null,
+        "packages/design-system/figma/snapshots",
+      ),
+    };
+
+    // Moving Button horizontally on canvas must NOT trigger a diff
+    const moved = buildSnapshotsFromMasterFrame(
+      makeMasterFrame({ buttonX: 480, buttonRadius: 9999 }),
+      componentMap,
+    );
+    const movedDiff = diffSnapshots(
+      moved.snapshots,
+      manifestAfterFirstPull,
+      "packages/design-system/figma/snapshots",
+    );
+    assert.equal(
+      movedDiff.find((item) => item.slug === "button")?.status,
+      "unchanged",
+    );
+
+    // Changing Button cornerRadius MUST flag only Button as modified
+    const restyled = buildSnapshotsFromMasterFrame(
+      makeMasterFrame({ buttonX: 480, buttonRadius: 8 }),
+      componentMap,
+    );
+    const restyledDiff = diffSnapshots(
+      restyled.snapshots,
+      manifestAfterFirstPull,
+      "packages/design-system/figma/snapshots",
+    );
+    assert.equal(
+      restyledDiff.find((item) => item.slug === "button")?.status,
+      "modified",
+    );
+    assert.equal(
+      restyledDiff.find((item) => item.slug === "input")?.status,
+      "unchanged",
+    );
+  });
+});

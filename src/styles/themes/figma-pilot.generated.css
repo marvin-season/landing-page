@@ -1,0 +1,47 @@
+/* AUTO-GENERATED FILE — DO NOT EDIT MANUALLY. */
+/* Source: packages/design-system/figma/tokens.json (v1.0.0) */
+/* Run `nr figma:sync-tokens` to regenerate after updating Figma Variables. */
+
+[data-figma-tokens="synced"] {
+  --radius: 0.625rem;
+  --background: #faf9f6;
+  --foreground: #181715;
+  --card: #ffffff;
+  --card-foreground: #181715;
+  --popover: #ffffff;
+  --popover-foreground: #181715;
+  --primary: #1d39c4;
+  --primary-foreground: #ffffff;
+  --secondary: #f3f1ec;
+  --secondary-foreground: #181715;
+  --muted: #f3f1ec;
+  --muted-foreground: #716d64;
+  --accent: #f4f6fb;
+  --accent-foreground: #10239e;
+  --destructive: #d9363e;
+  --border: #e7e4dc;
+  --input: #d4cfc4;
+  --ring: #2f54eb;
+}
+
+.dark [data-figma-tokens="synced"] {
+  --radius: 0.625rem;
+  --background: #11100e;
+  --foreground: #faf9f6;
+  --card: #181715;
+  --card-foreground: #faf9f6;
+  --popover: #181715;
+  --popover-foreground: #faf9f6;
+  --primary: #2f54eb;
+  --primary-foreground: #ffffff;
+  --secondary: #3b3832;
+  --secondary-foreground: #faf9f6;
+  --muted: #3b3832;
+  --muted-foreground: #d4cfc4;
+  --accent: #3b3832;
+  --accent-foreground: #faf9f6;
+  --destructive: #f05a5e;
+  --border: oklch(1 0 0 / 12%);
+  --input: oklch(1 0 0 / 18%);
+  --ring: #2f54eb;
+}

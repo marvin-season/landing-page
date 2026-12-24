@@ -1,0 +1,144 @@
+{
+  "version": "1.1.0",
+  "package": "@landing-page/design-system",
+  "notes": "Single Master Prototype Frame to @landing-page/design-system 1:1 mapping. Supports nr figma:pull (REST API) and Figma MCP.",
+  "components": [
+    {
+      "figmaName": "DS/Button",
+      "aliases": ["Button", "button"],
+      "exportName": "Button",
+      "sourceFile": "packages/design-system/src/button.tsx",
+      "importPath": "@landing-page/design-system",
+      "props": {
+        "variant": ["default", "outline", "ghost", "soft", "subtle", "text"],
+        "size": ["sm", "md", "lg", "icon"],
+        "disabled": "boolean"
+      },
+      "example": "<Button variant=\"default\" size=\"md\">新建任务</Button>"
+    },
+    {
+      "figmaName": "DS/Card",
+      "aliases": ["Card", "card"],
+      "exportName": "Card",
+      "sourceFile": "packages/design-system/src/card.tsx",
+      "importPath": "@landing-page/design-system",
+      "subcomponents": [
+        "CardHeader",
+        "CardTitle",
+        "CardDescription",
+        "CardContent",
+        "CardFooter"
+      ],
+      "example": "<Card><CardHeader><CardTitle>标题</CardTitle></CardHeader><CardContent>内容</CardContent></Card>"
+    },
+    {
+      "figmaName": "DS/Input",
+      "aliases": ["Input", "input"],
+      "exportName": "Input",
+      "sourceFile": "packages/design-system/src/input.tsx",
+      "importPath": "@landing-page/design-system",
+      "props": {
+        "placeholder": "string",
+        "value": "string",
+        "disabled": "boolean"
+      },
+      "example": "<Input placeholder=\"搜索任务名称或负责人\" />"
+    },
+    {
+      "figmaName": "DS/Textarea",
+      "aliases": ["Textarea", "textarea"],
+      "exportName": "Textarea",
+      "sourceFile": "packages/design-system/src/textarea.tsx",
+      "importPath": "@landing-page/design-system",
+      "props": {
+        "variant": ["subtle", "plain"],
+        "placeholder": "string"
+      },
+      "example": "<Textarea variant=\"subtle\" placeholder=\"补充设计说明\" />"
+    },
+    {
+      "figmaName": "DS/Select",
+      "aliases": ["Select", "select"],
+      "exportName": "Select",
+      "sourceFile": "packages/design-system/src/select.tsx",
+      "importPath": "@landing-page/design-system",
+      "subcomponents": [
+        "SelectTrigger",
+        "SelectValue",
+        "SelectContent",
+        "SelectItem"
+      ],
+      "example": "<Select><SelectTrigger><SelectValue /></SelectTrigger><SelectContent><SelectItem value=\"all\">全部</SelectItem></SelectContent></Select>"
+    },
+    {
+      "figmaName": "DS/Sheet",
+      "aliases": ["Sheet", "sheet", "Drawer", "drawer"],
+      "exportName": "Sheet",
+      "sourceFile": "packages/design-system/src/sheet.tsx",
+      "importPath": "@landing-page/design-system",
+      "subcomponents": [
+        "SheetContent",
+        "SheetHeader",
+        "SheetTitle",
+        "SheetDescription",
+        "SheetFooter"
+      ],
+      "props": {
+        "side": ["top", "right", "bottom", "left"]
+      }
+    },
+    {
+      "figmaName": "DS/Dialog",
+      "aliases": ["Dialog", "dialog", "Modal", "modal"],
+      "exportName": "Dialog",
+      "sourceFile": "packages/design-system/src/dialog.tsx",
+      "importPath": "@landing-page/design-system",
+      "subcomponents": [
+        "DialogContent",
+        "DialogHeader",
+        "DialogTitle",
+        "DialogDescription",
+        "DialogFooter"
+      ]
+    },
+    {
+      "figmaName": "DS/Tag",
+      "aliases": ["Tag", "tag", "Badge", "badge"],
+      "exportName": "Tag",
+      "sourceFile": "packages/design-system/src/tag.tsx",
+      "importPath": "@landing-page/design-system",
+      "props": {
+        "size": ["compact", "normal"]
+      }
+    },
+    {
+      "figmaName": "DS/Progress",
+      "aliases": ["Progress", "progress"],
+      "exportName": "Progress",
+      "sourceFile": "packages/design-system/src/progress.tsx",
+      "importPath": "@landing-page/design-system",
+      "props": {
+        "value": "number (0-100)"
+      }
+    },
+    {
+      "figmaName": "DS/Switch",
+      "aliases": ["Switch", "switch"],
+      "exportName": "Switch",
+      "sourceFile": "packages/design-system/src/switch.tsx",
+      "importPath": "@landing-page/design-system",
+      "props": {
+        "checked": "boolean",
+        "onCheckedChange": "(checked: boolean) => void"
+      }
+    },
+    {
+      "figmaName": "DS/Alert",
+      "aliases": ["Alert", "alert"],
+      "exportName": "Alert",
+      "sourceFile": "packages/design-system/src/alert.tsx",
+      "importPath": "@landing-page/design-system",
+      "subcomponents": ["AlertTitle", "AlertDescription"]
+    }
+  ]
+}
