@@ -1,5 +1,7 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
+import { buttonVariants } from "@landing-page/design-system";
+import { cn } from "@landing-page/utils";
 import {
   auditComponentTokensPresetOnly,
   auditDesignSystemColors,
@@ -182,6 +184,34 @@ describe("Figma pilot UI boundary gate", () => {
     );
     assert.equal(dsColorViolations.length, 1);
     assert.equal(dsColorViolations[0]?.rule, "no-ds-hardcoded-color");
+  });
+
+  it("merges custom ds-* spacing, radius, and font-size tokens without stripping foreground colors", () => {
+    const defaultMd = cn(buttonVariants({ variant: "default", size: "md" }));
+    assert.match(defaultMd, /\btext-ds-button-fg\b/);
+    assert.match(defaultMd, /\btext-ds-button\b/);
+    assert.doesNotMatch(defaultMd, /\btext-sm\b/);
+
+    const overriddenBtn = cn(
+      buttonVariants({ variant: "outline", size: "md" }),
+      "h-auto flex-col gap-2 rounded-xl px-3 py-4",
+    );
+    assert.match(overriddenBtn, /\btext-ds-button-outline-fg\b/);
+    assert.match(overriddenBtn, /\bh-auto\b/);
+    assert.match(overriddenBtn, /\brounded-xl\b/);
+    assert.match(overriddenBtn, /\bpx-3\b/);
+    assert.doesNotMatch(overriddenBtn, /\bh-ds-button-h\b/);
+    assert.doesNotMatch(overriddenBtn, /\bpx-ds-button-px\b/);
+    assert.doesNotMatch(overriddenBtn, /\brounded-ds-button\b/);
+
+    assert.equal(
+      cn("h-ds-input-h px-ds-input-px rounded-ds-input", "h-8 rounded-lg"),
+      "px-ds-input-px h-8 rounded-lg",
+    );
+    assert.equal(
+      cn("p-ds-card-p rounded-ds-card", "p-4"),
+      "rounded-ds-card p-4",
+    );
   });
 });
 
