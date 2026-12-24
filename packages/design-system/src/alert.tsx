@@ -11,7 +11,7 @@ function Alert({ className, ...props }: DivProps) {
       data-slot="alert"
       role="alert"
       className={cn(
-        "bg-[var(--ds-alert-bg,var(--background))] text-foreground relative w-full rounded-[var(--ds-alert-radius,0.5rem)] border border-[var(--ds-alert-border,var(--border))] p-4",
+        "bg-ds-alert-bg text-foreground relative w-full rounded-ds-alert border border-ds-alert-border p-4",
         className,
       )}
       {...props}

@@ -7,7 +7,7 @@ import {
   DropdownMenuRadioItem,
   DropdownMenuTrigger,
 } from "@landing-page/design-system";
-import { Heart, Layers, Monitor, Moon, Sparkles, Sun } from "lucide-react";
+import { Monitor, Moon, Sun } from "lucide-react";
 import { useEffect, useState } from "react";
 import { type Theme, themeNames, useTheme } from "@/hooks/use-theme";
 
@@ -15,18 +15,12 @@ const themeIcons = {
   light: Sun,
   dark: Moon,
   system: Monitor,
-  shinchan: Sparkles,
-  apple: Layers,
-  loopy: Heart,
 } as const;
 
 const themeShortNames: Record<Theme, string> = {
   light: "Light",
   dark: "Dark",
   system: "System",
-  shinchan: "Shin",
-  apple: "Apple",
-  loopy: "Pink",
 };
 
 export function ThemePicker({

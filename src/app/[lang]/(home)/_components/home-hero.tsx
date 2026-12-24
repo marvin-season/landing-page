@@ -31,7 +31,7 @@ export function HomeHero({ profile: homeProfile }: { profile: HomeProfile }) {
             href="/knowledge"
             eventName="Home Hero CTA Click"
             eventProperties={{ target: "knowledge", location: "hero" }}
-            className="group inline-flex h-11 items-center justify-center gap-2 rounded-full bg-primary px-5 text-sm font-medium text-primary-foreground shadow-lg shadow-primary/15 transition-all duration-300 hover:-translate-y-0.5 hover:shadow-xl hover:shadow-primary/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring shinchan:shadow-sm shinchan:hover:shadow-sm apple:shadow-sm apple:hover:shadow-sm"
+            className="group inline-flex h-11 items-center justify-center gap-2 rounded-full bg-primary px-5 text-sm font-medium text-primary-foreground shadow-lg shadow-primary/15 transition-all duration-300 hover:-translate-y-0.5 hover:shadow-xl hover:shadow-primary/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
           >
             <Trans>Try Knowledge</Trans>
             <ArrowRight
@@ -48,7 +48,7 @@ export function HomeHero({ profile: homeProfile }: { profile: HomeProfile }) {
             }}
             target={homeProfile.action.external ? "_blank" : undefined}
             rel={homeProfile.action.external ? "noreferrer" : undefined}
-            className="inline-flex h-11 items-center justify-center rounded-full border border-border/70 bg-card/70 px-5 text-sm font-medium text-foreground shadow-sm transition-all duration-300 hover:-translate-y-0.5 hover:border-primary/35 hover:bg-primary/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring shinchan:shadow-sm shinchan:hover:shadow-sm apple:glass-surface apple:shadow-sm apple:hover:shadow-sm"
+            className="inline-flex h-11 items-center justify-center rounded-full border border-border/70 bg-card/70 px-5 text-sm font-medium text-foreground shadow-sm transition-all duration-300 hover:-translate-y-0.5 hover:border-primary/35 hover:bg-primary/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
           >
             {homeProfile.action.label}
           </Link>
@@ -61,7 +61,7 @@ export function HomeHero({ profile: homeProfile }: { profile: HomeProfile }) {
       >
         {homeProfile.avatar ? (
           <>
-            <div className="absolute inset-6 rounded-full border border-border/60 bg-card/70 shadow-2xl shadow-primary/10 shinchan:matte-surface apple:glass-surface" />
+            <div className="absolute inset-6 rounded-full border border-border/60 bg-card/70 shadow-2xl shadow-primary/10" />
             <div className="absolute inset-0 rounded-full border border-border/40" />
             <div className="absolute inset-12 rounded-full border border-primary/15" />
             <Image
@@ -73,7 +73,7 @@ export function HomeHero({ profile: homeProfile }: { profile: HomeProfile }) {
               height={184}
               className={
                 homeProfile.avatar.rounded
-                  ? "relative rounded-full border border-border/60 bg-background object-cover shadow-xl shinchan:shadow-sm apple:shadow-sm origin-bottom motion-safe:animate-home-avatar-walk"
+                  ? "relative rounded-full border border-border/60 bg-background object-cover shadow-xl origin-bottom motion-safe:animate-home-avatar-walk"
                   : "relative size-46 object-contain origin-bottom motion-safe:animate-home-avatar-walk"
               }
             />

@@ -13,14 +13,14 @@ function Progress({
     <ProgressPrimitive.Root
       data-slot="progress"
       className={cn(
-        "relative h-2 w-full overflow-hidden rounded-full bg-[var(--ds-progress-track,color-mix(in_oklab,var(--primary)_20%,transparent))]",
+        "relative h-2 w-full overflow-hidden rounded-full bg-ds-progress-track",
         className,
       )}
       {...props}
     >
       <ProgressPrimitive.Indicator
         data-slot="progress-indicator"
-        className="h-full w-full flex-1 bg-[var(--ds-progress-bar,var(--primary))] transition-all"
+        className="h-full w-full flex-1 bg-ds-progress-bar transition-all"
         style={{ transform: `translateX(-${100 - (value || 0)}%)` }}
       />
     </ProgressPrimitive.Root>

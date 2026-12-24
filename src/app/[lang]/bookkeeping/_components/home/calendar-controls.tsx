@@ -14,7 +14,7 @@ export function CalendarControl({
       variant="ghost"
       {...props}
       className={cn(
-        "rounded-lg shadow-none transition-colors duration-150 hover:bg-muted/70 hover:shadow-none focus-visible:ring-1 focus-visible:ring-inset focus-visible:ring-primary/50 focus-visible:ring-offset-0 focus-visible:bg-muted/70 shinchan:rounded-lg min-h-11",
+        "rounded-lg shadow-none transition-colors duration-150 hover:bg-muted/70 hover:shadow-none focus-visible:ring-1 focus-visible:ring-inset focus-visible:ring-primary/50 focus-visible:ring-offset-0 focus-visible:bg-muted/70 min-h-11",
         className,
       )}
     />

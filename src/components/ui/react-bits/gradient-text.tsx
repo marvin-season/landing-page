@@ -16,13 +16,13 @@ export default function GradientText({
   animationSpeed = 8,
 }: GradientTextProps) {
   const gradientStyle = {
-    backgroundImage: `linear-gradient(to right, ${colors.join(", ")})`,
+    backgroundImage: `linear-gradient(to right, ${colors.join(",")})`,
     animationDuration: `${animationSpeed}s`,
   };
 
   return (
     <span
-      className={`${cn("z-2 text-transparent cursor-pointer bg-cover shinchan:text-primary shinchan:bg-none! apple:text-primary apple:bg-none!", className)}`}
+      className={`${cn("z-2 text-transparent cursor-pointer bg-cover", className)}`}
       style={{
         ...gradientStyle,
         backgroundClip: "text",

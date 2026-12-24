@@ -51,7 +51,7 @@ export function UsersSkeleton() {
         <Pulse className="h-7 w-24 rounded-full" />
         <Pulse className="h-7 w-20 rounded-full" />
       </div>
-      <div className="overflow-hidden rounded-xl border bg-card shadow-sm shinchan:matte-surface apple:glass-surface md:grid md:min-h-96 md:grid-cols-[minmax(16rem,22rem)_minmax(0,1fr)]">
+      <div className="overflow-hidden rounded-xl border bg-card shadow-sm md:grid md:min-h-96 md:grid-cols-[minmax(16rem,22rem)_minmax(0,1fr)]">
         <div className="border-b md:border-r md:border-b-0">
           {Array.from({ length: SKELETON_ROW_COUNT }, (_, index) => (
             <div

@@ -163,7 +163,7 @@ export function WritingInstructions({
                 type="button"
                 size="icon"
                 variant="ghost"
-                className="size-4.5 shrink-0 rounded-sm text-(--board-ink)/75 hover:bg-(--board-ink)/15 hover:text-(--board-ink) shinchan:rounded-sm"
+                className="size-4.5 shrink-0 rounded-sm text-(--board-ink)/75 hover:bg-(--board-ink)/15 hover:text-(--board-ink)"
                 disabled={disabled}
                 aria-label={`移除技法 ${skill.name}`}
                 onClick={() => removeSkill(skill.id)}

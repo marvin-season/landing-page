@@ -97,11 +97,11 @@ export function ContextControls({
         <div className="flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto px-4 py-4">
           <div className="flex flex-col gap-2">
             <p className="text-xs tabular-nums text-muted-foreground">
-              {number.format(characters)} /{" "}
-              {number.format(novelRequestBudget.characters)} 字符 ·{" "}
-              {number.format(Math.round(bytes / 1024))} /{" "}
+              {number.format(characters)} /{""}
+              {number.format(novelRequestBudget.characters)} 字符 ·{""}
+              {number.format(Math.round(bytes / 1024))} /{""}
               {novelRequestBudget.bytes / 1024} KiB
-              {archivedCount ? ` · 前 ${archivedCount} 章使用摘要` : ""}
+              {archivedCount ? `· 前 ${archivedCount} 章使用摘要` : ""}
             </p>
             <Progress
               aria-label="续写请求占用"
@@ -154,7 +154,7 @@ export function ContextControls({
                     onChange={(event) =>
                       setRate(event.currentTarget.valueAsNumber)
                     }
-                    className="h-5 cursor-pointer border-0 px-0 py-0 accent-primary shadow-none dark:bg-transparent shinchan:bg-transparent apple:bg-transparent apple:backdrop-blur-none"
+                    className="h-5 cursor-pointer border-0 px-0 py-0 accent-primary shadow-none dark:bg-transparent"
                   />
                   <p className="text-xs text-muted-foreground">
                     目标约为原文的 {100 - rate}%，最多 {maxCompressionTarget} 字

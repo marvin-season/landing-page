@@ -43,7 +43,7 @@ export function BrandStatusPage({
         <div className="home-reveal relative mb-6 flex size-28 items-center justify-center">
           <div
             aria-hidden
-            className="absolute inset-0 rounded-full border border-border/50 bg-card/70 shadow-lg shadow-primary/10 shinchan:matte-surface"
+            className="absolute inset-0 rounded-full border border-border/50 bg-card/70 shadow-lg shadow-primary/10"
           />
           <Image
             unoptimized

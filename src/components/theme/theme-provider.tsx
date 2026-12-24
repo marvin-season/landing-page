@@ -9,10 +9,10 @@ export function ThemeProvider({
 }: React.ComponentProps<typeof NextThemesProvider>) {
   return (
     <NextThemesProvider
-      themes={["light", "dark", "neutral", "shinchan", "apple", "loopy"]}
+      themes={["light", "dark"]}
       attribute="class"
       enableSystem
-      defaultTheme="loopy"
+      defaultTheme="system"
       {...props}
     >
       {children}

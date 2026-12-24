@@ -19,7 +19,7 @@ const tools = [
 ];
 
 const toolClassName =
-  "block rounded-xl border bg-card px-4 py-4 shadow-sm transition-colors hover:bg-muted/60 shinchan:matte-surface apple:glass-surface";
+  "block rounded-xl border bg-card px-4 py-4 shadow-sm transition-colors hover:bg-muted/60";
 
 function ToolText({
   title,

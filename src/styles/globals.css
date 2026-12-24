@@ -4,16 +4,10 @@
 @import "./features/home.css";
 @import "./themes/light.css";
 @import "./themes/dark.css";
-@import "./themes/shinchan.css";
-@import "./themes/apple.css";
-@import "./themes/loopy.css";
 @import "./themes/figma-pilot.generated.css";
 @source "../../packages/design-system/src";
 @source "../../packages/biz-ui/src";
 @custom-variant dark (&:is(.dark *));
-@custom-variant shinchan (&:is(.shinchan *));
-@custom-variant apple (&:is(.apple *));
-@custom-variant loopy (&:is(.loopy *));
 
 @plugin "@tailwindcss/typography";
 
@@ -78,4 +72,48 @@
   --color-card-foreground: var(--card-foreground);
   --color-card: var(--card);
   --color-slate-350: var(--slate-350);
+
+  /* Design-system component tokens (overridable by Figma sync) */
+  --color-ds-button-bg: var(--ds-button-bg, var(--primary));
+  --color-ds-button-fg: var(--ds-button-fg, var(--primary-foreground));
+  --color-ds-button-outline-bg: var(--ds-button-outline-bg, var(--card));
+  --color-ds-button-outline-border: var(
+    --ds-button-outline-border,
+    var(--border)
+  );
+  --color-ds-button-outline-fg: var(--ds-button-outline-fg, var(--foreground));
+  --radius-ds-button: var(--ds-button-radius, 9999px);
+
+  --color-ds-input-bg: var(--ds-input-bg, transparent);
+  --color-ds-input-border: var(--ds-input-border, var(--input));
+  --radius-ds-input: var(--ds-input-radius, 0.375rem);
+
+  --color-ds-select-bg: var(--ds-select-bg, transparent);
+  --color-ds-select-border: var(--ds-select-border, var(--input));
+  --radius-ds-select: var(--ds-select-radius, 0.375rem);
+
+  --color-ds-switch-on: var(--ds-switch-on-bg, var(--primary));
+  --color-ds-switch-off: var(--ds-switch-off-bg, var(--input));
+
+  --color-ds-card-bg: var(--ds-card-bg, var(--card));
+  --color-ds-card-border: var(--ds-card-border, var(--border));
+  --radius-ds-card: var(--ds-card-radius, 0.75rem);
+
+  --color-ds-textarea-bg: var(--ds-textarea-bg, var(--muted));
+  --color-ds-textarea-border: var(--ds-textarea-border, var(--border));
+  --radius-ds-textarea: var(--ds-textarea-radius, 0.5rem);
+
+  --color-ds-progress-track: var(
+    --ds-progress-track,
+    color-mix(in oklab, var(--primary) 20%, transparent)
+  );
+  --color-ds-progress-bar: var(--ds-progress-bar, var(--primary));
+
+  --color-ds-alert-bg: var(--ds-alert-bg, var(--background));
+  --color-ds-alert-border: var(--ds-alert-border, var(--border));
+  --radius-ds-alert: var(--ds-alert-radius, 0.5rem);
+
+  --color-ds-dialog-bg: var(--ds-dialog-bg, var(--background));
+  --color-ds-dialog-border: var(--ds-dialog-border, var(--border));
+  --radius-ds-dialog: var(--ds-dialog-radius, 0.5rem);
 }

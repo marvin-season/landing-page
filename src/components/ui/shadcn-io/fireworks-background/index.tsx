@@ -1,7 +1,6 @@
 "use client";
 
 import { cn } from "@landing-page/utils";
-import { useTheme } from "next-themes";
 import * as React from "react";
 
 const rand = (min: number, max: number): number =>
@@ -223,13 +222,11 @@ function FireworksBackground({
   children,
   ...props
 }: FireworksBackgroundProps) {
-  const { resolvedTheme } = useTheme();
   const canvasRef = React.useRef<HTMLCanvasElement>(null);
   const containerRef = React.useRef<HTMLDivElement>(null);
   React.useImperativeHandle(ref, () => containerRef.current as HTMLDivElement);
 
   React.useEffect(() => {
-    if (resolvedTheme === "shinchan" || resolvedTheme === "apple") return;
     const canvas = canvasRef.current;
     const container = containerRef.current;
     if (!canvas || !container) return;
@@ -344,7 +341,6 @@ function FireworksBackground({
       clearTimeout(launchTimeout);
     };
   }, [
-    resolvedTheme,
     population,
     color,
     fireworkSpeed,
@@ -363,10 +359,7 @@ function FireworksBackground({
       <canvas
         {...canvasProps}
         ref={canvasRef}
-        className={cn(
-          "absolute inset-0 size-full shinchan:hidden apple:hidden",
-          canvasProps?.className,
-        )}
+        className={cn("absolute inset-0 size-full", canvasProps?.className)}
       />
       {children}
     </div>

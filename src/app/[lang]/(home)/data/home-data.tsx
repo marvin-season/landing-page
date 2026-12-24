@@ -122,7 +122,7 @@ export const navLinks: HomeNavLink[] = [
     title: <Trans>记露</Trans>,
     description: (
       <>
-        <Trans>个人记账</Trans> · <Trans>支出统计</Trans> ·{" "}
+        <Trans>个人记账</Trans> · <Trans>支出统计</Trans> ·{""}
         <Trans>热量记录</Trans>
       </>
     ),

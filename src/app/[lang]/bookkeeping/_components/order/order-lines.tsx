@@ -113,7 +113,7 @@ function QuantityControl({
       size="icon"
       {...props}
       className={cn(
-        "shrink-0 rounded-lg shadow-none transition-colors hover:shadow-none focus-visible:ring-1 focus-visible:ring-inset focus-visible:ring-primary/50 focus-visible:ring-offset-0 shinchan:rounded-lg hover:bg-muted/70 size-11",
+        "shrink-0 rounded-lg shadow-none transition-colors hover:shadow-none focus-visible:ring-1 focus-visible:ring-inset focus-visible:ring-primary/50 focus-visible:ring-offset-0 hover:bg-muted/70 size-11",
         className,
       )}
     />

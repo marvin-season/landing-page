@@ -356,7 +356,7 @@ export function UsersList() {
         })}
       </div>
 
-      <div className="overflow-hidden rounded-xl border bg-card shadow-sm shinchan:matte-surface apple:glass-surface md:grid md:min-h-96 md:grid-cols-[minmax(16rem,22rem)_minmax(0,1fr)]">
+      <div className="overflow-hidden rounded-xl border bg-card shadow-sm md:grid md:min-h-96 md:grid-cols-[minmax(16rem,22rem)_minmax(0,1fr)]">
         <div className="min-w-0 border-b md:border-r md:border-b-0">
           <div className="max-h-[min(36rem,calc(100dvh-16rem))] overflow-y-auto overscroll-contain">
             {users.length === 0 ? (

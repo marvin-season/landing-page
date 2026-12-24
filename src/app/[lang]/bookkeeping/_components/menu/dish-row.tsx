@@ -320,7 +320,7 @@ export function DishRow({
         <Button
           type="button"
           variant="default"
-          className="px-3 min-h-9 min-w-0 rounded-lg shadow-none hover:shadow-none focus-visible:ring-1 focus-visible:ring-inset focus-visible:ring-offset-0 whitespace-normal h-auto py-1.5 text-xs max-w-full focus-visible:ring-primary/50 shinchan:rounded-lg"
+          className="px-3 min-h-9 min-w-0 rounded-lg shadow-none hover:shadow-none focus-visible:ring-1 focus-visible:ring-inset focus-visible:ring-offset-0 whitespace-normal h-auto py-1.5 text-xs max-w-full focus-visible:ring-primary/50"
           onClick={() => void commit()}
         >
           {pending === "save" ? (

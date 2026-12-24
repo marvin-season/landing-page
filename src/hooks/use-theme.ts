@@ -2,31 +2,15 @@
 
 import { useTheme as useNextTheme } from "next-themes";
 
-export type Theme =
-  | "light"
-  | "dark"
-  | "system"
-  | "shinchan"
-  | "apple"
-  | "loopy";
+export type Theme = "light" | "dark" | "system";
 
 export const themeNames: Record<Theme, string> = {
   light: "Light",
   dark: "Dark",
   system: "System",
-  shinchan: "Shin-chan · Matte",
-  apple: "Apple · Glass",
-  loopy: "奶油粉",
 };
 
-export const themes: Theme[] = [
-  "shinchan",
-  "apple",
-  "loopy",
-  "system",
-  "light",
-  "dark",
-];
+export const themes: Theme[] = ["system", "light", "dark"];
 
 /**
  * 主题切换 Hook
@@ -35,7 +19,8 @@ export const themes: Theme[] = [
 export const useTheme = () => {
   const { setTheme, theme } = useNextTheme();
 
-  const currentTheme = (theme as Theme) || "loopy";
+  const currentTheme: Theme =
+    theme && theme in themeNames ? (theme as Theme) : "system";
   const availableThemes = themes;
 
   const changeTheme = (newTheme: Theme) => {

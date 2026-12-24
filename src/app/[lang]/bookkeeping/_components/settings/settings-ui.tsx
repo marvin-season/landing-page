@@ -32,7 +32,7 @@ export function SettingsInput({
     <Input
       {...props}
       className={cn(
-        "h-11 rounded-lg border-border/60 bg-muted/30 shadow-none focus-visible:border-primary/50 focus-visible:ring-1 focus-visible:ring-primary/20 dark:bg-muted/30 shinchan:bg-muted/30 apple:bg-muted/30 apple:backdrop-blur-none",
+        "h-11 rounded-lg border-border/60 bg-muted/30 shadow-none focus-visible:border-primary/50 focus-visible:ring-1 focus-visible:ring-primary/20 dark:bg-muted/30",
         className,
       )}
     />
