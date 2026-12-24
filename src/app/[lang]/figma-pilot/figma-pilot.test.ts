@@ -52,7 +52,10 @@ describe("Figma token sync compiler", () => {
     assert.match(css, /\[data-figma-tokens="synced"\] \{/);
     assert.match(css, /--primary: #2f54eb;/);
     assert.match(css, /--background: #ffffff;/);
-    assert.match(css, /\.dark \[data-figma-tokens="synced"\] \{/);
+    assert.match(
+      css,
+      /\.dark \[data-figma-tokens="synced"\],\n\[data-figma-tokens="synced"\]\.dark \{/,
+    );
     assert.match(css, /--background: #11100e;/);
   });
 

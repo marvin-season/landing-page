@@ -101,6 +101,30 @@ export function auditViewSource(
   return violations;
 }
 
+const THEME_COLOR_LITERAL_PATTERN =
+  /#(?:[0-9a-fA-F]{3}|[0-9a-fA-F]{6}|[0-9a-fA-F]{8})\b|\b(?:rgb|rgba|hsl|hsla|oklch)\s*\(/;
+
+export function auditThemeCssSource(
+  filePath: string,
+  content: string,
+): PilotViolation[] {
+  const violations: PilotViolation[] = [];
+  const lines = content.split("\n");
+  for (let index = 0; index < lines.length; index += 1) {
+    const lineText = lines[index];
+    if (THEME_COLOR_LITERAL_PATTERN.test(lineText)) {
+      violations.push({
+        file: filePath,
+        line: index + 1,
+        rule: "no-project-color-definitions",
+        message:
+          "Hardcoded color definitions are forbidden in project CSS. Define colors in Figma and run `nr figma:pull`.",
+      });
+    }
+  }
+  return violations;
+}
+
 function collectSourceFiles(dir: string): string[] {
   if (!existsSync(dir)) return [];
   const results: string[] = [];
@@ -163,6 +187,26 @@ if (process.argv[1] && resolve(process.argv[1]) === currentFile) {
       message:
         "Generated Figma Icons module is out of sync with packages/design-system/figma/icons/*.svg. Run `nr figma:sync-icons`.",
     });
+  }
+
+  // Enforce 100% Figma color ownership: no hardcoded colors in globals.css or non-generated theme CSS
+  const themeCssTargets = [resolve(repoRoot, "src/styles/globals.css")];
+  const themesDir = resolve(repoRoot, "src/styles/themes");
+  if (existsSync(themesDir)) {
+    for (const entry of readdirSync(themesDir)) {
+      if (entry.endsWith(".css") && !entry.endsWith(".generated.css")) {
+        themeCssTargets.push(resolve(themesDir, entry));
+      }
+    }
+  }
+  for (const cssPath of themeCssTargets) {
+    if (!existsSync(cssPath)) continue;
+    violations.push(
+      ...auditThemeCssSource(
+        relative(repoRoot, cssPath),
+        readFileSync(cssPath, "utf8"),
+      ),
+    );
   }
 
   const viewDirs = discoverViewDirs(APP_ROOT_DIR);

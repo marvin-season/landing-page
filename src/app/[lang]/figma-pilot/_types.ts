@@ -53,12 +53,10 @@ export interface DesignSystemOverviewViewProps {
   syncedIconCount: number;
   filter: CatalogFilter;
   searchQuery: string;
-  figmaTokensEnabled: boolean;
   darkPreviewEnabled: boolean;
   copiedIconName: DsIconName | null;
   onFilterChange: (filter: CatalogFilter) => void;
   onSearchChange: (query: string) => void;
-  onToggleFigmaTokens: (enabled: boolean) => void;
   onToggleDarkPreview: (enabled: boolean) => void;
   onCopyIconSnippet: (name: DsIconName) => void;
   onResetFilters: () => void;

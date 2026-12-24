@@ -17,7 +17,7 @@ export function HomeNavCardView({
       {linkWrapper(
         <Card
           data-featured={item.featured || undefined}
-          className="group relative flex h-full w-64 shrink-0 flex-col overflow-hidden transition-all duration-300 ease-out hover:z-10 hover:-translate-y-1 hover:scale-[1.02] hover:border-primary/40 hover:shadow-lg motion-reduce:transform-none data-[featured=true]:border-primary/40 data-[featured=true]:bg-linear-to-br data-[featured=true]:from-primary/10 data-[featured=true]:via-card data-[featured=true]:to-chart-2/10 data-[featured=true]:ring-1 data-[featured=true]:ring-primary/25"
+          className="group relative flex h-full w-64 shrink-0 flex-col overflow-hidden transition-all duration-300 ease-out hover:z-10 hover:-translate-y-1 hover:scale-[1.02] hover:border-primary/40 hover:shadow-lg motion-reduce:transform-none data-[featured=true]:border-primary/40 data-[featured=true]:bg-linear-to-br data-[featured=true]:from-primary/10 data-[featured=true]:via-card data-[featured=true]:to-accent/40 data-[featured=true]:ring-1 data-[featured=true]:ring-primary/25"
         >
           <CardContent className="flex h-full flex-col p-4">
             <div className="mb-3 flex items-start justify-between gap-3">

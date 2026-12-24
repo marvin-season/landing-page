@@ -1,16 +1,16 @@
 /* AUTO-GENERATED FILE — DO NOT EDIT MANUALLY. */
-/* Source: packages/design-system/figma/tokens.json (v1.0.0) */
+/* Source: packages/design-system/figma/tokens.json (v2.0.0) */
 /* Run `nr figma:sync-tokens` to regenerate after updating Figma Variables. */
 
-[data-figma-tokens="synced"] {
+:root,
+.light {
   --radius: 0.625rem;
   --background: #faf9f6;
   --foreground: #181715;
   --card: #ffffff;
-  --card-foreground: #181715;
-  --popover: #ffffff;
-  --popover-foreground: #181715;
   --primary: #1d39c4;
+  --border: #e7e4dc;
+  --destructive: #d9363e;
   --primary-foreground: #ffffff;
   --secondary: #f3f1ec;
   --secondary-foreground: #181715;
@@ -18,70 +18,45 @@
   --muted-foreground: #716d64;
   --accent: #f4f6fb;
   --accent-foreground: #10239e;
-  --destructive: #d9363e;
-  --border: #e7e4dc;
   --input: #d4cfc4;
   --ring: #2f54eb;
   --ds-button-bg: #ff383c;
   --ds-button-fg: #ffffff;
   --ds-button-radius: 999px;
-  --ds-button-outline-bg: #ffffff;
-  --ds-button-outline-border: #e7e4dc;
-  --ds-button-outline-fg: #181715;
-  --ds-input-bg: #ffffff;
-  --ds-input-border: #d4cfc4;
   --ds-input-radius: 6px;
-  --ds-select-bg: #ffffff;
-  --ds-select-border: #d4cfc4;
   --ds-select-radius: 6px;
   --ds-switch-on-bg: #1d39c4;
-  --ds-switch-off-bg: #d4cfc4;
-  --ds-card-bg: #ffffff;
-  --ds-card-border: #e7e4dc;
   --ds-card-radius: 12px;
-  --ds-textarea-bg: #f3f1ec;
-  --ds-textarea-border: #d4cfc4;
   --ds-textarea-radius: 8px;
   --ds-progress-track: rgba(29, 57, 196, 0.2);
   --ds-progress-bar: #1d39c4;
-  --ds-alert-bg: #faf9f6;
-  --ds-alert-border: #e7e4dc;
   --ds-alert-radius: 8px;
-  --ds-dialog-bg: #faf9f6;
-  --ds-dialog-border: #e7e4dc;
   --ds-dialog-radius: 8px;
 }
 
-.dark [data-figma-tokens="synced"] {
+.dark {
   --radius: 0.625rem;
   --background: #11100e;
   --foreground: #faf9f6;
   --card: #181715;
-  --card-foreground: #faf9f6;
-  --popover: #181715;
-  --popover-foreground: #faf9f6;
   --primary: #2f54eb;
-  --primary-foreground: #ffffff;
-  --secondary: #3b3832;
-  --secondary-foreground: #faf9f6;
-  --muted: #3b3832;
-  --muted-foreground: #d4cfc4;
-  --accent: #3b3832;
-  --accent-foreground: #faf9f6;
-  --destructive: #d9363e;
   --border: #2c2a26;
-  --input: oklch(1 0 0 / 18%);
+  --destructive: #d9363e;
+  --primary-foreground: #ffffff;
+  --secondary: #262420;
+  --secondary-foreground: #faf9f6;
+  --muted: #262420;
+  --muted-foreground: #a8a296;
+  --accent: #262420;
+  --accent-foreground: #faf9f6;
+  --input: #3a3731;
   --ring: #2f54eb;
   --ds-button-bg: #ff383c;
   --ds-button-fg: #ffffff;
   --ds-button-radius: 999px;
-  --ds-button-outline-bg: #ffffff;
-  --ds-button-outline-border: #e7e4dc;
-  --ds-button-outline-fg: #181715;
   --ds-input-radius: 6px;
   --ds-select-radius: 6px;
   --ds-switch-on-bg: #1d39c4;
-  --ds-switch-off-bg: #d4cfc4;
   --ds-card-radius: 12px;
   --ds-textarea-radius: 8px;
   --ds-progress-track: rgba(29, 57, 196, 0.2);

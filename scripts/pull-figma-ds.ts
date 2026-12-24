@@ -425,16 +425,6 @@ export function extractButtonTokensFromSpec(
     }
   }
 
-  const outlineVariant = findVariant("outline");
-  if (outlineVariant) {
-    const fills = outlineVariant.style?.fills as string[] | undefined;
-    if (fills?.[0]) tokens["ds-button-outline-bg"] = fills[0];
-    const strokes = outlineVariant.style?.strokes as string[] | undefined;
-    if (strokes?.[0]) tokens["ds-button-outline-border"] = strokes[0];
-    const textColor = getFirstTextColor(outlineVariant);
-    if (textColor) tokens["ds-button-outline-fg"] = textColor;
-  }
-
   return tokens;
 }
 
@@ -459,46 +449,25 @@ export function extractComponentTokensFromSpec(
     });
   const tokens: Record<string, string> = {};
 
-  if (slug === "input" || slug === "select") {
-    const base = findVariant("default") ?? variants[0];
-    if (base) {
-      const fills = base.style?.fills as string[] | undefined;
-      const strokes = base.style?.strokes as string[] | undefined;
-      const radius = base.style?.radius as number | undefined;
-      if (fills?.[0]) tokens[`ds-${slug}-bg`] = fills[0];
-      if (strokes?.[0]) tokens[`ds-${slug}-border`] = strokes[0];
-      if (typeof radius === "number")
-        tokens[`ds-${slug}-radius`] = `${radius}px`;
+  // Surface/border colors follow semantic light/dark tokens (--card, --border, --input, --muted).
+  // Single-mode component prototypes only drive mode-invariant radii and brand accent fills.
+  if (
+    slug === "input" ||
+    slug === "select" ||
+    slug === "card" ||
+    slug === "textarea" ||
+    slug === "alert" ||
+    slug === "dialog"
+  ) {
+    const base = findVariant("default") ?? findVariant("subtle") ?? variants[0];
+    const radius = base?.style?.radius as number | undefined;
+    if (typeof radius === "number") {
+      tokens[`ds-${slug}-radius`] = `${radius}px`;
     }
   } else if (slug === "switch") {
     const onVariant = findVariant("on") ?? variants[0];
-    const offVariant = findVariant("off") ?? variants[1];
     const onFill = (onVariant?.style?.fills as string[] | undefined)?.[0];
-    const offFill = (offVariant?.style?.fills as string[] | undefined)?.[0];
     if (onFill) tokens["ds-switch-on-bg"] = onFill;
-    if (offFill) tokens["ds-switch-off-bg"] = offFill;
-  } else if (slug === "card") {
-    const base = variants[0];
-    if (base) {
-      const fills = base.style?.fills as string[] | undefined;
-      const strokes = base.style?.strokes as string[] | undefined;
-      const radius = base.style?.radius as number | undefined;
-      if (fills?.[0]) tokens["ds-card-bg"] = fills[0];
-      if (strokes?.[0]) tokens["ds-card-border"] = strokes[0];
-      if (typeof radius === "number") tokens["ds-card-radius"] = `${radius}px`;
-    }
-  } else if (slug === "textarea") {
-    const base = findVariant("subtle") ?? variants[0];
-    if (base) {
-      const fills = base.style?.fills as string[] | undefined;
-      const strokes = base.style?.strokes as string[] | undefined;
-      const radius = base.style?.radius as number | undefined;
-      if (fills?.[0]) tokens["ds-textarea-bg"] = fills[0];
-      if (strokes?.[0]) tokens["ds-textarea-border"] = strokes[0];
-      if (typeof radius === "number") {
-        tokens["ds-textarea-radius"] = `${radius}px`;
-      }
-    }
   } else if (slug === "progress") {
     const base = variants[0];
     const indicator = base?.children?.[0];
@@ -506,17 +475,6 @@ export function extractComponentTokensFromSpec(
     const barFill = (indicator?.style?.fills as string[] | undefined)?.[0];
     if (trackFill) tokens["ds-progress-track"] = trackFill;
     if (barFill) tokens["ds-progress-bar"] = barFill;
-  } else if (slug === "alert" || slug === "dialog") {
-    const base = findVariant("default") ?? variants[0];
-    if (base) {
-      const fills = base.style?.fills as string[] | undefined;
-      const strokes = base.style?.strokes as string[] | undefined;
-      const radius = base.style?.radius as number | undefined;
-      if (fills?.[0]) tokens[`ds-${slug}-bg`] = fills[0];
-      if (strokes?.[0]) tokens[`ds-${slug}-border`] = strokes[0];
-      if (typeof radius === "number")
-        tokens[`ds-${slug}-radius`] = `${radius}px`;
-    }
   }
 
   return tokens;
@@ -561,15 +519,7 @@ export function buildSnapshotsFromMasterFrame(
     const componentTokens = extractComponentTokensFromSpec(slug, spec);
     if (Object.keys(componentTokens).length > 0) {
       Object.assign(mergedTokens.light, componentTokens);
-      if (slug === "button" || slug === "switch" || slug === "progress") {
-        Object.assign(mergedTokens.dark, componentTokens);
-      } else {
-        for (const [key, value] of Object.entries(componentTokens)) {
-          if (key.endsWith("-radius")) {
-            mergedTokens.dark[key] = value;
-          }
-        }
-      }
+      Object.assign(mergedTokens.dark, componentTokens);
       hasTokens = true;
     }
 
@@ -792,11 +742,27 @@ async function main() {
     const tokensSchema = JSON.parse(
       readFileSync(DEFAULT_TOKENS_PATH, "utf8"),
     ) as FigmaTokensSchema;
-    Object.assign(tokensSchema.semantic.light, extractedTokens.light);
-    Object.assign(tokensSchema.semantic.dark, extractedTokens.dark);
+    const baseRadius =
+      tokensSchema.semantic.light.radius ??
+      tokensSchema.semantic.dark.radius ??
+      "0.625rem";
+
+    const nextSchema: FigmaTokensSchema = {
+      meta: tokensSchema.meta,
+      semantic: {
+        light: {
+          radius: baseRadius,
+          ...extractedTokens.light,
+        },
+        dark: {
+          radius: baseRadius,
+          ...extractedTokens.dark,
+        },
+      },
+    };
     writeFileSync(
       DEFAULT_TOKENS_PATH,
-      `${JSON.stringify(tokensSchema, null, 2)}\n`,
+      `${JSON.stringify(nextSchema, null, 2)}\n`,
       "utf8",
     );
     syncFigmaTokens();

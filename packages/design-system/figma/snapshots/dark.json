@@ -4,91 +4,293 @@
   "nodeId": "2004:10",
   "matchedComponent": null,
   "sourceFile": null,
-  "hash": "cc3f6c8f9591fdaa",
+  "hash": "4938fbb0d749fd5b",
   "spec": {
     "name": "dark",
     "type": "FRAME",
     "size": {
-      "width": 522,
-      "height": 220
+      "width": 500,
+      "height": 212
+    },
+    "style": {
+      "fills": [
+        "#11100e"
+      ],
+      "strokes": [
+        "#2c2a26"
+      ],
+      "strokeWeight": 1,
+      "radius": 12
     },
     "children": [
       {
         "name": "background",
         "type": "RECTANGLE",
         "size": {
-          "width": 52,
-          "height": 24
+          "width": 72,
+          "height": 38
         },
         "style": {
           "fills": [
             "#11100e"
-          ]
+          ],
+          "strokes": [
+            "#2c2a26"
+          ],
+          "strokeWeight": 1,
+          "radius": 6
         }
       },
       {
         "name": "foreground",
         "type": "RECTANGLE",
         "size": {
-          "width": 54,
-          "height": 27
+          "width": 72,
+          "height": 38
         },
         "style": {
           "fills": [
             "#faf9f6"
-          ]
+          ],
+          "strokes": [
+            "#2c2a26"
+          ],
+          "strokeWeight": 1,
+          "radius": 6
         }
       },
       {
         "name": "card",
         "type": "VECTOR",
         "size": {
-          "width": 68,
-          "height": 29
+          "width": 72,
+          "height": 38
         },
         "style": {
           "fills": [
             "#181715"
-          ]
+          ],
+          "strokes": [
+            "#2c2a26"
+          ],
+          "strokeWeight": 1,
+          "radius": 6
         }
       },
       {
         "name": "primary",
         "type": "RECTANGLE",
         "size": {
-          "width": 60,
-          "height": 23
+          "width": 72,
+          "height": 38
         },
         "style": {
           "fills": [
             "#2f54eb"
-          ]
+          ],
+          "strokes": [
+            "#2c2a26"
+          ],
+          "strokeWeight": 1,
+          "radius": 6
         }
       },
       {
         "name": "border",
         "type": "RECTANGLE",
         "size": {
-          "width": 52,
-          "height": 26
+          "width": 72,
+          "height": 38
         },
         "style": {
           "fills": [
             "#2c2a26"
-          ]
+          ],
+          "strokes": [
+            "#2c2a26"
+          ],
+          "strokeWeight": 1,
+          "radius": 6
         }
       },
       {
         "name": "destructive",
         "type": "RECTANGLE",
         "size": {
-          "width": 52,
-          "height": 22
+          "width": 72,
+          "height": 38
         },
         "style": {
           "fills": [
             "#d9363e"
-          ]
+          ],
+          "strokes": [
+            "#2c2a26"
+          ],
+          "strokeWeight": 1,
+          "radius": 6
+        }
+      },
+      {
+        "name": "primary-foreground",
+        "type": "RECTANGLE",
+        "size": {
+          "width": 72,
+          "height": 38
+        },
+        "style": {
+          "fills": [
+            "#ffffff"
+          ],
+          "strokes": [
+            "#2c2a26"
+          ],
+          "strokeWeight": 1,
+          "radius": 6
+        }
+      },
+      {
+        "name": "secondary",
+        "type": "RECTANGLE",
+        "size": {
+          "width": 72,
+          "height": 38
+        },
+        "style": {
+          "fills": [
+            "#262420"
+          ],
+          "strokes": [
+            "#2c2a26"
+          ],
+          "strokeWeight": 1,
+          "radius": 6
+        }
+      },
+      {
+        "name": "secondary-foreground",
+        "type": "RECTANGLE",
+        "size": {
+          "width": 72,
+          "height": 38
+        },
+        "style": {
+          "fills": [
+            "#faf9f6"
+          ],
+          "strokes": [
+            "#2c2a26"
+          ],
+          "strokeWeight": 1,
+          "radius": 6
+        }
+      },
+      {
+        "name": "muted",
+        "type": "RECTANGLE",
+        "size": {
+          "width": 72,
+          "height": 38
+        },
+        "style": {
+          "fills": [
+            "#262420"
+          ],
+          "strokes": [
+            "#2c2a26"
+          ],
+          "strokeWeight": 1,
+          "radius": 6
+        }
+      },
+      {
+        "name": "muted-foreground",
+        "type": "RECTANGLE",
+        "size": {
+          "width": 72,
+          "height": 38
+        },
+        "style": {
+          "fills": [
+            "#a8a296"
+          ],
+          "strokes": [
+            "#2c2a26"
+          ],
+          "strokeWeight": 1,
+          "radius": 6
+        }
+      },
+      {
+        "name": "accent",
+        "type": "RECTANGLE",
+        "size": {
+          "width": 72,
+          "height": 38
+        },
+        "style": {
+          "fills": [
+            "#262420"
+          ],
+          "strokes": [
+            "#2c2a26"
+          ],
+          "strokeWeight": 1,
+          "radius": 6
+        }
+      },
+      {
+        "name": "accent-foreground",
+        "type": "RECTANGLE",
+        "size": {
+          "width": 72,
+          "height": 38
+        },
+        "style": {
+          "fills": [
+            "#faf9f6"
+          ],
+          "strokes": [
+            "#2c2a26"
+          ],
+          "strokeWeight": 1,
+          "radius": 6
+        }
+      },
+      {
+        "name": "input",
+        "type": "RECTANGLE",
+        "size": {
+          "width": 72,
+          "height": 38
+        },
+        "style": {
+          "fills": [
+            "#3a3731"
+          ],
+          "strokes": [
+            "#2c2a26"
+          ],
+          "strokeWeight": 1,
+          "radius": 6
+        }
+      },
+      {
+        "name": "ring",
+        "type": "RECTANGLE",
+        "size": {
+          "width": 72,
+          "height": 38
+        },
+        "style": {
+          "fills": [
+            "#2f54eb"
+          ],
+          "strokes": [
+            "#2c2a26"
+          ],
+          "strokeWeight": 1,
+          "radius": 6
         }
       }
     ]

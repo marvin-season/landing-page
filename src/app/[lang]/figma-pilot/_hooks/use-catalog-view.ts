@@ -13,7 +13,6 @@ export function useCatalogView(
 ): DesignSystemOverviewViewProps {
   const [filter, setFilter] = useState<CatalogFilter>("all");
   const [searchQuery, setSearchQuery] = useState("");
-  const [figmaTokensEnabled, setFigmaTokensEnabled] = useState(true);
   const [darkPreviewEnabled, setDarkPreviewEnabled] = useState(false);
   const [copiedIconName, setCopiedIconName] = useState<DsIconName | null>(null);
 
@@ -68,12 +67,10 @@ export function useCatalogView(
     syncedIconCount: catalog.icons.filter((i) => i.syncedFromFigma).length,
     filter,
     searchQuery,
-    figmaTokensEnabled,
     darkPreviewEnabled,
     copiedIconName,
     onFilterChange: setFilter,
     onSearchChange: setSearchQuery,
-    onToggleFigmaTokens: setFigmaTokensEnabled,
     onToggleDarkPreview: setDarkPreviewEnabled,
     onCopyIconSnippet: handleCopyIconSnippet,
     onResetFilters: handleResetFilters,

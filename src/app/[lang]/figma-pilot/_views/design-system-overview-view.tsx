@@ -35,13 +35,10 @@ function TokenSwatchGrid({
       className={
         darkScope
           ? "dark rounded-xl border border-border bg-background p-5 text-foreground"
-          : "rounded-xl border border-border bg-card p-5 text-card-foreground"
+          : "light rounded-xl border border-border bg-card p-5 text-card-foreground"
       }
     >
-      <div
-        data-figma-tokens="synced"
-        className="flex flex-col gap-4 rounded-lg bg-background p-4 text-foreground"
-      >
+      <div className="flex flex-col gap-4 rounded-lg bg-background p-4 text-foreground">
         <div className="flex items-center justify-between">
           <h3 className="text-sm font-semibold">{title}</h3>
           <span className="text-xs text-muted-foreground">
@@ -93,12 +90,10 @@ export function DesignSystemOverviewView({
   syncedIconCount,
   filter,
   searchQuery,
-  figmaTokensEnabled,
   darkPreviewEnabled,
   copiedIconName,
   onFilterChange,
   onSearchChange,
-  onToggleFigmaTokens,
   onToggleDarkPreview,
   onCopyIconSnippet,
   onResetFilters,
@@ -110,11 +105,8 @@ export function DesignSystemOverviewView({
     : "尚未拉取";
 
   return (
-    <div className={darkPreviewEnabled ? "dark" : undefined}>
-      <div
-        data-figma-tokens={figmaTokensEnabled ? "synced" : undefined}
-        className="min-h-dvh bg-background text-foreground transition-colors duration-200"
-      >
+    <div className={darkPreviewEnabled ? "dark" : "light"}>
+      <div className="min-h-dvh bg-background text-foreground transition-colors duration-200">
         <Toaster />
 
         <div className="mx-auto flex w-full max-w-6xl flex-col gap-8 px-4 py-10 sm:px-6 lg:px-8">
@@ -197,20 +189,6 @@ export function DesignSystemOverviewView({
               <div className="flex flex-wrap items-center gap-5">
                 <div className="flex items-center gap-2.5">
                   <Switch
-                    id="toggle-figma-tokens"
-                    checked={figmaTokensEnabled}
-                    onCheckedChange={onToggleFigmaTokens}
-                  />
-                  <label
-                    htmlFor="toggle-figma-tokens"
-                    className="cursor-pointer text-xs font-medium text-foreground"
-                  >
-                    启用 Figma 同步 Tokens
-                  </label>
-                </div>
-
-                <div className="flex items-center gap-2.5">
-                  <Switch
                     id="toggle-dark-preview"
                     checked={darkPreviewEnabled}
                     onCheckedChange={onToggleDarkPreview}
@@ -219,7 +197,7 @@ export function DesignSystemOverviewView({
                     htmlFor="toggle-dark-preview"
                     className="cursor-pointer text-xs font-medium text-foreground"
                   >
-                    暗色画布预览
+                    暗色画布预览（100% Figma 色彩直控）
                   </label>
                 </div>
               </div>

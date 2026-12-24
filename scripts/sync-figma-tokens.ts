@@ -8,7 +8,7 @@ export interface FigmaTokensSchema {
     version: string;
     scopeSelector: string;
   };
-  primitives: Record<string, unknown>;
+  primitives?: Record<string, unknown>;
   semantic: {
     light: Record<string, string>;
     dark: Record<string, string>;
@@ -69,17 +69,24 @@ export function compileFigmaTokensCss(schema: FigmaTokensSchema): string {
   const selector = schema.meta.scopeSelector;
   const lightBlock = renderDeclarations(schema.semantic.light, schema);
   const darkBlock = renderDeclarations(schema.semantic.dark, schema);
+  const isGlobalRoot = selector === ":root, .light" || selector === ":root";
+
+  const lightSelectorLines =
+    selector === ":root, .light" ? [":root,", ".light {"] : [`${selector} {`];
+  const darkSelectorLines = isGlobalRoot
+    ? [".dark {"]
+    : [`.dark ${selector},`, `${selector}.dark {`];
 
   return [
     "/* AUTO-GENERATED FILE — DO NOT EDIT MANUALLY. */",
     `/* Source: packages/design-system/figma/tokens.json (v${schema.meta.version}) */`,
     "/* Run `nr figma:sync-tokens` to regenerate after updating Figma Variables. */",
     "",
-    `${selector} {`,
+    ...lightSelectorLines,
     lightBlock,
     "}",
     "",
-    `.dark ${selector} {`,
+    ...darkSelectorLines,
     darkBlock,
     "}",
     "",
