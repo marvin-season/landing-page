@@ -1,0 +1,128 @@
+{
+  "name": "Switch",
+  "slug": "switch",
+  "nodeId": "2009:21",
+  "matchedComponent": "Switch",
+  "sourceFile": "packages/design-system/src/switch.tsx",
+  "hash": "3c56db338b0b8593",
+  "spec": {
+    "name": "Switch",
+    "type": "COMPONENT_SET",
+    "size": {
+      "width": 78,
+      "height": 98
+    },
+    "layout": {
+      "mode": "VERTICAL",
+      "gap": 16,
+      "pt": 20,
+      "pr": 20,
+      "pb": 20,
+      "pl": 20,
+      "sizingH": "HUG",
+      "sizingV": "HUG"
+    },
+    "style": {
+      "strokes": [
+        "#9747ff"
+      ],
+      "strokeWeight": 1,
+      "radius": 8
+    },
+    "componentProperties": {
+      "Checked": {
+        "type": "VARIANT",
+        "defaultValue": "on",
+        "variantOptions": [
+          "on",
+          "off"
+        ]
+      }
+    },
+    "children": [
+      {
+        "name": "Checked=on",
+        "type": "COMPONENT",
+        "size": {
+          "width": 36,
+          "height": 20
+        },
+        "layout": {
+          "mode": "HORIZONTAL",
+          "mainAlign": "MAX",
+          "crossAlign": "CENTER",
+          "pr": 2,
+          "pl": 2,
+          "sizingH": "FIXED",
+          "sizingV": "FIXED"
+        },
+        "style": {
+          "fills": [
+            "#1d39c4"
+          ],
+          "radius": 999
+        },
+        "children": [
+          {
+            "name": "Thumb",
+            "type": "ELLIPSE",
+            "size": {
+              "width": 16,
+              "height": 16
+            },
+            "layout": {
+              "sizingH": "FIXED",
+              "sizingV": "FIXED"
+            },
+            "style": {
+              "fills": [
+                "#ffffff"
+              ]
+            }
+          }
+        ]
+      },
+      {
+        "name": "Checked=off",
+        "type": "COMPONENT",
+        "size": {
+          "width": 36,
+          "height": 20
+        },
+        "layout": {
+          "mode": "HORIZONTAL",
+          "crossAlign": "CENTER",
+          "pr": 2,
+          "pl": 2,
+          "sizingH": "FIXED",
+          "sizingV": "FIXED"
+        },
+        "style": {
+          "fills": [
+            "#d4cfc4"
+          ],
+          "radius": 999
+        },
+        "children": [
+          {
+            "name": "Thumb",
+            "type": "ELLIPSE",
+            "size": {
+              "width": 16,
+              "height": 16
+            },
+            "layout": {
+              "sizingH": "FIXED",
+              "sizingV": "FIXED"
+            },
+            "style": {
+              "fills": [
+                "#ffffff"
+              ]
+            }
+          }
+        ]
+      }
+    ]
+  }
+}

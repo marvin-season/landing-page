@@ -1,66 +1,65 @@
-export type IterationStage =
-  | "figma_design"
-  | "ai_generated"
-  | "logic_wired"
-  | "ready_for_qa";
+import type { DsIconName } from "@landing-page/design-system";
 
-export type IterationPriority = "high" | "medium" | "low";
+export type CatalogFilter = "all" | "synced" | "unlinked";
 
-export type PreviewScenario = "live" | "loading" | "empty" | "error" | "stress";
+export type ComponentCategory =
+  | "基础操作"
+  | "表单输入"
+  | "数据展示"
+  | "反馈与浮层"
+  | "导航与容器";
 
-export interface IterationTask {
+export interface TokenSwatchItem {
+  name: string;
+  value: string;
+}
+
+export interface IconCatalogItem {
+  name: DsIconName;
+  syncedFromFigma: boolean;
+  nodeId: string | null;
+}
+
+export interface ComponentCatalogItem {
   id: string;
-  title: string;
-  moduleName: string;
-  owner: string;
-  stage: IterationStage;
-  priority: IterationPriority;
-  figmaNodeUrl: string;
-  tokenCoverage: number;
-  componentHits: number;
-  uiReviewRounds: number;
-  updatedAt: string;
-  notes: string;
+  figmaName: string;
+  exportName: string;
+  description: string;
+  category: ComponentCategory;
+  sourceFile: string;
+  syncedFromFigma: boolean;
+  syncStatus: "added" | "modified" | "unchanged" | "unlinked";
+  nodeId: string | null;
+  figmaNodeUrl: string | null;
 }
 
-export interface CreateIterationInput {
-  title: string;
-  moduleName: string;
-  owner: string;
-  priority: IterationPriority;
-  figmaNodeUrl: string;
-  notes: string;
+export interface DesignSystemCatalogData {
+  fileKey: string | null;
+  prototypeFrameId: string | null;
+  prototypeFrameName: string;
+  prototypeFrameUrl: string | null;
+  syncedAt: string | null;
+  lightTokens: TokenSwatchItem[];
+  darkTokens: TokenSwatchItem[];
+  icons: IconCatalogItem[];
+  components: ComponentCatalogItem[];
 }
 
-export interface IterationSummary {
-  totalCount: number;
-  avgTokenCoverage: number;
-  avgUiReviewRounds: number;
-}
-
-export interface IterationBoardViewProps {
-  items: IterationTask[];
-  summary: IterationSummary;
+export interface DesignSystemOverviewViewProps {
+  catalog: DesignSystemCatalogData;
+  visibleComponents: ComponentCatalogItem[];
+  visibleIcons: IconCatalogItem[];
+  syncedComponentCount: number;
+  syncedIconCount: number;
+  filter: CatalogFilter;
   searchQuery: string;
-  stageFilter: IterationStage | "all";
-  isLoading: boolean;
-  errorMessage: string | null;
-  selectedTask: IterationTask | null;
-  isCreateOpen: boolean;
-  isCreating: boolean;
-  isAdvancingId: string | null;
   figmaTokensEnabled: boolean;
-  previewScenario: PreviewScenario;
-  onSearchChange: (value: string) => void;
-  onStageFilterChange: (stage: IterationStage | "all") => void;
-  onSelectTask: (taskId: string) => void;
-  onCloseDetail: () => void;
-  onAdvanceStage: (taskId: string) => void;
-  onOpenCreate: () => void;
-  onCloseCreate: () => void;
-  onCreateTask: (input: CreateIterationInput) => void;
-  onRetry: () => void;
-  onResetFilters: () => void;
+  darkPreviewEnabled: boolean;
+  copiedIconName: DsIconName | null;
+  onFilterChange: (filter: CatalogFilter) => void;
+  onSearchChange: (query: string) => void;
   onToggleFigmaTokens: (enabled: boolean) => void;
-  onPreviewScenarioChange: (scenario: PreviewScenario) => void;
+  onToggleDarkPreview: (enabled: boolean) => void;
+  onCopyIconSnippet: (name: DsIconName) => void;
+  onResetFilters: () => void;
 }

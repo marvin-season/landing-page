@@ -1,0 +1,420 @@
+"use client";
+
+import {
+  Button,
+  DsIcon,
+  Input,
+  Switch,
+  Tag,
+  Toaster,
+} from "@landing-page/design-system";
+import type {
+  CatalogFilter,
+  DesignSystemOverviewViewProps,
+  TokenSwatchItem,
+} from "../_types";
+import { ComponentLivePreview } from "./component-previews";
+
+const FILTER_OPTIONS: Array<{ value: CatalogFilter; label: string }> = [
+  { value: "all", label: "全部组件" },
+  { value: "synced", label: "Figma 已同步" },
+  { value: "unlinked", label: "待建 Figma 原型" },
+];
+
+function TokenSwatchGrid({
+  title,
+  tokens,
+  darkScope,
+}: {
+  title: string;
+  tokens: TokenSwatchItem[];
+  darkScope?: boolean;
+}) {
+  return (
+    <div
+      className={
+        darkScope
+          ? "dark rounded-xl border border-border bg-background p-5 text-foreground"
+          : "rounded-xl border border-border bg-card p-5 text-card-foreground"
+      }
+    >
+      <div
+        data-figma-tokens="synced"
+        className="flex flex-col gap-4 rounded-lg bg-background p-4 text-foreground"
+      >
+        <div className="flex items-center justify-between">
+          <h3 className="text-sm font-semibold">{title}</h3>
+          <span className="text-xs text-muted-foreground">
+            {tokens.length} 个变量
+          </span>
+        </div>
+
+        <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-4">
+          {tokens.map((token) => {
+            const isRadius = token.name.includes("radius");
+            return (
+              <div
+                key={token.name}
+                className="flex flex-col gap-1.5 rounded-lg border border-border bg-card p-2.5"
+              >
+                {isRadius ? (
+                  <div className="flex h-10 items-center justify-center rounded-md bg-muted/60">
+                    <div
+                      className="h-6 w-14 border border-primary bg-primary/15"
+                      style={{ borderRadius: `var(--${token.name})` }}
+                    />
+                  </div>
+                ) : (
+                  <div
+                    className="h-10 w-full rounded-md border border-border"
+                    style={{ backgroundColor: `var(--${token.name})` }}
+                  />
+                )}
+                <span className="truncate text-xs font-medium text-card-foreground">
+                  --{token.name}
+                </span>
+                <span className="truncate text-xs text-muted-foreground">
+                  {token.value}
+                </span>
+              </div>
+            );
+          })}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+export function DesignSystemOverviewView({
+  catalog,
+  visibleComponents,
+  visibleIcons,
+  syncedComponentCount,
+  syncedIconCount,
+  filter,
+  searchQuery,
+  figmaTokensEnabled,
+  darkPreviewEnabled,
+  copiedIconName,
+  onFilterChange,
+  onSearchChange,
+  onToggleFigmaTokens,
+  onToggleDarkPreview,
+  onCopyIconSnippet,
+  onResetFilters,
+}: DesignSystemOverviewViewProps) {
+  const syncedTimeText = catalog.syncedAt
+    ? new Date(catalog.syncedAt).toLocaleString("zh-CN", {
+        hour12: false,
+      })
+    : "尚未拉取";
+
+  return (
+    <div className={darkPreviewEnabled ? "dark" : undefined}>
+      <div
+        data-figma-tokens={figmaTokensEnabled ? "synced" : undefined}
+        className="min-h-dvh bg-background text-foreground transition-colors duration-200"
+      >
+        <Toaster />
+
+        <div className="mx-auto flex w-full max-w-6xl flex-col gap-8 px-4 py-10 sm:px-6 lg:px-8">
+          <header className="flex flex-col gap-4 border-b border-border pb-6 lg:flex-row lg:items-end lg:justify-between">
+            <div className="flex flex-col gap-1.5">
+              <div className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
+                <DsIcon name="layers" size="sm" className="text-primary" />
+                <span>
+                  Figma 原型总 Frame：{catalog.prototypeFrameName}
+                  {catalog.prototypeFrameId
+                    ? ` (${catalog.prototypeFrameId})`
+                    : ""}
+                </span>
+                <span>·</span>
+                <span>最近同步：{syncedTimeText}</span>
+              </div>
+
+              <h1 className="text-2xl font-semibold tracking-tight text-foreground">
+                设计系统组件总览（Figma 1:1 镜像）
+              </h1>
+              <p className="max-w-2xl text-sm text-muted-foreground">
+                集中展示与 Figma「设计原型组件」对应的全部 Tokens、Icons 与{" "}
+                {catalog.components.length} 个 @landing-page/design-system
+                基础组件。修改 Figma 后运行 nr figma:pull
+                即可在此页直接核对效果。
+              </p>
+            </div>
+
+            {catalog.prototypeFrameUrl ? (
+              <Button variant="outline" size="sm" asChild className="shrink-0">
+                <a
+                  href={catalog.prototypeFrameUrl}
+                  target="_blank"
+                  rel="noreferrer"
+                >
+                  <span>打开 Figma 原型总 Frame</span>
+                  <DsIcon name="external-link" size="sm" />
+                </a>
+              </Button>
+            ) : null}
+          </header>
+
+          <section className="grid grid-cols-2 divide-y divide-border rounded-xl border border-border bg-card sm:grid-cols-4 sm:divide-x sm:divide-y-0">
+            <div className="flex flex-col gap-1 p-4">
+              <span className="text-xs text-muted-foreground">
+                基础组件总数
+              </span>
+              <span className="text-xl font-semibold tabular-nums text-foreground">
+                {catalog.components.length}
+              </span>
+            </div>
+            <div className="flex flex-col gap-1 p-4">
+              <span className="text-xs text-muted-foreground">
+                已关联 Figma 原型
+              </span>
+              <span className="text-xl font-semibold tabular-nums text-foreground">
+                {syncedComponentCount} / {catalog.components.length}
+              </span>
+            </div>
+            <div className="flex flex-col gap-1 p-4">
+              <span className="text-xs text-muted-foreground">
+                Figma 同步 Icons
+              </span>
+              <span className="text-xl font-semibold tabular-nums text-foreground">
+                {syncedIconCount} / {catalog.icons.length}
+              </span>
+            </div>
+            <div className="flex flex-col gap-1 p-4">
+              <span className="text-xs text-muted-foreground">
+                同步 Tokens（Light / Dark）
+              </span>
+              <span className="text-xl font-semibold tabular-nums text-foreground">
+                {catalog.lightTokens.length} / {catalog.darkTokens.length}
+              </span>
+            </div>
+          </section>
+
+          <section className="sticky top-0 z-20 flex flex-col gap-3 rounded-xl border border-border bg-card/95 p-4 backdrop-blur">
+            <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
+              <div className="flex flex-wrap items-center gap-5">
+                <div className="flex items-center gap-2.5">
+                  <Switch
+                    id="toggle-figma-tokens"
+                    checked={figmaTokensEnabled}
+                    onCheckedChange={onToggleFigmaTokens}
+                  />
+                  <label
+                    htmlFor="toggle-figma-tokens"
+                    className="cursor-pointer text-xs font-medium text-foreground"
+                  >
+                    启用 Figma 同步 Tokens
+                  </label>
+                </div>
+
+                <div className="flex items-center gap-2.5">
+                  <Switch
+                    id="toggle-dark-preview"
+                    checked={darkPreviewEnabled}
+                    onCheckedChange={onToggleDarkPreview}
+                  />
+                  <label
+                    htmlFor="toggle-dark-preview"
+                    className="cursor-pointer text-xs font-medium text-foreground"
+                  >
+                    暗色画布预览
+                  </label>
+                </div>
+              </div>
+
+              <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
+                <div className="relative w-full sm:w-64">
+                  <DsIcon
+                    name="search"
+                    size="sm"
+                    className="pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 text-muted-foreground"
+                  />
+                  <Input
+                    className="h-8 pl-8 text-xs"
+                    placeholder="筛选组件或图标名称..."
+                    value={searchQuery}
+                    onChange={(event) => onSearchChange(event.target.value)}
+                  />
+                </div>
+
+                <div className="flex items-center gap-1">
+                  {FILTER_OPTIONS.map((option) => (
+                    <Button
+                      key={option.value}
+                      variant={filter === option.value ? "default" : "ghost"}
+                      size="sm"
+                      onClick={() => onFilterChange(option.value)}
+                    >
+                      {option.label}
+                    </Button>
+                  ))}
+                </div>
+              </div>
+            </div>
+
+            <nav className="flex flex-wrap items-center gap-1.5 border-t border-border pt-3 text-xs">
+              <a
+                href="#section-tokens"
+                className="rounded-md px-2 py-1 text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
+              >
+                Tokens
+              </a>
+              <a
+                href="#section-icons"
+                className="rounded-md px-2 py-1 text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
+              >
+                Icons
+              </a>
+              <span className="text-border">|</span>
+              {visibleComponents.map((comp) => (
+                <a
+                  key={comp.id}
+                  href={`#comp-${comp.id}`}
+                  className="rounded-md px-2 py-1 text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
+                >
+                  {comp.exportName}
+                </a>
+              ))}
+            </nav>
+          </section>
+
+          <section id="section-tokens" className="flex flex-col gap-4">
+            <div className="flex items-baseline justify-between border-b border-border pb-2">
+              <h2 className="text-lg font-semibold text-foreground">
+                1. Tokens（Light / Dark 视觉变量）
+              </h2>
+              <span className="text-xs text-muted-foreground">
+                packages/design-system/figma/tokens.json
+              </span>
+            </div>
+
+            <div className="grid grid-cols-1 gap-4 xl:grid-cols-2">
+              <TokenSwatchGrid
+                title="Light Tokens"
+                tokens={catalog.lightTokens}
+              />
+              <TokenSwatchGrid
+                title="Dark Tokens"
+                tokens={catalog.darkTokens}
+                darkScope
+              />
+            </div>
+          </section>
+
+          <section id="section-icons" className="flex flex-col gap-4">
+            <div className="flex items-baseline justify-between border-b border-border pb-2">
+              <h2 className="text-lg font-semibold text-foreground">
+                2. Icons（DsIcon 矢量图标库）
+              </h2>
+              <span className="text-xs text-muted-foreground">
+                点击图标即可复制 &lt;DsIcon /&gt; 代码片段
+              </span>
+            </div>
+
+            {visibleIcons.length === 0 ? (
+              <div className="rounded-xl border border-border bg-card p-8 text-center text-sm text-muted-foreground">
+                当前筛选条件下无匹配图标。
+              </div>
+            ) : (
+              <div className="grid grid-cols-2 gap-3 sm:grid-cols-4 md:grid-cols-6 lg:grid-cols-8">
+                {visibleIcons.map((icon) => (
+                  <Button
+                    key={icon.name}
+                    variant="outline"
+                    className="h-auto flex-col gap-2 rounded-xl px-3 py-4"
+                    onClick={() => onCopyIconSnippet(icon.name)}
+                  >
+                    <DsIcon name={icon.name} size="lg" />
+                    <span className="w-full truncate text-center text-xs font-medium">
+                      {copiedIconName === icon.name ? "已复制" : icon.name}
+                    </span>
+                    <Tag size="compact">
+                      {icon.syncedFromFigma ? "Figma" : "本地"}
+                    </Tag>
+                  </Button>
+                ))}
+              </div>
+            )}
+          </section>
+
+          <section id="section-components" className="flex flex-col gap-6">
+            <div className="flex items-baseline justify-between border-b border-border pb-2">
+              <h2 className="text-lg font-semibold text-foreground">
+                3. 基础组件原型总览（{visibleComponents.length}）
+              </h2>
+              <span className="text-xs text-muted-foreground">
+                Figma 已同步组件自动置顶
+              </span>
+            </div>
+
+            {visibleComponents.length === 0 ? (
+              <div className="flex flex-col items-center gap-3 rounded-xl border border-border bg-card p-12 text-center">
+                <p className="text-sm text-muted-foreground">
+                  没有匹配当前筛选条件的组件。
+                </p>
+                <Button variant="outline" size="sm" onClick={onResetFilters}>
+                  重置筛选
+                </Button>
+              </div>
+            ) : (
+              <div className="flex flex-col gap-6">
+                {visibleComponents.map((comp) => (
+                  <article
+                    key={comp.id}
+                    id={`comp-${comp.id}`}
+                    className="scroll-mt-36 overflow-hidden rounded-xl border border-border bg-card"
+                  >
+                    <div className="flex flex-col gap-2 border-b border-border bg-muted/30 px-6 py-4 sm:flex-row sm:items-center sm:justify-between">
+                      <div className="flex flex-col gap-1">
+                        <div className="flex flex-wrap items-center gap-2">
+                          <h3 className="text-base font-semibold text-foreground">
+                            {comp.exportName}
+                          </h3>
+                          <Tag size="compact">
+                            {comp.syncedFromFigma
+                              ? "Figma 已同步"
+                              : "待建 Figma 原型"}
+                          </Tag>
+                          <span className="text-xs text-muted-foreground">
+                            {comp.category} · {comp.figmaName}
+                          </span>
+                        </div>
+                        <p className="text-xs text-muted-foreground">
+                          {comp.description}
+                        </p>
+                      </div>
+
+                      <div className="flex shrink-0 items-center gap-3 text-xs text-muted-foreground">
+                        <span className="hidden md:inline">
+                          {comp.sourceFile}
+                        </span>
+                        {comp.figmaNodeUrl ? (
+                          <Button variant="ghost" size="sm" asChild>
+                            <a
+                              href={comp.figmaNodeUrl}
+                              target="_blank"
+                              rel="noreferrer"
+                            >
+                              <span>Figma 节点</span>
+                              <DsIcon name="arrow-up-right" size="sm" />
+                            </a>
+                          </Button>
+                        ) : null}
+                      </div>
+                    </div>
+
+                    <div className="p-6">
+                      <ComponentLivePreview componentId={comp.id} />
+                    </div>
+                  </article>
+                ))}
+              </div>
+            )}
+          </section>
+        </div>
+      </div>
+    </div>
+  );
+}

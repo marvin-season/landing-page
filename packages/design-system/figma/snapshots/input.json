@@ -1,0 +1,150 @@
+{
+  "name": "Input",
+  "slug": "input",
+  "nodeId": "2009:7",
+  "matchedComponent": "Input",
+  "sourceFile": "packages/design-system/src/input.tsx",
+  "hash": "d0680eb764be4853",
+  "spec": {
+    "name": "Input",
+    "type": "COMPONENT_SET",
+    "size": {
+      "width": 302,
+      "height": 130
+    },
+    "layout": {
+      "mode": "VERTICAL",
+      "gap": 16,
+      "pt": 20,
+      "pr": 20,
+      "pb": 20,
+      "pl": 20,
+      "sizingH": "HUG",
+      "sizingV": "HUG"
+    },
+    "style": {
+      "strokes": [
+        "#9747ff"
+      ],
+      "strokeWeight": 1,
+      "radius": 8
+    },
+    "componentProperties": {
+      "State": {
+        "type": "VARIANT",
+        "defaultValue": "default",
+        "variantOptions": [
+          "default",
+          "disabled"
+        ]
+      }
+    },
+    "children": [
+      {
+        "name": "State=default",
+        "type": "COMPONENT",
+        "size": {
+          "width": 260,
+          "height": 36
+        },
+        "layout": {
+          "mode": "HORIZONTAL",
+          "crossAlign": "CENTER",
+          "pr": 12,
+          "pl": 12,
+          "sizingH": "FIXED",
+          "sizingV": "FIXED"
+        },
+        "style": {
+          "fills": [
+            "#ffffff"
+          ],
+          "strokes": [
+            "#d4cfc4"
+          ],
+          "strokeWeight": 1,
+          "radius": 6
+        },
+        "children": [
+          {
+            "name": "Placeholder",
+            "type": "TEXT",
+            "size": {
+              "width": 157,
+              "height": 17
+            },
+            "layout": {
+              "sizingH": "HUG",
+              "sizingV": "HUG"
+            },
+            "style": {
+              "fills": [
+                "#716d64"
+              ]
+            },
+            "typography": {
+              "text": "Search components...",
+              "fontFamily": "Roboto Mono",
+              "fontSize": 13,
+              "fontWeight": 400,
+              "lineHeight": 17.15
+            }
+          }
+        ]
+      },
+      {
+        "name": "State=disabled",
+        "type": "COMPONENT",
+        "size": {
+          "width": 260,
+          "height": 36
+        },
+        "layout": {
+          "mode": "HORIZONTAL",
+          "crossAlign": "CENTER",
+          "pr": 12,
+          "pl": 12,
+          "sizingH": "FIXED",
+          "sizingV": "FIXED"
+        },
+        "style": {
+          "fills": [
+            "#f3f1ec"
+          ],
+          "strokes": [
+            "#e7e4dc"
+          ],
+          "strokeWeight": 1,
+          "radius": 6,
+          "opacity": 0.6
+        },
+        "children": [
+          {
+            "name": "Placeholder",
+            "type": "TEXT",
+            "size": {
+              "width": 110,
+              "height": 17
+            },
+            "layout": {
+              "sizingH": "HUG",
+              "sizingV": "HUG"
+            },
+            "style": {
+              "fills": [
+                "#716d64"
+              ]
+            },
+            "typography": {
+              "text": "Disabled input",
+              "fontFamily": "Roboto Mono",
+              "fontSize": 13,
+              "fontWeight": 400,
+              "lineHeight": 17.15
+            }
+          }
+        ]
+      }
+    ]
+  }
+}

@@ -381,6 +381,116 @@ export function extractTokensFromArea(tokensNode: FigmaRawNode): {
   return result;
 }
 
+export function extractButtonTokensFromSpec(
+  buttonSpec: NormalizedFigmaNode,
+): Record<string, string> {
+  const variants =
+    buttonSpec.type === "COMPONENT_SET"
+      ? (buttonSpec.children ?? [])
+      : [buttonSpec];
+  const tokens: Record<string, string> = {};
+
+  const findVariant = (keyword: string) =>
+    variants.find((child) => {
+      const lower = child.name.toLowerCase();
+      return (
+        lower === keyword ||
+        lower.endsWith(`=${keyword}`) ||
+        lower.includes(`=${keyword},`)
+      );
+    });
+
+  const getFirstTextColor = (node: NormalizedFigmaNode): string | undefined => {
+    for (const child of node.children ?? []) {
+      if (child.type === "TEXT") {
+        const fills = child.style?.fills as string[] | undefined;
+        if (fills?.[0]) return fills[0];
+      }
+      const nested = getFirstTextColor(child);
+      if (nested) return nested;
+    }
+    return undefined;
+  };
+
+  const defaultVariant = findVariant("default") ?? variants[0];
+  if (defaultVariant) {
+    const fills = defaultVariant.style?.fills as string[] | undefined;
+    if (fills?.[0]) tokens["ds-button-bg"] = fills[0];
+    const textColor = getFirstTextColor(defaultVariant);
+    if (textColor) tokens["ds-button-fg"] = textColor;
+    const radius = defaultVariant.style?.radius as number | undefined;
+    if (typeof radius === "number") {
+      tokens["ds-button-radius"] = `${radius}px`;
+    }
+  }
+
+  const outlineVariant = findVariant("outline");
+  if (outlineVariant) {
+    const fills = outlineVariant.style?.fills as string[] | undefined;
+    if (fills?.[0]) tokens["ds-button-outline-bg"] = fills[0];
+    const strokes = outlineVariant.style?.strokes as string[] | undefined;
+    if (strokes?.[0]) tokens["ds-button-outline-border"] = strokes[0];
+    const textColor = getFirstTextColor(outlineVariant);
+    if (textColor) tokens["ds-button-outline-fg"] = textColor;
+  }
+
+  return tokens;
+}
+
+export function extractComponentTokensFromSpec(
+  slug: string,
+  spec: NormalizedFigmaNode,
+): Record<string, string> {
+  if (slug === "button") {
+    return extractButtonTokensFromSpec(spec);
+  }
+
+  const variants =
+    spec.type === "COMPONENT_SET" ? (spec.children ?? []) : [spec];
+  const findVariant = (keyword: string) =>
+    variants.find((child) => {
+      const lower = child.name.toLowerCase();
+      return (
+        lower === keyword ||
+        lower.endsWith(`=${keyword}`) ||
+        lower.includes(`=${keyword},`)
+      );
+    });
+  const tokens: Record<string, string> = {};
+
+  if (slug === "input" || slug === "select") {
+    const base = findVariant("default") ?? variants[0];
+    if (base) {
+      const fills = base.style?.fills as string[] | undefined;
+      const strokes = base.style?.strokes as string[] | undefined;
+      const radius = base.style?.radius as number | undefined;
+      if (fills?.[0]) tokens[`ds-${slug}-bg`] = fills[0];
+      if (strokes?.[0]) tokens[`ds-${slug}-border`] = strokes[0];
+      if (typeof radius === "number")
+        tokens[`ds-${slug}-radius`] = `${radius}px`;
+    }
+  } else if (slug === "switch") {
+    const onVariant = findVariant("on") ?? variants[0];
+    const offVariant = findVariant("off") ?? variants[1];
+    const onFill = (onVariant?.style?.fills as string[] | undefined)?.[0];
+    const offFill = (offVariant?.style?.fills as string[] | undefined)?.[0];
+    if (onFill) tokens["ds-switch-on-bg"] = onFill;
+    if (offFill) tokens["ds-switch-off-bg"] = offFill;
+  } else if (slug === "card") {
+    const base = variants[0];
+    if (base) {
+      const fills = base.style?.fills as string[] | undefined;
+      const strokes = base.style?.strokes as string[] | undefined;
+      const radius = base.style?.radius as number | undefined;
+      if (fills?.[0]) tokens["ds-card-bg"] = fills[0];
+      if (strokes?.[0]) tokens["ds-card-border"] = strokes[0];
+      if (typeof radius === "number") tokens["ds-card-radius"] = `${radius}px`;
+    }
+  }
+
+  return tokens;
+}
+
 export function buildSnapshotsFromMasterFrame(
   masterFrame: FigmaRawNode,
   componentMap: ComponentMapFile,
@@ -392,10 +502,11 @@ export function buildSnapshotsFromMasterFrame(
   } | null;
 } {
   const snapshots: PrototypeSnapshot[] = [];
-  let extractedTokens: {
-    light: Record<string, string>;
-    dark: Record<string, string>;
-  } | null = null;
+  const mergedTokens = {
+    light: {} as Record<string, string>,
+    dark: {} as Record<string, string>,
+  };
+  let hasTokens = false;
 
   for (const child of masterFrame.children ?? []) {
     if (child.visible === false) continue;
@@ -403,11 +514,34 @@ export function buildSnapshotsFromMasterFrame(
     const slug = slugifyPrototypeName(cleanName);
     if (!slug) continue;
 
-    if (slug === "tokens") {
-      extractedTokens = extractTokensFromArea(child);
+    if (slug === "tokens" || slug === "light" || slug === "dark") {
+      const pulled = extractTokensFromArea(child);
+      Object.assign(mergedTokens.light, pulled.light);
+      Object.assign(mergedTokens.dark, pulled.dark);
+      if (
+        Object.keys(pulled.light).length > 0 ||
+        Object.keys(pulled.dark).length > 0
+      ) {
+        hasTokens = true;
+      }
     }
 
     const spec = normalizePrototypeNode(child);
+    const componentTokens = extractComponentTokensFromSpec(slug, spec);
+    if (Object.keys(componentTokens).length > 0) {
+      Object.assign(mergedTokens.light, componentTokens);
+      if (slug === "button" || slug === "switch") {
+        Object.assign(mergedTokens.dark, componentTokens);
+      } else {
+        for (const [key, value] of Object.entries(componentTokens)) {
+          if (key.endsWith("-radius")) {
+            mergedTokens.dark[key] = value;
+          }
+        }
+      }
+      hasTokens = true;
+    }
+
     const matched = matchComponentEntry(cleanName, componentMap);
 
     snapshots.push({
@@ -421,7 +555,10 @@ export function buildSnapshotsFromMasterFrame(
     });
   }
 
-  return { snapshots, extractedTokens };
+  return {
+    snapshots,
+    extractedTokens: hasTokens ? mergedTokens : null,
+  };
 }
 
 export function diffSnapshots(

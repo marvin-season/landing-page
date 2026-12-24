@@ -19,7 +19,7 @@ import {
   type FigmaTokensSchema,
   resolveTokenValue,
 } from "../../../../scripts/sync-figma-tokens";
-import { getNextIterationStage } from "./_services/iteration-service";
+import { loadDesignSystemCatalog } from "./_services/catalog-service";
 
 describe("Figma token sync compiler", () => {
   const sampleSchema: FigmaTokensSchema = {
@@ -98,12 +98,14 @@ describe("Figma pilot UI boundary gate", () => {
   });
 });
 
-describe("Iteration stage progression", () => {
-  it("advances sequentially and stops at ready_for_qa", () => {
-    assert.equal(getNextIterationStage("figma_design"), "ai_generated");
-    assert.equal(getNextIterationStage("ai_generated"), "logic_wired");
-    assert.equal(getNextIterationStage("logic_wired"), "ready_for_qa");
-    assert.equal(getNextIterationStage("ready_for_qa"), null);
+describe("Design system catalog loader", () => {
+  it("loads live tokens, icons, and full component overview sorted with synced Figma items first", () => {
+    const catalog = loadDesignSystemCatalog();
+    assert.ok(catalog.lightTokens.length > 0);
+    assert.ok(catalog.darkTokens.length > 0);
+    assert.ok(catalog.icons.length >= 4);
+    assert.equal(catalog.components.length, 17);
+    assert.equal(catalog.components[0]?.id, "button");
   });
 });
 

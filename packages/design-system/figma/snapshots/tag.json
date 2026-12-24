@@ -1,0 +1,155 @@
+{
+  "name": "Tag",
+  "slug": "tag",
+  "nodeId": "2009:26",
+  "matchedComponent": "Tag",
+  "sourceFile": "packages/design-system/src/tag.tsx",
+  "hash": "619062d8a89f2545",
+  "spec": {
+    "name": "Tag",
+    "type": "COMPONENT_SET",
+    "size": {
+      "width": 162,
+      "height": 104
+    },
+    "layout": {
+      "mode": "VERTICAL",
+      "gap": 16,
+      "pt": 20,
+      "pr": 20,
+      "pb": 20,
+      "pl": 20,
+      "sizingH": "HUG",
+      "sizingV": "HUG"
+    },
+    "style": {
+      "strokes": [
+        "#9747ff"
+      ],
+      "strokeWeight": 1,
+      "radius": 8
+    },
+    "componentProperties": {
+      "Size": {
+        "type": "VARIANT",
+        "defaultValue": "normal",
+        "variantOptions": [
+          "normal",
+          "compact"
+        ]
+      }
+    },
+    "children": [
+      {
+        "name": "Size=normal",
+        "type": "COMPONENT",
+        "size": {
+          "width": 120,
+          "height": 27
+        },
+        "layout": {
+          "mode": "HORIZONTAL",
+          "mainAlign": "CENTER",
+          "crossAlign": "CENTER",
+          "pt": 4,
+          "pr": 12,
+          "pb": 4,
+          "pl": 12,
+          "sizingH": "HUG",
+          "sizingV": "HUG"
+        },
+        "style": {
+          "fills": [
+            "#e8f5e9"
+          ],
+          "strokes": [
+            "#a5d6a7"
+          ],
+          "strokeWeight": 1,
+          "radius": 6
+        },
+        "children": [
+          {
+            "name": "Label",
+            "type": "TEXT",
+            "size": {
+              "width": 94,
+              "height": 17
+            },
+            "layout": {
+              "sizingH": "HUG",
+              "sizingV": "HUG"
+            },
+            "style": {
+              "fills": [
+                "#2e7d32"
+              ]
+            },
+            "typography": {
+              "text": "Figma Synced",
+              "fontFamily": "Roboto Mono",
+              "fontSize": 13,
+              "fontWeight": 500,
+              "lineHeight": 17.15
+            }
+          }
+        ]
+      },
+      {
+        "name": "Size=compact",
+        "type": "COMPONENT",
+        "size": {
+          "width": 45,
+          "height": 19
+        },
+        "layout": {
+          "mode": "HORIZONTAL",
+          "mainAlign": "CENTER",
+          "crossAlign": "CENTER",
+          "pt": 2,
+          "pr": 6,
+          "pb": 2,
+          "pl": 6,
+          "sizingH": "HUG",
+          "sizingV": "HUG"
+        },
+        "style": {
+          "fills": [
+            "#e8f5e9"
+          ],
+          "strokes": [
+            "#a5d6a7"
+          ],
+          "strokeWeight": 1,
+          "radius": 6
+        },
+        "children": [
+          {
+            "name": "Label",
+            "type": "TEXT",
+            "size": {
+              "width": 31,
+              "height": 13
+            },
+            "layout": {
+              "sizingH": "HUG",
+              "sizingV": "HUG"
+            },
+            "style": {
+              "fills": [
+                "#2e7d32"
+              ]
+            },
+            "typography": {
+              "text": "Figma",
+              "fontFamily": "Roboto Mono",
+              "fontSize": 10,
+              "fontWeight": 500,
+              "lineHeight": 13.19
+            }
+          }
+        ]
+      }
+    ]
+  }
+}

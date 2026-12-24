@@ -1,12 +1,16 @@
 import type { Metadata } from "next";
-import { IterationPilotContainer } from "./_containers/iteration-pilot-container";
+import { DesignSystemOverviewContainer } from "./_containers/design-system-overview-container";
+import { loadDesignSystemCatalog } from "./_services/catalog-service";
+
+export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
-  title: "Figma 驱动迭代试点",
+  title: "Figma 设计系统总览",
   description:
-    "Figma Variables 自动同步、组件映射与 UI/逻辑物理隔离的落地试点工作台。",
+    "与 Figma「设计原型组件」总 Frame 1:1 对应的设计系统总览页：Tokens、Icons 与全部基础组件实时预览。",
 };
 
 export default function FigmaPilotPage() {
-  return <IterationPilotContainer />;
+  const catalog = loadDesignSystemCatalog();
+  return <DesignSystemOverviewContainer catalog={catalog} />;
 }

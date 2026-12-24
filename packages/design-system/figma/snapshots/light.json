@@ -1,0 +1,96 @@
+{
+  "name": "light",
+  "slug": "light",
+  "nodeId": "2004:2",
+  "matchedComponent": null,
+  "sourceFile": null,
+  "hash": "e412fbd23f6b13fc",
+  "spec": {
+    "name": "light",
+    "type": "FRAME",
+    "size": {
+      "width": 481,
+      "height": 212
+    },
+    "children": [
+      {
+        "name": "background",
+        "type": "RECTANGLE",
+        "size": {
+          "width": 52,
+          "height": 24
+        },
+        "style": {
+          "fills": [
+            "#faf9f6"
+          ]
+        }
+      },
+      {
+        "name": "foreground",
+        "type": "RECTANGLE",
+        "size": {
+          "width": 54,
+          "height": 27
+        },
+        "style": {
+          "fills": [
+            "#181715"
+          ]
+        }
+      },
+      {
+        "name": "card",
+        "type": "VECTOR",
+        "size": {
+          "width": 68,
+          "height": 29
+        },
+        "style": {
+          "fills": [
+            "#ffffff"
+          ]
+        }
+      },
+      {
+        "name": "primary",
+        "type": "RECTANGLE",
+        "size": {
+          "width": 60,
+          "height": 23
+        },
+        "style": {
+          "fills": [
+            "#1d39c4"
+          ]
+        }
+      },
+      {
+        "name": "border",
+        "type": "RECTANGLE",
+        "size": {
+          "width": 52,
+          "height": 26
+        },
+        "style": {
+          "fills": [
+            "#e7e4dc"
+          ]
+        }
+      },
+      {
+        "name": "destructive",
+        "type": "RECTANGLE",
+        "size": {
+          "width": 52,
+          "height": 22
+        },
+        "style": {
+          "fills": [
+            "#d9363e"
+          ]
+        }
+      }
+    ]
+  }
+}

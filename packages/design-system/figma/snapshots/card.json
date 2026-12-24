@@ -1,0 +1,86 @@
+{
+  "name": "Card",
+  "slug": "card",
+  "nodeId": "2009:27",
+  "matchedComponent": "Card",
+  "sourceFile": "packages/design-system/src/card.tsx",
+  "hash": "663d924016316f6f",
+  "spec": {
+    "name": "Card",
+    "type": "COMPONENT",
+    "size": {
+      "width": 360,
+      "height": 140
+    },
+    "layout": {
+      "mode": "VERTICAL",
+      "gap": 8,
+      "pt": 24,
+      "pr": 24,
+      "pb": 24,
+      "pl": 24,
+      "sizingH": "FIXED",
+      "sizingV": "FIXED"
+    },
+    "style": {
+      "fills": [
+        "#ffffff"
+      ],
+      "strokes": [
+        "#e7e4dc"
+      ],
+      "strokeWeight": 1,
+      "radius": 12
+    },
+    "children": [
+      {
+        "name": "Title",
+        "type": "TEXT",
+        "size": {
+          "width": 97,
+          "height": 21
+        },
+        "layout": {
+          "sizingH": "HUG",
+          "sizingV": "HUG"
+        },
+        "style": {
+          "fills": [
+            "#181715"
+          ]
+        },
+        "typography": {
+          "text": "Card Title",
+          "fontFamily": "Roboto Mono",
+          "fontSize": 16,
+          "fontWeight": 600,
+          "lineHeight": 21.1
+        }
+      },
+      {
+        "name": "Description",
+        "type": "TEXT",
+        "size": {
+          "width": 312,
+          "height": 20
+        },
+        "layout": {
+          "sizingH": "FIXED",
+          "sizingV": "FIXED"
+        },
+        "style": {
+          "fills": [
+            "#716d64"
+          ]
+        },
+        "typography": {
+          "text": "Surface border, radius and fill driven by Figma.",
+          "fontFamily": "Roboto Mono",
+          "fontSize": 13,
+          "fontWeight": 400,
+          "lineHeight": 17.15
+        }
+      }
+    ]
+  }
+}

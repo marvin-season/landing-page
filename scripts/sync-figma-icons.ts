@@ -328,6 +328,13 @@ export const DEFAULT_ICONS_OUTPUT_PATH = resolve(
   "packages/design-system/src/icons/icons.generated.tsx",
 );
 
+function normalizeCodeForCompare(code: string): string {
+  return code
+    .replace(/\s+/g, " ")
+    .replace(/\s*\/>/g, "/>")
+    .trim();
+}
+
 export function syncFigmaIcons(options?: {
   iconsDir?: string;
   outputPath?: string;
@@ -357,7 +364,8 @@ export function syncFigmaIcons(options?: {
   const prevCode = existsSync(outputPath)
     ? readFileSync(outputPath, "utf8")
     : "";
-  const changed = prevCode !== nextCode;
+  const changed =
+    normalizeCodeForCompare(prevCode) !== normalizeCodeForCompare(nextCode);
 
   if (!options?.checkOnly && changed) {
     mkdirSync(dirname(outputPath), { recursive: true });

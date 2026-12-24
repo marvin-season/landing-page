@@ -1,0 +1,209 @@
+{
+  "name": "Select",
+  "slug": "select",
+  "nodeId": "2009:16",
+  "matchedComponent": "Select",
+  "sourceFile": "packages/design-system/src/select.tsx",
+  "hash": "7eba1c28a592b01c",
+  "spec": {
+    "name": "Select",
+    "type": "COMPONENT_SET",
+    "size": {
+      "width": 242,
+      "height": 126
+    },
+    "layout": {
+      "mode": "VERTICAL",
+      "gap": 16,
+      "pt": 20,
+      "pr": 20,
+      "pb": 20,
+      "pl": 20,
+      "sizingH": "HUG",
+      "sizingV": "HUG"
+    },
+    "style": {
+      "strokes": [
+        "#9747ff"
+      ],
+      "strokeWeight": 1,
+      "radius": 8
+    },
+    "componentProperties": {
+      "Size": {
+        "type": "VARIANT",
+        "defaultValue": "default",
+        "variantOptions": [
+          "default",
+          "sm"
+        ]
+      }
+    },
+    "children": [
+      {
+        "name": "Size=default",
+        "type": "COMPONENT",
+        "size": {
+          "width": 200,
+          "height": 36
+        },
+        "layout": {
+          "mode": "HORIZONTAL",
+          "mainAlign": "SPACE_BETWEEN",
+          "crossAlign": "CENTER",
+          "gap": 8,
+          "pr": 12,
+          "pl": 12,
+          "sizingH": "FIXED",
+          "sizingV": "FIXED"
+        },
+        "style": {
+          "fills": [
+            "#ffffff"
+          ],
+          "strokes": [
+            "#d4cfc4"
+          ],
+          "strokeWeight": 1,
+          "radius": 6
+        },
+        "children": [
+          {
+            "name": "Value",
+            "type": "TEXT",
+            "size": {
+              "width": 94,
+              "height": 17
+            },
+            "layout": {
+              "sizingH": "HUG",
+              "sizingV": "HUG"
+            },
+            "style": {
+              "fills": [
+                "#181715"
+              ]
+            },
+            "typography": {
+              "text": "Figma Synced",
+              "fontFamily": "Roboto Mono",
+              "fontSize": 13,
+              "fontWeight": 400,
+              "lineHeight": 17.15
+            }
+          },
+          {
+            "name": "Chevron",
+            "type": "FRAME",
+            "size": {
+              "width": 16,
+              "height": 16
+            },
+            "layout": {
+              "sizingH": "FIXED",
+              "sizingV": "FIXED"
+            },
+            "children": [
+              {
+                "name": "Vector",
+                "type": "VECTOR",
+                "size": {
+                  "width": 8,
+                  "height": 4
+                },
+                "style": {
+                  "strokes": [
+                    "#716d64"
+                  ],
+                  "strokeWeight": 1.33
+                }
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "Size=sm",
+        "type": "COMPONENT",
+        "size": {
+          "width": 200,
+          "height": 32
+        },
+        "layout": {
+          "mode": "HORIZONTAL",
+          "mainAlign": "SPACE_BETWEEN",
+          "crossAlign": "CENTER",
+          "gap": 8,
+          "pr": 12,
+          "pl": 12,
+          "sizingH": "FIXED",
+          "sizingV": "FIXED"
+        },
+        "style": {
+          "fills": [
+            "#ffffff"
+          ],
+          "strokes": [
+            "#d4cfc4"
+          ],
+          "strokeWeight": 1,
+          "radius": 6
+        },
+        "children": [
+          {
+            "name": "Value",
+            "type": "TEXT",
+            "size": {
+              "width": 86,
+              "height": 17
+            },
+            "layout": {
+              "sizingH": "HUG",
+              "sizingV": "HUG"
+            },
+            "style": {
+              "fills": [
+                "#181715"
+              ]
+            },
+            "typography": {
+              "text": "Light Token",
+              "fontFamily": "Roboto Mono",
+              "fontSize": 13,
+              "fontWeight": 400,
+              "lineHeight": 17.15
+            }
+          },
+          {
+            "name": "Chevron",
+            "type": "FRAME",
+            "size": {
+              "width": 16,
+              "height": 16
+            },
+            "layout": {
+              "sizingH": "FIXED",
+              "sizingV": "FIXED"
+            },
+            "children": [
+              {
+                "name": "Vector",
+                "type": "VECTOR",
+                "size": {
+                  "width": 8,
+                  "height": 4
+                },
+                "style": {
+                  "strokes": [
+                    "#716d64"
+                  ],
+                  "strokeWeight": 1.33
+                }
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

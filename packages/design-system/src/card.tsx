@@ -10,7 +10,7 @@ function Card({ className, ...props }: DivProps) {
     <div
       data-slot="card"
       className={cn(
-        "bg-card text-card-foreground rounded-xl border shadow-sm shinchan:matte-surface apple:glass-surface",
+        "bg-[var(--ds-card-bg,var(--card))] text-card-foreground rounded-[var(--ds-card-radius,0.75rem)] border border-[var(--ds-card-border,var(--border))] shadow-sm shinchan:matte-surface apple:glass-surface",
         className,
       )}
       {...props}

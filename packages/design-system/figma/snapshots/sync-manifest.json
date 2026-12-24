@@ -1,0 +1,98 @@
+{
+  "fileKey": "a8KkXFthBNIzeOtFg3QdQH",
+  "prototypeFrameId": "2003:2",
+  "prototypeFrameName": "设计原型组件",
+  "syncedAt": "2026-12-24T08:21:49.824Z",
+  "items": [
+    {
+      "name": "light",
+      "slug": "light",
+      "nodeId": "2004:2",
+      "status": "unchanged",
+      "matchedComponent": null,
+      "sourceFile": null,
+      "snapshotFile": "packages/design-system/figma/snapshots/light.json",
+      "hash": "e412fbd23f6b13fc"
+    },
+    {
+      "name": "dark",
+      "slug": "dark",
+      "nodeId": "2004:10",
+      "status": "modified",
+      "matchedComponent": null,
+      "sourceFile": null,
+      "snapshotFile": "packages/design-system/figma/snapshots/dark.json",
+      "hash": "cc3f6c8f9591fdaa"
+    },
+    {
+      "name": "Button",
+      "slug": "button",
+      "nodeId": "2005:21",
+      "status": "unchanged",
+      "matchedComponent": "Button",
+      "sourceFile": "packages/design-system/src/button.tsx",
+      "snapshotFile": "packages/design-system/figma/snapshots/button.json",
+      "hash": "0f514b03ac1539d7"
+    },
+    {
+      "name": "Icons",
+      "slug": "icons",
+      "nodeId": "2005:24",
+      "status": "modified",
+      "matchedComponent": "DsIcon",
+      "sourceFile": "packages/design-system/src/icons/ds-icon.tsx",
+      "snapshotFile": "packages/design-system/figma/snapshots/icons.json",
+      "hash": "25e546f81528d4f0"
+    },
+    {
+      "name": "Input",
+      "slug": "input",
+      "nodeId": "2009:7",
+      "status": "added",
+      "matchedComponent": "Input",
+      "sourceFile": "packages/design-system/src/input.tsx",
+      "snapshotFile": "packages/design-system/figma/snapshots/input.json",
+      "hash": "d0680eb764be4853"
+    },
+    {
+      "name": "Select",
+      "slug": "select",
+      "nodeId": "2009:16",
+      "status": "added",
+      "matchedComponent": "Select",
+      "sourceFile": "packages/design-system/src/select.tsx",
+      "snapshotFile": "packages/design-system/figma/snapshots/select.json",
+      "hash": "7eba1c28a592b01c"
+    },
+    {
+      "name": "Switch",
+      "slug": "switch",
+      "nodeId": "2009:21",
+      "status": "added",
+      "matchedComponent": "Switch",
+      "sourceFile": "packages/design-system/src/switch.tsx",
+      "snapshotFile": "packages/design-system/figma/snapshots/switch.json",
+      "hash": "3c56db338b0b8593"
+    },
+    {
+      "name": "Tag",
+      "slug": "tag",
+      "nodeId": "2009:26",
+      "status": "added",
+      "matchedComponent": "Tag",
+      "sourceFile": "packages/design-system/src/tag.tsx",
+      "snapshotFile": "packages/design-system/figma/snapshots/tag.json",
+      "hash": "619062d8a89f2545"
+    },
+    {
+      "name": "Card",
+      "slug": "card",
+      "nodeId": "2009:27",
+      "status": "added",
+      "matchedComponent": "Card",
+      "sourceFile": "packages/design-system/src/card.tsx",
+      "snapshotFile": "packages/design-system/figma/snapshots/card.json",
+      "hash": "663d924016316f6f"
+    }
+  ]
+}

@@ -1,0 +1,322 @@
+{
+  "name": "Icons",
+  "slug": "icons",
+  "nodeId": "2005:24",
+  "matchedComponent": "DsIcon",
+  "sourceFile": "packages/design-system/src/icons/ds-icon.tsx",
+  "hash": "25e546f81528d4f0",
+  "spec": {
+    "name": "Icons",
+    "type": "FRAME",
+    "size": {
+      "width": 417,
+      "height": 114
+    },
+    "children": [
+      {
+        "name": "search",
+        "type": "COMPONENT",
+        "size": {
+          "width": 24,
+          "height": 24
+        },
+        "children": [
+          {
+            "name": "Vector",
+            "type": "VECTOR",
+            "size": {
+              "width": 18,
+              "height": 18
+            },
+            "style": {
+              "strokes": [
+                "#000000"
+              ],
+              "strokeWeight": 2
+            }
+          }
+        ]
+      },
+      {
+        "name": "plus",
+        "type": "COMPONENT",
+        "size": {
+          "width": 24,
+          "height": 24
+        },
+        "children": [
+          {
+            "name": "Vector",
+            "type": "VECTOR",
+            "size": {
+              "width": 14,
+              "height": 14
+            },
+            "style": {
+              "strokes": [
+                "#000000"
+              ],
+              "strokeWeight": 2
+            }
+          }
+        ]
+      },
+      {
+        "name": "arrow-right",
+        "type": "COMPONENT",
+        "size": {
+          "width": 24,
+          "height": 24
+        },
+        "children": [
+          {
+            "name": "Vector",
+            "type": "VECTOR",
+            "size": {
+              "width": 14,
+              "height": 14
+            },
+            "style": {
+              "strokes": [
+                "#000000"
+              ],
+              "strokeWeight": 2
+            }
+          }
+        ]
+      },
+      {
+        "name": "layers",
+        "type": "COMPONENT",
+        "size": {
+          "width": 24,
+          "height": 24
+        },
+        "children": [
+          {
+            "name": "Vector",
+            "type": "VECTOR",
+            "size": {
+              "width": 20.02,
+              "height": 20
+            },
+            "style": {
+              "strokes": [
+                "#000000"
+              ],
+              "strokeWeight": 2
+            }
+          }
+        ]
+      },
+      {
+        "name": "alert-circle",
+        "type": "COMPONENT",
+        "size": {
+          "width": 24,
+          "height": 24
+        },
+        "children": [
+          {
+            "name": "Vector",
+            "type": "VECTOR",
+            "size": {
+              "width": 20,
+              "height": 20
+            },
+            "style": {
+              "strokes": [
+                "#181715"
+              ],
+              "strokeWeight": 2
+            }
+          },
+          {
+            "name": "Vector",
+            "type": "VECTOR",
+            "size": {
+              "width": 0,
+              "height": 4
+            },
+            "style": {
+              "strokes": [
+                "#181715"
+              ],
+              "strokeWeight": 2
+            }
+          },
+          {
+            "name": "Vector",
+            "type": "VECTOR",
+            "size": {
+              "width": 0.01,
+              "height": 0
+            },
+            "style": {
+              "strokes": [
+                "#181715"
+              ],
+              "strokeWeight": 2
+            }
+          }
+        ]
+      },
+      {
+        "name": "arrow-up-right",
+        "type": "COMPONENT",
+        "size": {
+          "width": 24,
+          "height": 24
+        },
+        "children": [
+          {
+            "name": "Vector",
+            "type": "VECTOR",
+            "size": {
+              "width": 10,
+              "height": 10
+            },
+            "style": {
+              "strokes": [
+                "#181715"
+              ],
+              "strokeWeight": 2
+            }
+          },
+          {
+            "name": "Vector",
+            "type": "VECTOR",
+            "size": {
+              "width": 10,
+              "height": 10
+            },
+            "style": {
+              "strokes": [
+                "#181715"
+              ],
+              "strokeWeight": 2
+            }
+          }
+        ]
+      },
+      {
+        "name": "external-link",
+        "type": "COMPONENT",
+        "size": {
+          "width": 24,
+          "height": 24
+        },
+        "children": [
+          {
+            "name": "Vector",
+            "type": "VECTOR",
+            "size": {
+              "width": 6,
+              "height": 6
+            },
+            "style": {
+              "strokes": [
+                "#181715"
+              ],
+              "strokeWeight": 2
+            }
+          },
+          {
+            "name": "Vector",
+            "type": "VECTOR",
+            "size": {
+              "width": 11,
+              "height": 11
+            },
+            "style": {
+              "strokes": [
+                "#181715"
+              ],
+              "strokeWeight": 2
+            }
+          },
+          {
+            "name": "Vector",
+            "type": "VECTOR",
+            "size": {
+              "width": 15,
+              "height": 15
+            },
+            "style": {
+              "strokes": [
+                "#181715"
+              ],
+              "strokeWeight": 2
+            }
+          }
+        ]
+      },
+      {
+        "name": "refresh-cw",
+        "type": "COMPONENT",
+        "size": {
+          "width": 24,
+          "height": 24
+        },
+        "children": [
+          {
+            "name": "Vector",
+            "type": "VECTOR",
+            "size": {
+              "width": 18,
+              "height": 9
+            },
+            "style": {
+              "strokes": [
+                "#181715"
+              ],
+              "strokeWeight": 2
+            }
+          },
+          {
+            "name": "Vector",
+            "type": "VECTOR",
+            "size": {
+              "width": 18,
+              "height": 9
+            },
+            "style": {
+              "strokes": [
+                "#181715"
+              ],
+              "strokeWeight": 2
+            }
+          },
+          {
+            "name": "Vector",
+            "type": "VECTOR",
+            "size": {
+              "width": 5,
+              "height": 5
+            },
+            "style": {
+              "strokes": [
+                "#181715"
+              ],
+              "strokeWeight": 2
+            }
+          },
+          {
+            "name": "Vector",
+            "type": "VECTOR",
+            "size": {
+              "width": 5,
+              "height": 5
+            },
+            "style": {
+              "strokes": [
+                "#181715"
+              ],
+              "strokeWeight": 2
+            }
+          }
+        ]
+      }
+    ]
+  }
+}
