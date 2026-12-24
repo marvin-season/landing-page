@@ -8,7 +8,7 @@
     "start": "next start -p 9000",
     "lint": "biome check --write",
     "format": "biome format --write",
-    "check": "biome check .",
+    "check": "biome check . && node --import tsx scripts/check-figma-pilot.ts",
     "test": "node --import tsx --test \"src/**/*.test.ts\" \"src/**/*.test.tsx\" \"packages/**/*.test.ts\" \"packages/**/*.test.tsx\"",
     "bookkeeping:pwa:build": "node scripts/build-bookkeeping-pwa.mjs",
     "bbq:pwa:assets": "node --import tsx scripts/generate-bbq-pwa.ts",
@@ -121,7 +121,7 @@
     "typescript": "^7.0.2"
   },
   "simple-git-hooks": {
-    "pre-commit": "pnpm check:staged"
+    "pre-commit": "pnpm check:staged && pnpm pilot:check"
   },
   "packageManager": "pnpm@10.15.0+sha512.486ebc259d3e999a4e8691ce03b5cac4a71cbeca39372a9b762cb500cfdf0873e2cb16abe3d951b1ee2cf012503f027b98b6584e4df22524e0c7450d9ec7aa7b",
   "pnpm": {

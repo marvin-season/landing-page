@@ -38,10 +38,10 @@ flowchart TB
 |------|------|
 | `src/app/` | App Router 页面、`layout.tsx`、`error.tsx`、API Routes |
 | `src/components/` | 应用级 UI（路由壳、尚未抽到 `biz-ui` 的组合件等） |
-| `packages/design-system` | 原子组件（`@landing-page/design-system`） |
+| `packages/design-system` | 原子组件（`@landing-page/design-system`）、Figma 同步源（`figma/`）与 `<DsIcon />` 图标系统 |
 | `packages/biz-ui` | 可复用业务组合件（`@landing-page/biz-ui`）；按需抽取，不批量迁移 |
 | `packages/utils` | 共享工具（`@landing-page/utils`） |
-| `src/styles/` | 全局样式入口、主题（light / dark）与页面特征样式 |
+| `src/styles/` | 全局样式入口（`globals.css` 纯变量 `@theme inline` 映射）与 Figma 自动生成的明暗主题变量（`themes/figma-pilot.generated.css`，禁止手改或新增手写色值） |
 | `src/lib/` | 工具函数、i18n 封装、chat/stream、tRPC 客户端封装等 |
 | `src/locales/` | Lingui 编译产物与 `.po` 源（按语言分文件） |
 | `server/` | tRPC `appRouter`，以及 `server/db` 里的 Prisma 数据访问 |
@@ -71,7 +71,8 @@ flowchart TB
 ### 3.1 多语言站点 `src/app/[lang]/`
 
 - 动态段 `[lang]` 与 `src/lib/i18n/locales.ts` 中的 `locales` 对齐；`generateStaticParams` 在根 layout 中为每种语言生成静态参数。`lingui.config.ts` 从同一文件读取。
-- 子路由示例：`(home)/` 首页、`resume/` 简历页、`auth/` 授权页、`bookkeeping/` 公开记账工具等。记账默认入口跳转至 `/zh/bookkeeping`，旧 `/admin/bbq` 及其子路由永久跳转至对应的新路径。
+- 子路由示例：`(home)/` 首页、`resume/` 简历页、`auth/` 授权页、`bookkeeping/` 公开记账工具、`figma-pilot/` 设计系统总览页（与 Figma 原型总 Frame 1:1 对应）等。记账默认入口跳转至 `/zh/bookkeeping`，旧 `/admin/bbq` 及其子路由永久跳转至对应的新路径。
+- 除 `agent/` 外，已迁移页面采用 `_types.ts` / `_views/` / `_containers/` / `_services/` 分层隔离 UI 与业务逻辑，`_views/` 为纯展示层，受 Biome 与 `nr pilot:check` 自动约束。
 - 根 layout 负责：`Lingui` 服务端/客户端、`ThemeProvider`、全局样式与 `SettingsMenu`。
 
 #### 记账区离线 PWA
@@ -155,7 +156,10 @@ flowchart TB
 
 ## 8. 质量与工具
 
-- **Biome**：lint / format（`biome.json`，pre-commit 经 `simple-git-hooks` 触发 `check:staged`）。
+- **Biome & Figma 约束门禁**：
+  - `biome.json` 负责全仓 lint / format，并对 `src/app/**/_views/**` 启用 `noRestrictedImports`（禁止直接引入 `lucide-react`、`next/navigation`、tRPC、React Query 等）。
+  - `nr check` 与 `pre-commit`（经 `simple-git-hooks`）同步运行 `scripts/check-figma-pilot.ts`（`nr pilot:check`），强制校验：禁止在 `src/styles/globals.css` 与 `src/styles/themes/` 定义手写色值、`figma-pilot.generated.css` / `icons.generated.tsx` 与 Figma 源同步无漂移、`_views/` 严禁硬编码色值/任意像素与原生表单控件。
+  - **视觉变更规范**：所有明暗色值、组件圆角/品牌强调色与 `<DsIcon />` 均由 Figma 单一控制，不要直接修改项目里的生成文件或新增色值变量；修改 Figma 后执行 `nr figma:pull`。
 - **React Compiler**：`next.config.ts` 中 `reactCompiler: true`。
 - **包管理**：`pnpm`（`packageManager` 字段锁定版本）。
 

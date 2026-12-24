@@ -71,6 +71,27 @@
           }
         }
       }
+    },
+    {
+      "includes": ["src/app/**/_views/**/*.{ts,tsx}"],
+      "linter": {
+        "rules": {
+          "style": {
+            "noRestrictedImports": {
+              "level": "error",
+              "options": {
+                "paths": {
+                  "lucide-react": "Use <DsIcon /> from @landing-page/design-system (controlled by Figma Icons) inside _views/.",
+                  "next/navigation": "Views in _views/ must stay purely presentational; pass navigation via props or slots from _containers/.",
+                  "@/lib/trpc": "Views in _views/ cannot import data clients; move queries to _hooks/ or _containers/.",
+                  "@tanstack/react-query": "Views in _views/ cannot import React Query directly; pass state via props.",
+                  "axios": "Views in _views/ cannot make HTTP requests directly."
+                }
+              }
+            }
+          }
+        }
+      }
     }
   ],
   "assist": {

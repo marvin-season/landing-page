@@ -37,18 +37,20 @@ Next.js 全栈落地页与 Agent 演示项目。版本以根目录 `package.json
 - 一并推荐：Tailwind CSS IntelliSense、i18n Ally、Python、Code Spell Checker
 - 不要安装 ESLint / Prettier；工作区已关闭二者，保存时只走 Biome
 
-## Quality
+## Quality & Figma Design System
 
-Biome 是唯一的 lint / format 工具，配置在 `biome.json`。
+Biome 是唯一的 lint / format 工具，配置在 `biome.json`（含 `_views/` 目录的 `noRestrictedImports` 约束）。全站明暗色值变量、基础组件原型参数（`--ds-*`）与 `<DsIcon />` 图标均由 Figma 单一控制，**不要直接修改项目中的色值变量或自动生成产物**（`src/styles/themes/figma-pilot.generated.css`、`packages/design-system/src/icons/icons.generated.tsx`），也不要在 `src/styles/` 中新增手写色值定义。
 
 ```bash
-nr check          # 全量检查
+nr check          # 全量检查（Biome + Figma 同步与颜色/视图门禁）
 nr lint           # 检查并写入修复
 nr format         # 只格式化
 nr check:staged   # 只处理 git staged 文件
+nr figma:pull     # 从 Figma 总 Frame 同步颜色、组件快照与图标
+nr pilot:check    # 单独运行 Figma 同步漂移、禁止手写色值与 _views/ 边界检查
 ```
 
-`simple-git-hooks` 会在 `pre-commit` 自动跑 `nr check:staged`：格式化并校验暂存文件，修不掉的错误会拦截提交。临时跳过：
+`simple-git-hooks` 会在 `pre-commit` 自动跑 `pnpm check:staged && pnpm pilot:check`：格式化、校验暂存文件并拦截违规色值或未同步的 Figma 产物，修不掉的错误会拦截提交。临时跳过：
 
 ```bash
 SKIP_SIMPLE_GIT_HOOKS=1 git commit

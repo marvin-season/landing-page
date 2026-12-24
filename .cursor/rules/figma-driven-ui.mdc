@@ -1,16 +1,16 @@
 ---
-description: Figma-driven UI architecture, token/icon sync, and UI/logic boundary rules for all _views/ routes and Figma design system assets
-globs: src/app/**/_views/**,src/app/[lang]/figma-pilot/**,packages/design-system/figma/**
+description: Figma-driven UI architecture, strict Figma color ownership, icon sync, and _views/ boundary rules
+globs: src/styles/**,packages/design-system/src/**,packages/design-system/figma/**,src/app/**/_views/**,src/app/[lang]/figma-pilot/**
 alwaysApply: false
 ---
 
-# Figma-Driven UI Pilot Rules
+# Figma-Driven Design System Rules
 
-Visual design originates in Figma (`packages/design-system/figma/tokens.json` + `component-map.json`). Code separates presentational views from business logic so Figma updates can regenerate views without breaking logic.
+All light/dark color values, design-system component tokens (`--ds-*`), and `<DsIcon />` vector glyphs are controlled exclusively by Figma.
 
-- **Single visual source**: Design prototypes, tokens, and icons live in one Figma Master Frame. Run `nr figma:pull` to sync components, tokens, and icons (`packages/design-system/figma/icons/*.svg` -> `icons.generated.tsx`), or `nr figma:pull-icons` / `nr figma:sync-icons` for icons only. Never hand-edit `src/styles/themes/figma-pilot.generated.css` or `packages/design-system/src/icons/icons.generated.tsx`.
-- **Component & icon reuse**: Before creating or updating UI, read `packages/design-system/figma/component-map.json` and reuse `@landing-page/design-system` primitives (`Button`, `Card`, `Input`, `Select`, `Sheet`, `Dialog`, `Tag`, `Progress`, `Switch`, `Alert`, `Textarea`) and `<DsIcon name="..." />`. Never import `lucide-react` or other third-party icon libraries in `_views/`.
-- **Pure `_views/` boundary**: Components in `_views/` only receive data and callbacks defined in `_types.ts`. Never import `_hooks/`, `_services/`, `_containers/`, `next/navigation`, tRPC, or `fetch()` in `_views/`.
-- **Zero hardcoded styling**: Never write `#hex`, `rgb(...)`, `hsl(...)`, or arbitrary pixel classes (e.g. `p-[13px]`) in `_views/`. Always use semantic Tailwind tokens (`bg-card`, `text-foreground`, `text-muted-foreground`, `border-border`, `bg-primary`).
-- **Regeneration safety**: When updating `_views/` from a revised Figma node, preserve existing prop signatures in `_types.ts` so `_containers/` keeps compiling with zero logic edits.
-- **Verification**: Run `nr pilot:check`, `nr lint`, and `nr check` after changes.
+- **Never hand-edit Figma-controlled assets**: Do NOT manually edit `src/styles/themes/figma-pilot.generated.css`, `packages/design-system/src/icons/icons.generated.tsx`, or `packages/design-system/figma/snapshots/**`. Update Figma and run `nr figma:pull` (or `nr figma:pull-icons`).
+- **No project-defined color literals**: Do NOT define `#hex`, `rgb()`, `hsl()`, or `oklch()` color values in `src/styles/globals.css`, `src/styles/themes/`, or `_views/`. Only reference semantic CSS variables and Tailwind `@theme inline` classes (`bg-card`, `text-foreground`, `border-border`, `bg-ds-button-bg`, `rounded-ds-card`).
+- **Component & icon reuse**: Read `packages/design-system/figma/component-map.json` and reuse `@landing-page/design-system` primitives (`Button`, `Card`, `Input`, `Select`, `Sheet`, `Dialog`, `Tag`, `Progress`, `Switch`, `Alert`, `Textarea`, `Collapsible`, `Pagination`, `Toaster`) and `<DsIcon name="..." />`.
+- **Pure `_views/` boundary**: Components in `src/app/**/_views/**` receive data, routing, and callbacks via props/slots defined in `../_types.ts`. Enforced by both `biome.json` (`noRestrictedImports`) and `nr check` (`scripts/check-figma-pilot.ts`).
+- **Regeneration safety**: When updating `_views/` from a revised Figma frame, keep prop contracts in `_types.ts` intact so `_containers/` compiles without logic edits.
+- **Verification**: Always run `nr lint` and `nr check` after changes.
