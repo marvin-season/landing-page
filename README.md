@@ -22,7 +22,7 @@ Next.js 全栈落地页与 Agent 演示项目。版本以根目录 `package.json
 - [Figma 设计系统](./docs/design-system.md)
 - [文档索引](./docs/README.md)
 - [记账 PWA：离线使用、构建与验收](./docs/bbq-pwa.md)
-- [Cursor Agent 导航](./AGENTS.md)
+- [Agent 开发规范](./AGENTS.md)（统一入口，配合 `.agents/skills/` 与 `.mcp.json`）
 
 工作区包：
 
