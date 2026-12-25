@@ -1,8 +1,8 @@
 import {
+  getAllWritingSkills,
   normalizeSkillIds,
   selectedWritingSkillIds,
   type WritingSkill,
-  writingSkills,
 } from "./writing-skills";
 
 export type SlashSkillQuery = {
@@ -32,9 +32,10 @@ export function readSlashSkillQuery(
 }
 
 export function filterWritingSkills(query: string): WritingSkill[] {
+  const all = getAllWritingSkills();
   const needle = query.trim().toLowerCase();
-  if (!needle) return writingSkills;
-  return writingSkills.filter(
+  if (!needle) return all;
+  return all.filter(
     (skill) =>
       skill.name.toLowerCase().includes(needle) ||
       skill.id.toLowerCase().includes(needle) ||
@@ -67,5 +68,5 @@ export function applyWritingSkillSlash(
 
 export function selectedWritingSkills(ids: string[] | undefined) {
   const selected = new Set(selectedWritingSkillIds(ids));
-  return writingSkills.filter((skill) => selected.has(skill.id));
+  return getAllWritingSkills().filter((skill) => selected.has(skill.id));
 }

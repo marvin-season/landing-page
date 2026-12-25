@@ -9,6 +9,8 @@ import {
   useRef,
   useState,
 } from "react";
+import { CustomSkillsDialog } from "./custom-skills-dialog";
+import { useCustomWritingSkills } from "./custom-writing-skills";
 import {
   applyWritingSkillSlash,
   filterWritingSkills,
@@ -52,6 +54,9 @@ export function WritingInstructions({
     null,
   );
   const [pickerOpen, setPickerOpen] = useState(false);
+  const [manageOpen, setManageOpen] = useState(false);
+  // 订阅自定义技法变化以实时刷新面板。
+  useCustomWritingSkills();
   const skillPicker = Boolean(onSkillsChange);
   const menuOpen = Boolean(slash) || pickerOpen;
   const selected = selectedWritingSkills(skills);
@@ -319,7 +324,30 @@ export function WritingInstructions({
               {activeSkill.description}
             </p>
           ) : null}
+          <div className="flex items-center justify-end border-t border-border/60 pt-1">
+            <Button
+              type="button"
+              size="sm"
+              variant="text"
+              className="h-6 px-1 text-xs text-muted-foreground hover:text-foreground"
+              onMouseDown={(event) => event.preventDefault()}
+              onClick={() => {
+                setSlash(null);
+                setPickerOpen(false);
+                setManageOpen(true);
+              }}
+            >
+              管理自定义技法…
+            </Button>
+          </div>
         </div>
+      ) : null}
+      {skillPicker ? (
+        <CustomSkillsDialog
+          open={manageOpen}
+          onOpenChange={setManageOpen}
+          onSkillDeleted={removeSkill}
+        />
       ) : null}
     </div>
   );

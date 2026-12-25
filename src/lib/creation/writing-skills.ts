@@ -123,37 +123,55 @@ export const writingSkillDefinitions: WritingSkillDefinition[] = [
   },
 ];
 
-const skillById = new Map(
+const builtinSkillById = new Map(
   writingSkillDefinitions.map((skill) => [skill.id, skill]),
 );
 
-export function normalizeSkillIds(ids: string[] | undefined) {
+function skillLookup(extraSkills?: readonly WritingSkillDefinition[]) {
+  if (!extraSkills?.length) return builtinSkillById;
+  const map = new Map(builtinSkillById);
+  for (const skill of extraSkills) {
+    if (!map.has(skill.id)) map.set(skill.id, skill);
+  }
+  return map;
+}
+
+export function normalizeSkillIds(
+  ids: string[] | undefined,
+  extraSkills?: readonly WritingSkillDefinition[],
+) {
   if (!ids?.length) return [];
+  const lookup = skillLookup(extraSkills);
   const seen = new Set<string>();
   const next: string[] = [];
   for (const id of ids) {
-    if (!skillById.has(id) || seen.has(id)) continue;
+    if (!lookup.has(id) || seen.has(id)) continue;
     seen.add(id);
     next.push(id);
   }
   return next;
 }
 
-export function selectedWritingSkillIds(ids: string[] | undefined) {
+export function selectedWritingSkillIds(
+  ids: string[] | undefined,
+  extraSkills?: readonly WritingSkillDefinition[],
+) {
   return ids === undefined
     ? writingSkillDefinitions
         .filter((skill) => skill.default_selected)
         .map(({ id }) => id)
-    : normalizeSkillIds(ids);
+    : normalizeSkillIds(ids, extraSkills);
 }
 
 export function writingSkillIdsForScope(
   ids: string[] | undefined,
   scope: WritingSkillScope | WritingSkillScope[],
+  extraSkills?: readonly WritingSkillDefinition[],
 ) {
+  const lookup = skillLookup(extraSkills);
   const scopes = new Set(Array.isArray(scope) ? scope : [scope]);
-  return selectedWritingSkillIds(ids).filter((id) => {
-    const skill = skillById.get(id);
+  return selectedWritingSkillIds(ids, extraSkills).filter((id) => {
+    const skill = lookup.get(id);
     return skill?.appliesTo.some((item) => scopes.has(item));
   });
 }
@@ -161,9 +179,11 @@ export function writingSkillIdsForScope(
 export function resolveWritingSkills(
   ids: string[] | undefined,
   scope: WritingSkillScope | WritingSkillScope[],
+  extraSkills?: readonly WritingSkillDefinition[],
 ): WritingSkillPayload[] {
-  return writingSkillIdsForScope(ids, scope).flatMap((id) => {
-    const skill = skillById.get(id);
+  const lookup = skillLookup(extraSkills);
+  return writingSkillIdsForScope(ids, scope, extraSkills).flatMap((id) => {
+    const skill = lookup.get(id);
     if (!skill) return [];
     return [{ id: skill.id, instructions: skill.instructions }];
   });
@@ -172,9 +192,11 @@ export function resolveWritingSkills(
 export function resolveWritingSkillCatalog(
   ids: string[] | undefined,
   scope: WritingSkillScope | WritingSkillScope[],
+  extraSkills?: readonly WritingSkillDefinition[],
 ): WritingSkillCatalogItem[] {
-  return writingSkillIdsForScope(ids, scope).flatMap((id) => {
-    const skill = skillById.get(id);
+  const lookup = skillLookup(extraSkills);
+  return writingSkillIdsForScope(ids, scope, extraSkills).flatMap((id) => {
+    const skill = lookup.get(id);
     if (!skill) return [];
     return [
       {
@@ -189,8 +211,9 @@ export function resolveWritingSkillCatalog(
 export function writingSkillsField(
   ids: string[] | undefined,
   scope: WritingSkillScope | WritingSkillScope[],
+  extraSkills?: readonly WritingSkillDefinition[],
 ) {
-  const skills = resolveWritingSkills(ids, scope);
+  const skills = resolveWritingSkills(ids, scope, extraSkills);
   return skills.length ? { skills } : {};
 }
 
@@ -198,7 +221,8 @@ export function writingSkillsField(
 export function writingSkillCatalogField(
   ids: string[] | undefined,
   scope: WritingSkillScope | WritingSkillScope[],
+  extraSkills?: readonly WritingSkillDefinition[],
 ) {
-  const skillCatalog = resolveWritingSkillCatalog(ids, scope);
+  const skillCatalog = resolveWritingSkillCatalog(ids, scope, extraSkills);
   return skillCatalog.length ? { skillCatalog } : {};
 }
