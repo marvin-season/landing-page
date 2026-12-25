@@ -189,7 +189,7 @@ export function GalleryMediaCardView({
           </span>
         ) : null}
 
-        {item.source !== "static" ? (
+        {item.source === "local-file" || item.source === "external-url" ? (
           <span className="pointer-events-none absolute top-2.5 right-2.5 z-10 rounded-full bg-background/80 px-2 py-0.5 text-xs text-muted-foreground backdrop-blur-md">
             {item.source === "local-file" ? "本地" : "外链"}
           </span>

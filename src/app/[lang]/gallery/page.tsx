@@ -11,6 +11,8 @@ import { getI18nInstance, type PageLangParam } from "@/lib/i18n/appRouterI18n";
 import { sourceLocale } from "@/lib/i18n/locales";
 import { getAuthorizationUrl } from "@/lib/page-auth";
 import { getUserRole } from "~/server/db/auth-users";
+import { isR2Configured } from "~/server/gallery/r2";
+import { loadSignedR2GalleryItems } from "~/server/gallery/service";
 import { GalleryContainer } from "./_containers/gallery-container";
 
 export const dynamic = "force-dynamic";
@@ -73,7 +75,17 @@ export default async function GalleryPage({ params }: PageLangParam) {
     );
   }
 
-  const staticItems = scanDefaultStaticGallery();
+  const r2Enabled = isR2Configured();
+  const [r2Items, staticItems] = await Promise.all([
+    r2Enabled ? loadSignedR2GalleryItems() : Promise.resolve([]),
+    Promise.resolve(scanDefaultStaticGallery()),
+  ]);
 
-  return <GalleryContainer initialStaticItems={staticItems} />;
+  return (
+    <GalleryContainer
+      initialR2Items={r2Items}
+      initialStaticItems={staticItems}
+      r2Enabled={r2Enabled}
+    />
+  );
 }

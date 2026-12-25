@@ -72,7 +72,7 @@ flowchart TB
 ### 3.1 多语言站点 `src/app/[lang]/`
 
 - 动态段 `[lang]` 与 `src/lib/i18n/locales.ts` 中的 `locales` 对齐；`generateStaticParams` 在根 layout 中为每种语言生成静态参数。`lingui.config.ts` 从同一文件读取。
-- 子路由示例：`(home)/` 首页、`resume/` 简历页、`gallery/` 受保护相册集（扫描 `public/gallery` 与 `public/images` 并支持浏览器 IndexedDB 本地导入与外链瀑布流展览）、`auth/` 授权页、`bookkeeping/` 公开记账工具、`figma-pilot/` 设计系统总览页（与 Figma 原型总 Frame 1:1 对应）等。记账默认入口跳转至 `/zh/bookkeeping`，旧 `/admin/bbq` 及其子路由永久跳转至对应的新路径。
+- 子路由示例：`(home)/` 首页、`resume/` 简历页、`gallery/` 仅超级管理员可访问的相册集（支持私有 R2/S3 对象存储 + Turso `gallery_assets` 短期签名访问、本地静态目录扫描与浏览器 IndexedDB 导入）、`auth/` 授权页、`bookkeeping/` 公开记账工具、`figma-pilot/` 设计系统总览页（与 Figma 原型总 Frame 1:1 对应）等。记账默认入口跳转至 `/zh/bookkeeping`，旧 `/admin/bbq` 及其子路由永久跳转至对应的新路径。
 - 除 `agent/` 外，已迁移页面采用 `_types.ts` / `_views/` / `_containers/` / `_services/` 分层隔离 UI 与业务逻辑，`_views/` 为纯展示层，受 Biome 与 `nr pilot:check` 自动约束。
 - 根 layout 负责：`Lingui` 服务端/客户端、`ThemeProvider`、全局样式与 `SettingsMenu`。
 

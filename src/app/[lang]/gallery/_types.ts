@@ -38,12 +38,16 @@ export interface GalleryLightboxViewProps {
 }
 
 export type ExternalKindChoice = "auto" | GalleryMediaKind;
+export type GalleryUploadDestination = "r2" | "local";
 
 export interface GalleryImportDialogViewProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   activeTab: "file" | "url";
   onTabChange: (tab: "file" | "url") => void;
+  r2Enabled: boolean;
+  uploadDestination: GalleryUploadDestination;
+  onUploadDestinationChange: (destination: GalleryUploadDestination) => void;
   busy: boolean;
   albumName: string;
   onAlbumNameChange: (value: string) => void;

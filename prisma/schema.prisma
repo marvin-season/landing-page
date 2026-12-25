@@ -41,3 +41,22 @@ model NovelFingerprintQuota {
   @@id([fingerprint, day])
   @@map("novel_fingerprint_quota")
 }
+
+model GalleryAsset {
+  id        String  @id
+  objectKey String  @unique @map("object_key")
+  album     String
+  title     String
+  kind      String
+  mimeType  String  @map("mime_type")
+  width     Int?
+  height    Int?
+  duration  Float?
+  sizeBytes Int?    @map("size_bytes")
+  createdAt String  @map("created_at")
+  createdBy String  @map("created_by")
+
+  @@index([album, createdAt(sort: Desc)], map: "gallery_assets_album_created")
+  @@index([createdAt(sort: Desc)], map: "gallery_assets_created")
+  @@map("gallery_assets")
+}

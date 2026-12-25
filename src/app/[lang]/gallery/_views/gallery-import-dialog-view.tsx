@@ -24,6 +24,7 @@ import { cn } from "@landing-page/utils";
 import type {
   ExternalKindChoice,
   GalleryImportDialogViewProps,
+  GalleryUploadDestination,
 } from "../_types";
 
 export function GalleryImportDialogView({
@@ -31,6 +32,9 @@ export function GalleryImportDialogView({
   onOpenChange,
   activeTab,
   onTabChange,
+  r2Enabled,
+  uploadDestination,
+  onUploadDestinationChange,
   busy,
   albumName,
   onAlbumNameChange,
@@ -54,7 +58,9 @@ export function GalleryImportDialogView({
         <DialogHeader className="pb-0">
           <DialogTitle>添加媒体</DialogTitle>
           <DialogDescription>
-            仅保存于当前浏览器，可随时移除。
+            {r2Enabled
+              ? "可直传私有云端存储，或仅保存在当前浏览器。"
+              : "仅保存于当前浏览器，配置对象存储后可直传云端。"}
           </DialogDescription>
         </DialogHeader>
 
@@ -99,7 +105,30 @@ export function GalleryImportDialogView({
               </TabsTrigger>
             </TabsList>
 
-            <TabsContent value="file" className="pt-2">
+            <TabsContent value="file" className="flex flex-col gap-3 pt-2">
+              {r2Enabled ? (
+                <Field label="存储位置">
+                  <RadioGroup
+                    value={uploadDestination}
+                    onValueChange={(value) =>
+                      onUploadDestinationChange(
+                        value as GalleryUploadDestination,
+                      )
+                    }
+                    className="flex flex-row flex-wrap gap-4"
+                  >
+                    <div className="flex items-center gap-2">
+                      <RadioGroupItem value="r2" id="gallery-dest-r2" />
+                      <Label htmlFor="gallery-dest-r2">私有云端</Label>
+                    </div>
+                    <div className="flex items-center gap-2">
+                      <RadioGroupItem value="local" id="gallery-dest-local" />
+                      <Label htmlFor="gallery-dest-local">仅本机浏览器</Label>
+                    </div>
+                  </RadioGroup>
+                </Field>
+              ) : null}
+
               <div
                 role="button"
                 tabIndex={0}

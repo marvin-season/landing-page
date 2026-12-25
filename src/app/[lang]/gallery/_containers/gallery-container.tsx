@@ -13,17 +13,21 @@ import {
   type GalleryDensity,
   useMasonryColumns,
 } from "../_hooks/use-masonry-columns";
-import type { ExternalKindChoice } from "../_types";
+import type { ExternalKindChoice, GalleryUploadDestination } from "../_types";
 import { GalleryImportDialogView } from "../_views/gallery-import-dialog-view";
 import { GalleryLightboxView } from "../_views/gallery-lightbox-view";
 import { GalleryView } from "../_views/gallery-view";
 
 export interface GalleryContainerProps {
+  initialR2Items: GalleryMediaItem[];
   initialStaticItems: GalleryMediaItem[];
+  r2Enabled: boolean;
 }
 
 export function GalleryContainer({
+  initialR2Items,
   initialStaticItems,
+  r2Enabled,
 }: GalleryContainerProps) {
   const {
     allItems,
@@ -39,12 +43,13 @@ export function GalleryContainer({
     closeLightbox,
     goPrev,
     goNext,
-    importFiles,
+    importFilesToLocal,
+    uploadFilesToR2,
     addExternalUrl,
-    removeLocalItem,
+    removeItem,
     importBusy,
     stats,
-  } = useGalleryMedia(initialStaticItems);
+  } = useGalleryMedia(initialR2Items, initialStaticItems);
 
   const [density, setDensity] = useState<GalleryDensity>("comfortable");
   const [masked, setMasked] = useState(true);
@@ -53,6 +58,8 @@ export function GalleryContainer({
   const [zoomed, setZoomed] = useState(false);
   const [importOpen, setImportOpen] = useState(false);
   const [importTab, setImportTab] = useState<"file" | "url">("file");
+  const [uploadDestination, setUploadDestination] =
+    useState<GalleryUploadDestination>(r2Enabled ? "r2" : "local");
   const [albumName, setAlbumName] = useState("");
   const [urlValue, setUrlValue] = useState("");
   const [urlTitle, setUrlTitle] = useState("");
@@ -110,23 +117,35 @@ export function GalleryContainer({
   const handleFilesSelected = useCallback(
     async (files: FileList) => {
       const targetAlbum = albumName.trim() || undefined;
+      const useCloud = r2Enabled && uploadDestination === "r2";
       try {
-        const result = await importFiles(files, targetAlbum);
+        const result = useCloud
+          ? await uploadFilesToR2(files, targetAlbum)
+          : await importFilesToLocal(files, targetAlbum);
         if (result.imported > 0) {
+          const verb = useCloud ? "已上传到云端" : "已添加到本机";
           toast.success(
             result.skipped > 0
-              ? `已添加 ${result.imported} 项，跳过 ${result.skipped} 个不支持的文件`
-              : `已添加 ${result.imported} 项`,
+              ? `${verb} ${result.imported} 项，跳过 ${result.skipped} 个不支持的文件`
+              : `${verb} ${result.imported} 项`,
           );
           setImportOpen(false);
         } else {
           toast.error("未找到受支持的图片或视频文件");
         }
-      } catch {
-        toast.error("添加失败，请重试");
+      } catch (error) {
+        toast.error(
+          error instanceof Error ? error.message : "添加失败，请重试",
+        );
       }
     },
-    [albumName, importFiles],
+    [
+      albumName,
+      importFilesToLocal,
+      r2Enabled,
+      uploadDestination,
+      uploadFilesToR2,
+    ],
   );
 
   const handleSubmitExternalUrl = useCallback(async () => {
@@ -153,13 +172,15 @@ export function GalleryContainer({
   const handleRemoveItem = useCallback(
     async (id: string) => {
       try {
-        await removeLocalItem(id);
+        await removeItem(id);
         toast.success("已移除");
-      } catch {
-        toast.error("移除失败，请重试");
+      } catch (error) {
+        toast.error(
+          error instanceof Error ? error.message : "移除失败，请重试",
+        );
       }
     },
-    [removeLocalItem],
+    [removeItem],
   );
 
   const handleResetFilters = useCallback(() => {
@@ -237,6 +258,9 @@ export function GalleryContainer({
             onOpenChange={setImportOpen}
             activeTab={importTab}
             onTabChange={setImportTab}
+            r2Enabled={r2Enabled}
+            uploadDestination={uploadDestination}
+            onUploadDestinationChange={setUploadDestination}
             busy={importBusy}
             albumName={albumName}
             onAlbumNameChange={setAlbumName}

@@ -169,6 +169,7 @@ Admin 页面本身不调 `auth()`；靠 proxy 挡未登录访问。
 | `server/thread` | 全部 `protectedProcedure`，用 `ctx.userId` 当 Mastra `resourceId` |
 | `src/app/api/chat/route.ts` | `auth()`；无用户 → HTTP 401 |
 | `src/app/api/novel/route.ts` | `auth()`；无用户 → HTTP 401。`guest` 另按浏览器指纹限制每日小说输入+输出 10,000 字符（UTC）；`admin` / `super_admin` 不限 |
+| `src/app/api/gallery/assets/route.ts` 与 `upload-url/route.ts` | `auth()` + `getUserRole === "super_admin"`（无用户 → 401，非超管 → 403）；写请求额外校验同源 `Origin` |
 
 `Agent` layout 会 `auth()` 把 `user` 传给侧边栏，**不在 layout 里 redirect**。未登录进 `/agent` 由 proxy 处理。
 

@@ -1,6 +1,10 @@
 export type GalleryMediaKind = "image" | "video";
 
-export type GalleryMediaSource = "static" | "local-file" | "external-url";
+export type GalleryMediaSource =
+  | "static"
+  | "r2"
+  | "local-file"
+  | "external-url";
 
 export type GalleryTypeFilter = "all" | GalleryMediaKind;
 
@@ -12,6 +16,7 @@ export interface GalleryMediaItem {
   kind: GalleryMediaKind;
   source: GalleryMediaSource;
   src: string;
+  objectKey?: string;
   mimeType?: string;
   width?: number;
   height?: number;
