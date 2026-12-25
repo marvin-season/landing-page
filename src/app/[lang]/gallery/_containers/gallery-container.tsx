@@ -3,11 +3,19 @@
 import { DsIcon, Toaster, toast } from "@landing-page/design-system";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Link } from "@/components/link/link";
+import { DEFAULT_JELLY_OPTIONS } from "@/lib/gallery/jelly-engine";
+import {
+  createJellySoundPlayer,
+  type JellySoundPlayer,
+  readJellySoundPreference,
+  writeJellySoundPreference,
+} from "@/lib/gallery/jelly-sound";
 import {
   ALL_ALBUM_ID,
   distributeMasonryColumns,
 } from "@/lib/gallery/media-utils";
 import type { GalleryMediaItem } from "@/lib/gallery/types";
+import { GalleryJellyCanvas } from "../_components/gallery-jelly-canvas";
 import { useGalleryMedia } from "../_hooks/use-gallery-media";
 import {
   type GalleryDensity,
@@ -62,6 +70,17 @@ export function GalleryContainer({
   const loadMoreSentinelRef = useRef<HTMLDivElement | null>(null);
 
   const [zoomed, setZoomed] = useState(false);
+  const [jellyMode, setJellyMode] = useState(true);
+  const [jellyRange, setJellyRange] = useState(DEFAULT_JELLY_OPTIONS.range);
+  const [jellyElasticity, setJellyElasticity] = useState(
+    DEFAULT_JELLY_OPTIONS.elasticity,
+  );
+  const [jellySoundEnabled, setJellySoundEnabled] = useState(true);
+  const [jellyResetToken, setJellyResetToken] = useState(0);
+  const [jellyFallbackReason, setJellyFallbackReason] = useState<string | null>(
+    null,
+  );
+  const [jellyNotice, setJellyNotice] = useState<string | null>(null);
   const [importOpen, setImportOpen] = useState(false);
   const [importTab, setImportTab] = useState<"file" | "url">("file");
   const [uploadDestination, setUploadDestination] =
@@ -73,20 +92,91 @@ export function GalleryContainer({
   const [isDraggingFile, setIsDraggingFile] = useState(false);
 
   const fileInputRef = useRef<HTMLInputElement | null>(null);
+  const jellySoundPlayerRef = useRef<JellySoundPlayer | null>(null);
+  const jellyNoticeTimerRef = useRef<number | null>(null);
 
   const activeItemId = activeItem?.id ?? null;
 
-  // Reset image zoom whenever the active lightbox item changes.
+  useEffect(() => {
+    setJellySoundEnabled(readJellySoundPreference());
+    const player = createJellySoundPlayer();
+    jellySoundPlayerRef.current = player;
+    return () => {
+      if (jellyNoticeTimerRef.current !== null) {
+        window.clearTimeout(jellyNoticeTimerRef.current);
+      }
+      player.destroy();
+      jellySoundPlayerRef.current = null;
+    };
+  }, []);
+
+  // Reset image zoom and transient jelly hints whenever the active item changes.
   useEffect(() => {
     void activeItemId;
     setZoomed(false);
+    setJellyFallbackReason(null);
+    setJellyNotice(null);
   }, [activeItemId]);
+
+  const handleToggleZoom = useCallback(() => {
+    setZoomed((prev) => {
+      const next = !prev;
+      if (next) setJellyMode(false);
+      return next;
+    });
+  }, []);
+
+  const handleToggleJellyMode = useCallback(() => {
+    setJellyMode((prev) => {
+      const next = !prev;
+      if (next) setZoomed(false);
+      return next;
+    });
+  }, []);
+
+  const handleJellySound = useCallback(
+    (strength: number) => {
+      if (!jellySoundEnabled) return;
+      jellySoundPlayerRef.current?.play(strength);
+    },
+    [jellySoundEnabled],
+  );
+
+  const handleToggleJellySound = useCallback(() => {
+    setJellySoundEnabled((prev) => {
+      const next = !prev;
+      writeJellySoundPreference(next);
+      if (next) {
+        jellySoundPlayerRef.current?.play(0.45);
+      }
+      return next;
+    });
+  }, []);
+
+  const handleResetJelly = useCallback(() => {
+    setJellyRange(DEFAULT_JELLY_OPTIONS.range);
+    setJellyElasticity(DEFAULT_JELLY_OPTIONS.elasticity);
+    setJellyResetToken((prev) => prev + 1);
+    setJellyNotice("已重置手感和形变");
+    if (jellyNoticeTimerRef.current !== null) {
+      window.clearTimeout(jellyNoticeTimerRef.current);
+    }
+    jellyNoticeTimerRef.current = window.setTimeout(() => {
+      setJellyNotice(null);
+    }, 2200);
+  }, []);
 
   // Keyboard navigation while lightbox is open.
   useEffect(() => {
     if (!activeItemId) return;
 
     const handleKeyDown = (event: KeyboardEvent) => {
+      if (
+        event.target instanceof HTMLInputElement ||
+        event.target instanceof HTMLTextAreaElement
+      ) {
+        return;
+      }
       if (event.key === "ArrowLeft") {
         event.preventDefault();
         goPrev();
@@ -275,7 +365,32 @@ export function GalleryContainer({
             currentIndex={activeIndex}
             totalCount={filteredItems.length}
             zoomed={zoomed}
-            onToggleZoom={() => setZoomed((prev) => !prev)}
+            onToggleZoom={handleToggleZoom}
+            jellyMode={jellyMode}
+            onToggleJellyMode={handleToggleJellyMode}
+            jellyRange={jellyRange}
+            onJellyRangeChange={setJellyRange}
+            jellyElasticity={jellyElasticity}
+            onJellyElasticityChange={setJellyElasticity}
+            jellySoundEnabled={jellySoundEnabled}
+            onToggleJellySound={handleToggleJellySound}
+            onResetJelly={handleResetJelly}
+            jellyDisabled={Boolean(jellyFallbackReason)}
+            jellyHint={jellyFallbackReason ?? jellyNotice}
+            jellyStageSlot={
+              activeItem && activeItem.kind === "image" && jellyMode ? (
+                <GalleryJellyCanvas
+                  src={activeItem.src}
+                  alt={activeItem.title}
+                  range={jellyRange}
+                  elasticity={jellyElasticity}
+                  resetToken={jellyResetToken}
+                  onSound={handleJellySound}
+                  onFallbackChange={setJellyFallbackReason}
+                  onFallbackClick={handleToggleZoom}
+                />
+              ) : null
+            }
             onSelectItem={openLightbox}
             onClose={closeLightbox}
             onPrev={goPrev}

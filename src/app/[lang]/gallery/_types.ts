@@ -34,6 +34,18 @@ export interface GalleryLightboxViewProps {
   totalCount: number;
   zoomed: boolean;
   onToggleZoom: () => void;
+  jellyMode: boolean;
+  onToggleJellyMode: () => void;
+  jellyRange: number;
+  onJellyRangeChange: (value: number) => void;
+  jellyElasticity: number;
+  onJellyElasticityChange: (value: number) => void;
+  jellySoundEnabled: boolean;
+  onToggleJellySound: () => void;
+  onResetJelly: () => void;
+  jellyDisabled?: boolean;
+  jellyHint?: string | null;
+  jellyStageSlot?: ReactNode;
   onSelectItem: (id: string) => void;
   onClose: () => void;
   onPrev: () => void;
