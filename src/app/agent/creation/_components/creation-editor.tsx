@@ -1,6 +1,5 @@
 "use client";
 
-import { Field } from "@landing-page/biz-ui";
 import {
   Alert,
   AlertDescription,
@@ -11,11 +10,9 @@ import {
   CollapsibleTitle,
   CollapsibleTrigger,
   DsIcon,
-  Input,
   SelectItem,
-  Switch,
 } from "@landing-page/design-system";
-import { BookOpen, ScrollText, SlidersHorizontal, Users } from "lucide-react";
+import { ScrollText, SlidersHorizontal, Users } from "lucide-react";
 import { type ReactNode, useState } from "react";
 import { creationRequest } from "@/lib/creation/client";
 import {
@@ -25,7 +22,7 @@ import {
   configSchema,
   defaultCreationCharacterModel,
 } from "@/lib/creation/model";
-import { CharacterAvatar } from "./character-avatar";
+import { CreationCharacterCard } from "./creation-character-card";
 import { CreationSelect } from "./creation-select";
 import { FieldGroup, TextField } from "./fields";
 import {
@@ -51,7 +48,7 @@ function EditorSection({
   onOpenChange,
   title,
   summary,
-  icon: Icon,
+  icon,
   actions,
   plain = false,
   children,
@@ -61,7 +58,7 @@ function EditorSection({
   onOpenChange: (open: boolean) => void;
   title: string;
   summary: string;
-  icon: typeof BookOpen;
+  icon: ReactNode;
   actions?: ReactNode;
   plain?: boolean;
   children: ReactNode;
@@ -75,7 +72,7 @@ function EditorSection({
     >
       <div className="flex items-center">
         <CollapsibleTrigger variant="flush" className="min-w-0 flex-1">
-          <Icon data-icon="inline-start" aria-hidden="true" />
+          {icon}
           <CollapsibleTitle>
             <span className="block truncate font-(family-name:--board-script) text-lg font-medium">
               {title}
@@ -334,7 +331,14 @@ export function CreationEditor({
             onOpenChange={(open) => setSection("world", open)}
             title="背景与规则"
             summary={preview(config.title, "未命名作品")}
-            icon={BookOpen}
+            icon={
+              <DsIcon
+                name="book-open"
+                size="md"
+                data-icon="inline-start"
+                aria-hidden="true"
+              />
+            }
             plain={plain}
           >
             <FieldGroup>
@@ -391,7 +395,7 @@ export function CreationEditor({
               novelContext ? novelContext.outline : config.storyGoal,
               "未填写目标",
             )}
-            icon={ScrollText}
+            icon={<ScrollText data-icon="inline-start" aria-hidden="true" />}
             plain={plain}
           >
             <FieldGroup>
@@ -445,7 +449,7 @@ export function CreationEditor({
                 )
                 .join("、") || "还没有角色"
             }
-            icon={Users}
+            icon={<Users data-icon="inline-start" aria-hidden="true" />}
             actions={
               <Button
                 type="button"
@@ -478,11 +482,16 @@ export function CreationEditor({
           >
             <div className="flex flex-col gap-3">
               {config.characters.map((character, index) => (
-                <Collapsible
+                <CreationCharacterCard
                   key={character.id}
-                  variant={plain ? "plain" : "card"}
-                  className={plain ? "rounded-lg bg-muted/30" : undefined}
+                  character={character}
+                  index={index}
                   open={openCharacterIds.has(character.id)}
+                  plain={plain}
+                  disabled={pending || importing}
+                  canRemove={config.characters.length > 2}
+                  presets={presets}
+                  selectedPresetId={characterPresetIds[character.id] || ""}
                   onOpenChange={(open) =>
                     setOpenCharacterIds((current) => {
                       const next = new Set(current);
@@ -491,210 +500,21 @@ export function CreationEditor({
                       return next;
                     })
                   }
-                >
-                  <CollapsibleTrigger
-                    variant="flush"
-                    className={character.enabled ? undefined : "opacity-60"}
-                  >
-                    <CharacterAvatar
-                      id={character.id}
-                      name={character.name || `角色 ${index + 1}`}
-                      avatar={character.avatar}
-                    />
-                    <CollapsibleTitle>
-                      <span className="block truncate">
-                        {character.name || `角色 ${index + 1}`}
-                        {character.enabled ? null : (
-                          <span className="ml-2 text-xs font-normal text-muted-foreground">
-                            备用模型
-                          </span>
-                        )}
-                      </span>
-                      <span className="mt-0.5 block truncate text-xs font-normal text-muted-foreground group-data-[state=open]/collapsible-trigger:hidden">
-                        {character.identity || "待设定身份"}
-                      </span>
-                    </CollapsibleTitle>
-                    <CollapsibleChevron />
-                  </CollapsibleTrigger>
-                  <CollapsibleContent variant="collapse">
-                    <div
-                      className={
-                        plain
-                          ? "flex flex-col gap-4 px-4 pt-1 pb-4"
-                          : "flex flex-col gap-4 border-t border-border px-4 py-4"
-                      }
-                    >
-                      {presets.some((p) => p.kind === "character") ? (
-                        <div className="flex flex-col gap-2 text-sm">
-                          <span>使用角色预设</span>
-                          <CreationSelect
-                            label="使用角色预设"
-                            value={characterPresetIds[character.id] || noPreset}
-                            disabled={pending || importing}
-                            onValueChange={(value) => {
-                              setCharacterPresetIds((ids) => ({
-                                ...ids,
-                                [character.id]: value === noPreset ? "" : value,
-                              }));
-                              const preset = presets.find(
-                                (p) => p.id === value,
-                              );
-                              if (preset?.kind === "character")
-                                updateCharacter(character.id, {
-                                  ...preset.content,
-                                  id: character.id,
-                                });
-                            }}
-                            className="w-full"
-                          >
-                            <SelectItem value={noPreset}>选择预设</SelectItem>
-                            {presets
-                              .filter((p) => p.kind === "character")
-                              .map((p) => (
-                                <SelectItem value={p.id} key={p.id}>
-                                  {p.name}
-                                </SelectItem>
-                              ))}
-                          </CreationSelect>
-                        </div>
-                      ) : null}
-                      <FieldGroup>
-                        <TextField
-                          label="角色名"
-                          value={character.name}
-                          onChange={(name) =>
-                            updateCharacter(character.id, { name })
-                          }
-                          maxLength={30}
-                          required
-                        />
-                        <TextField
-                          label="身份"
-                          value={character.identity}
-                          onChange={(identity) =>
-                            updateCharacter(character.id, { identity })
-                          }
-                          maxLength={300}
-                          required
-                        />
-                        <TextField
-                          label="性格"
-                          value={character.personality}
-                          onChange={(personality) =>
-                            updateCharacter(character.id, { personality })
-                          }
-                          maxLength={600}
-                          required
-                        />
-                        <TextField
-                          label="个人目标"
-                          value={character.goal}
-                          onChange={(goal) =>
-                            updateCharacter(character.id, { goal })
-                          }
-                          maxLength={600}
-                          required
-                        />
-                        <TextField
-                          label="公开背景"
-                          value={character.publicInfo}
-                          onChange={(publicInfo) =>
-                            updateCharacter(character.id, { publicInfo })
-                          }
-                          multiline
-                          maxLength={1200}
-                        />
-                        <TextField
-                          label="秘密与私有知识"
-                          value={character.privateInfo}
-                          onChange={(privateInfo) =>
-                            updateCharacter(character.id, { privateInfo })
-                          }
-                          multiline
-                          maxLength={1200}
-                          hint="由作者掌握，按剧情逐步揭示。"
-                        />
-                        <TextField
-                          label="说话风格"
-                          value={character.style}
-                          onChange={(style) =>
-                            updateCharacter(character.id, { style })
-                          }
-                          maxLength={300}
-                        />
-                        <Field
-                          label="模型"
-                          htmlFor={`character-model-${character.id}`}
-                        >
-                          <Input
-                            id={`character-model-${character.id}`}
-                            value={character.model}
-                            onChange={(e) =>
-                              updateCharacter(character.id, {
-                                model: e.target.value,
-                              })
-                            }
-                            list="world-models"
-                            maxLength={160}
-                            required
-                          />
-                        </Field>
-                      </FieldGroup>
-                      <div
-                        className={
-                          plain
-                            ? "flex items-center justify-between gap-3"
-                            : "flex items-center justify-between gap-3 border-t border-border pt-3"
-                        }
-                      >
-                        <label className="flex items-center gap-2 text-sm">
-                          <Switch
-                            checked={character.enabled}
-                            onCheckedChange={(enabled) =>
-                              updateCharacter(character.id, { enabled })
-                            }
-                          />
-                          候选写作模型
-                        </label>
-                        <div className="flex items-center gap-1">
-                          <Button
-                            type="button"
-                            size="sm"
-                            variant="ghost"
-                            onClick={() => void savePreset(character)}
-                          >
-                            {characterPresetIds[character.id]
-                              ? "更新角色预设"
-                              : "保存角色预设"}
-                          </Button>
-                          <Button
-                            data-creation-danger=""
-                            type="button"
-                            size="sm"
-                            variant="ghost"
-                            className="text-destructive"
-                            disabled={config.characters.length <= 2}
-                            onClick={() =>
-                              update(
-                                "characters",
-                                config.characters.filter(
-                                  (c) => c.id !== character.id,
-                                ),
-                              )
-                            }
-                          >
-                            <DsIcon
-                              name="trash-2"
-                              size="md"
-                              data-icon="inline-start"
-                            />
-                            移除
-                          </Button>
-                        </div>
-                      </div>
-                    </div>
-                  </CollapsibleContent>
-                </Collapsible>
+                  onPresetIdChange={(value) =>
+                    setCharacterPresetIds((ids) => ({
+                      ...ids,
+                      [character.id]: value,
+                    }))
+                  }
+                  onChange={(patch) => updateCharacter(character.id, patch)}
+                  onSavePreset={() => void savePreset(character)}
+                  onRemove={() =>
+                    update(
+                      "characters",
+                      config.characters.filter((c) => c.id !== character.id),
+                    )
+                  }
+                />
               ))}
             </div>
           </EditorSection>
@@ -704,7 +524,9 @@ export function CreationEditor({
             onOpenChange={(open) => setSection("pace", open)}
             title="写作模型"
             summary="采用第一个启用的候选模型"
-            icon={SlidersHorizontal}
+            icon={
+              <SlidersHorizontal data-icon="inline-start" aria-hidden="true" />
+            }
             plain={plain}
           >
             <div className="flex flex-wrap gap-2">

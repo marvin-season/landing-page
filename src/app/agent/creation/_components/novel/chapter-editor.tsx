@@ -1,13 +1,7 @@
 "use client";
 
-import {
-  DsIcon,
-  SelectItem,
-  Spinner,
-  Textarea,
-} from "@landing-page/design-system";
+import { Textarea } from "@landing-page/design-system";
 import { cn } from "@landing-page/utils";
-import { GitCompareArrows, PencilLine, Square } from "lucide-react";
 import {
   type ReactNode,
   useCallback,
@@ -21,10 +15,10 @@ import {
   confirmAgentNavigation,
   useUnsavedNavigation,
 } from "@/app/agent/_components/use-unsaved-navigation";
-import { CreationSelect } from "../creation-select";
 import { ComposerDock, FloatingComposer } from "../floating-composer";
 import { ChapterDiffView } from "./chapter-diff-view";
 import { writeChapterEditorDraft } from "./chapter-editor-drafts";
+import { ChapterEditorHeader } from "./chapter-editor-header";
 import { ChapterRewriteForm } from "./chapter-generation-form";
 import { useRegisterPromptReuse } from "./chapter-prompt-reuse";
 import {
@@ -34,13 +28,7 @@ import {
   textareaSelectionRange,
 } from "./chapter-text";
 import { type Chapter, maxChapterLength } from "./model";
-import {
-  localActionHint,
-  NovelActionButton,
-  stopGenerationHint,
-} from "./novel-action-tooltip";
 import { NovelComposerThinking } from "./novel-tool-trace";
-import { NovelThinkingHistoryButton } from "./thinking-history-panel";
 import { useChapterEditorDraft } from "./use-chapter-editor-draft";
 import type { useNovel } from "./use-novel";
 
@@ -596,192 +584,84 @@ export function ChapterEditor({
     </FloatingComposer>
   );
 
+  const statusLabel =
+    generation && editorBusy
+      ? rewriteThinking
+        ? writer.toolCalls.length
+          ? "挂载技法中…"
+          : "思考中…"
+        : draftText
+          ? "正在生成…"
+          : "等待输出…"
+      : saving
+        ? "保存中…"
+        : draftLoading
+          ? "读取草稿中…"
+          : draftReadFailed
+            ? "草稿读取失败"
+            : draftWriteFailed
+              ? "草稿未能保存到本机"
+              : saveFailed
+                ? "保存章节失败"
+                : draftWriting
+                  ? "保存草稿中…"
+                  : dirty && !isNewChapter
+                    ? "草稿已存本机"
+                    : generatingDraft || dirty
+                      ? "未保存"
+                      : "已保存";
+
   return (
     <ComposerDock composer={polishAvailable ? polishComposer : null}>
       <div className="flex min-h-0 flex-1 flex-col overflow-y-auto">
-        <div className="sticky top-0 z-10 flex shrink-0 flex-wrap items-center gap-2 rounded-xl border border-(--board-line) bg-card px-3 py-2 shadow-sm mx-3 mt-2">
-          <div className="flex min-w-0 max-w-full items-center gap-2">
-            <NovelActionButton
-              hint={localActionHint(
-                canReturnWhileGenerating
-                  ? "返回阅读页，继续生成。"
-                  : "返回阅读页，保留本机草稿。",
-              )}
-              size="sm"
-              variant="ghost"
-              className="shrink-0"
-              disabled={
-                saving ||
-                (!canReturnWhileGenerating && (editorBusy || draftWriting))
-              }
-              onClick={async () => {
-                if (canReturnWhileGenerating) {
-                  await onExit();
-                  return;
-                }
-                if (!isNewChapter && !confirmAgentNavigation()) return;
-                if (isNewChapter) setSaving(true);
-                try {
-                  await onExit();
-                } finally {
-                  if (isNewChapter) setSaving(false);
-                }
-              }}
-            >
-              <DsIcon name="arrow-left" size="md" data-icon="inline-start" />
-              返回阅读
-            </NovelActionButton>
-            <div className="flex min-w-0 items-center gap-2 text-sm">
-              <CreationSelect
-                label="章节目录"
-                size="sm"
-                className="max-w-md"
-                value={base.id}
-                disabled={
-                  isNewChapter ||
-                  draftWriting ||
-                  (dirty && draftWriteFailed) ||
-                  saving ||
-                  editorBusy
-                }
-                title={draftWriteFailed ? "草稿未能保存到本机" : undefined}
-                onValueChange={(value) => {
-                  closeRewrite();
-                  setShowDiff(false);
-                  onSelectChapter(value);
-                }}
-              >
-                {isNewChapter ? (
-                  <SelectItem value={base.id}>{base.title}（新章）</SelectItem>
-                ) : null}
-                {chapters.map((chapter, index) => (
-                  <SelectItem key={chapter.id} value={chapter.id}>
-                    {chapter.title || `第${index + 1}章`}
-                  </SelectItem>
-                ))}
-              </CreationSelect>
-            </div>
-            <span
-              role="status"
-              className={cn(
-                "min-w-12 shrink-0 whitespace-nowrap text-xs text-muted-foreground",
-                (draftReadFailed ||
-                  draftWriteFailed ||
-                  (dirty && saveFailed)) &&
-                  "text-destructive",
-              )}
-            >
-              {generation && editorBusy
-                ? rewriteThinking
-                  ? writer.toolCalls.length
-                    ? "挂载技法中…"
-                    : "思考中…"
-                  : draftText
-                    ? "正在生成…"
-                    : "等待输出…"
-                : saving
-                  ? "保存中…"
-                  : draftLoading
-                    ? "读取草稿中…"
-                    : draftReadFailed
-                      ? "草稿读取失败"
-                      : draftWriteFailed
-                        ? "草稿未能保存到本机"
-                        : saveFailed
-                          ? "保存章节失败"
-                          : draftWriting
-                            ? "保存草稿中…"
-                            : dirty && !isNewChapter
-                              ? "草稿已存本机"
-                              : generatingDraft || dirty
-                                ? "未保存"
-                                : "已保存"}
-            </span>
-            <div className="flex min-w-0 items-center gap-2 text-sm">
-              <h2 className="flex items-center gap-1.5 font-medium">
-                {generation && editorBusy ? <Spinner size="sm" /> : null}
-              </h2>
-              <span
-                className={cn(
-                  "whitespace-nowrap text-xs text-muted-foreground",
-                  exceedsSoftLimit && "text-amber-600 dark:text-amber-400",
-                )}
-                title={
-                  exceedsSoftLimit
-                    ? `已超过建议上限 ${maxChapterLength} 字，仍可保存`
-                    : undefined
-                }
-              >
-                {visibleText.length} / {maxChapterLength} 字
-              </span>
-            </div>
-          </div>
-          <div className="ml-auto flex flex-wrap items-center gap-2">
-            {!generation && !ended ? <NovelThinkingHistoryButton /> : null}
-            {!isNewChapter && (dirty || isRewrite) ? (
-              <NovelActionButton
-                hint={localActionHint("恢复已保存的正文。")}
-                size="sm"
-                variant="ghost"
-                disabled={editorBusy || saving || draftWriting}
-                onClick={() => void discardDraft()}
-              >
-                {dirty ? "放弃草稿" : "返回编辑"}
-              </NovelActionButton>
-            ) : null}
-            {generation && writer.busy ? (
-              <NovelActionButton
-                hint={stopGenerationHint}
-                type="button"
-                size="sm"
-                variant="outline"
-                onClick={writer.stop}
-              >
-                <Square data-icon="inline-start" />
-                停止生成
-              </NovelActionButton>
-            ) : null}
-            {showDiff ? (
-              <NovelActionButton
-                hint={localActionHint("关闭对比，继续编辑草稿。")}
-                size="sm"
-                variant="outline"
-                disabled={editorBusy || saving}
-                onClick={() => setShowDiff(false)}
-              >
-                <PencilLine data-icon="inline-start" />
-                返回编辑
-              </NovelActionButton>
-            ) : (
-              <NovelActionButton
-                hint={localActionHint("对比已保存正文和当前草稿。")}
-                size="sm"
-                variant="outline"
-                disabled={!dirty || editorBusy || saving}
-                onClick={() => {
-                  if (target) closeRewrite();
-                  setShowDiff(true);
-                }}
-              >
-                <GitCompareArrows data-icon="inline-start" />
-                查看修改
-              </NovelActionButton>
-            )}
-            <NovelActionButton
-              hint={localActionHint(
-                isNewChapter
-                  ? "保存草稿并加入章节目录。"
-                  : "将草稿保存为章节正文。",
-              )}
-              size="sm"
-              disabled={cannotSave}
-              onClick={() => void save()}
-            >
-              <DsIcon name="save" size="md" data-icon="inline-start" />
-              {generation ? "应用草稿" : "保存章节"}
-            </NovelActionButton>
-          </div>
-        </div>
+        <ChapterEditorHeader
+          base={base}
+          chapters={chapters}
+          isNewChapter={isNewChapter}
+          isRewrite={isRewrite}
+          hasGeneration={Boolean(generation)}
+          writerBusy={writer.busy}
+          editorBusy={editorBusy}
+          saving={saving}
+          ended={ended}
+          dirty={dirty}
+          showDiff={showDiff}
+          canReturnWhileGenerating={canReturnWhileGenerating}
+          draftWriting={draftWriting}
+          draftWriteFailed={draftWriteFailed}
+          statusError={Boolean(
+            draftReadFailed || draftWriteFailed || (dirty && saveFailed),
+          )}
+          statusLabel={statusLabel}
+          visibleLength={visibleText.length}
+          exceedsSoftLimit={exceedsSoftLimit}
+          cannotSave={cannotSave}
+          onExit={async () => {
+            if (canReturnWhileGenerating) {
+              await onExit();
+              return;
+            }
+            if (!isNewChapter && !confirmAgentNavigation()) return;
+            if (isNewChapter) setSaving(true);
+            try {
+              await onExit();
+            } finally {
+              if (isNewChapter) setSaving(false);
+            }
+          }}
+          onSelectChapter={(value) => {
+            closeRewrite();
+            setShowDiff(false);
+            onSelectChapter(value);
+          }}
+          onDiscardDraft={() => void discardDraft()}
+          onStopGeneration={writer.stop}
+          onToggleDiff={(next) => {
+            if (next && target) closeRewrite();
+            setShowDiff(next);
+          }}
+          onSave={() => void save()}
+        />
         {draftConflict ? (
           <p role="alert" className="px-5 py-2 text-sm text-muted-foreground">
             正文已更新，这份草稿基于旧版本。保存前请查看修改。
