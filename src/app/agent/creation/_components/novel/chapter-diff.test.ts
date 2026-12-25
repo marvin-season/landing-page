@@ -1,6 +1,11 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { buildChapterDiff, type ChapterDiffLine } from "./chapter-diff";
+import {
+  buildChapterDiff,
+  type ChapterDiffLine,
+  collapseUnchangedRows,
+  summarizeChapterDiff,
+} from "./chapter-diff";
 
 function changedText(line: ChapterDiffLine | null) {
   return line?.parts
@@ -79,4 +84,23 @@ test("retains common text for long chapters and large rewrites", () => {
   );
   assert.equal(changedText(largeEdit.left), oldText);
   assert.equal(changedText(largeEdit.right), newText);
+});
+
+test("summarizeChapterDiff and collapseUnchangedRows count edits and fold unchanged runs", () => {
+  const before = Array.from(
+    { length: 10 },
+    (_, i) => `第${i + 1}段原文。`,
+  ).join("\n");
+  const after = before.replace("第5段原文。", "第5段改写后更长的正文。");
+  const rows = buildChapterDiff(before, after);
+  const summary = summarizeChapterDiff(rows);
+  assert.equal(summary.changedRows, 1);
+  assert.ok(summary.addedChars > summary.removedChars);
+  const collapsed = collapseUnchangedRows(rows, 1);
+  const first = collapsed[0];
+  const last = collapsed.at(-1);
+  assert.equal(first?.kind, "skipped");
+  assert.equal(first?.kind === "skipped" ? first.count : 0, 3);
+  assert.equal(last?.kind, "skipped");
+  assert.equal(last?.kind === "skipped" ? last.count : 0, 4);
 });

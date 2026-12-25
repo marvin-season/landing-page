@@ -29,6 +29,7 @@ import {
 import { type Chapter, maxChapterLength } from "./model";
 import { useNovelConfirm } from "./novel-confirm-dialog";
 import { NovelComposerThinking } from "./novel-tool-trace";
+import { editorProseClasses, useNovelTypography } from "./novel-typography";
 import { useCaretHighlight } from "./use-caret-highlight";
 import { useChapterEditorDraft } from "./use-chapter-editor-draft";
 import type { useNovel } from "./use-novel";
@@ -112,6 +113,8 @@ export function ChapterEditor({
   ) => boolean;
 }) {
   const confirm = useNovelConfirm();
+  const { typography } = useNovelTypography();
+  const proseTypography = editorProseClasses(typography);
   const [draft, setDraft] = useState(() =>
     initialText === undefined ? base : { ...base, text: initialText },
   );
@@ -305,6 +308,21 @@ export function ChapterEditor({
 
   useEffect(() => () => clearTimeout(pendingSelection.current), []);
 
+  const saveRef = useRef<() => void>(() => {});
+  useEffect(() => {
+    function onKeyDown(event: KeyboardEvent) {
+      if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "s") {
+        event.preventDefault();
+        saveRef.current();
+      } else if (event.key === "Escape" && showDiff && !editorBusy && !saving) {
+        event.preventDefault();
+        setShowDiff(false);
+      }
+    }
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [editorBusy, saving, showDiff]);
+
   const selectionKey = target ? `${target.start}:${target.end}` : "";
   useLayoutEffect(() => {
     if (selectionKey && selectionKey !== seenSelection.current)
@@ -349,6 +367,7 @@ export function ChapterEditor({
       setSaving(false);
     }
   }
+  saveRef.current = () => void save();
 
   async function discardDraft() {
     if (
@@ -448,6 +467,7 @@ export function ChapterEditor({
   const polishComposer = (
     <FloatingComposer
       label={polishLabel}
+      badge={target ? `已选 ${target.end - target.start} 字` : undefined}
       forceOpen={polishThinking}
       draft={rewriteRequirements.trim()}
       requestOpen={composerRequest}
@@ -561,6 +581,7 @@ export function ChapterEditor({
           )}
           statusLabel={statusLabel}
           visibleLength={visibleText.length}
+          selectedLength={target ? target.end - target.start : undefined}
           exceedsSoftLimit={exceedsSoftLimit}
           cannotSave={cannotSave}
           onExit={async () => {
@@ -622,14 +643,18 @@ export function ChapterEditor({
                 <div
                   ref={caretMirror}
                   aria-hidden
-                  className="pointer-events-none invisible absolute inset-px overflow-clip wrap-break-word whitespace-pre-wrap px-3 pt-2 text-base leading-7"
+                  className={cn(
+                    "pointer-events-none invisible absolute inset-px overflow-clip wrap-break-word whitespace-pre-wrap px-3 pt-2",
+                    proseTypography,
+                  )}
                 />
                 {highlight ? (
                   <div
                     ref={mirror}
                     aria-hidden="true"
                     className={cn(
-                      "pointer-events-none absolute inset-px overflow-hidden wrap-break-word whitespace-pre-wrap px-3 pt-2 text-base leading-7 text-transparent",
+                      "pointer-events-none absolute inset-px overflow-hidden wrap-break-word whitespace-pre-wrap px-3 pt-2 text-transparent",
+                      proseTypography,
                       polishAvailable ? "pb-(--editor-bottom-padding)" : "pb-2",
                     )}
                   >
@@ -710,7 +735,8 @@ export function ChapterEditor({
                     }, 100);
                   }}
                   className={cn(
-                    "relative min-h-48 flex-1 resize-none leading-7 focus:border-transparent",
+                    "relative min-h-48 flex-1 resize-none focus:border-transparent",
+                    proseTypography,
                     polishAvailable && "pb-(--editor-bottom-padding)",
                     selectedRange && "selection:bg-transparent",
                   )}

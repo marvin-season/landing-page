@@ -185,7 +185,10 @@ export function ChapterGenerationForm({
         disabled={disabled}
         skills={skills}
         onSkillsChange={onSkillsChange}
-        placeholder="可指定本章事件、伏笔、结尾或情绪；输入 / 限定 Writer 可选用的技法。"
+        onSubmitShortcut={() => {
+          if (!disabled && !submitDisabled && validTarget) onGenerate();
+        }}
+        placeholder="可指定本章事件、伏笔、结尾或情绪；输入 / 或点「+ 技法」选择技法，Cmd/Ctrl + Enter 提交。"
         onChange={(event) =>
           onChange({ ...options, chapterGoal: event.target.value })
         }
@@ -332,7 +335,10 @@ export function ChapterRewriteForm({
         disabled={disabled}
         skills={skills}
         onSkillsChange={onSkillsChange}
-        placeholder="润色指令（选填）；输入 / 限定 Writer 可选用的技法"
+        onSubmitShortcut={() => {
+          if (!disabled && !submitDisabled) onGenerate();
+        }}
+        placeholder="润色指令（选填）；输入 / 或点「+ 技法」选择技法，Cmd/Ctrl + Enter 提交"
         onChange={(event) => onChange(event.target.value)}
         onKeyDown={(event) => {
           if (!disabled && event.key === "Escape") onCancel?.();

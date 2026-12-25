@@ -30,6 +30,7 @@ export function ChapterEditorHeader({
   statusError,
   statusLabel,
   visibleLength,
+  selectedLength,
   exceedsSoftLimit,
   cannotSave,
   onExit,
@@ -56,6 +57,7 @@ export function ChapterEditorHeader({
   statusError: boolean;
   statusLabel: string;
   visibleLength: number;
+  selectedLength?: number;
   exceedsSoftLimit: boolean;
   cannotSave: boolean;
   onExit: () => void | Promise<void>;
@@ -66,7 +68,7 @@ export function ChapterEditorHeader({
   onSave: () => void;
 }) {
   return (
-    <div className="sticky top-0 z-10 mx-3 mt-2 flex shrink-0 flex-wrap items-center gap-2 rounded-xl border border-(--board-line) bg-card px-3 py-2 shadow-sm">
+    <div className="sticky top-0 z-10 mx-3 mt-2 flex shrink-0 flex-wrap items-center gap-2 rounded-xl border border-(--board-line) bg-card/90 px-3 py-2 shadow-sm backdrop-blur-md">
       <div className="flex min-w-0 max-w-full items-center gap-2">
         <NovelActionButton
           hint={localActionHint(
@@ -121,13 +123,11 @@ export function ChapterEditorHeader({
         >
           {statusLabel}
         </span>
-        <div className="flex min-w-0 items-center gap-2 text-sm">
-          <h2 className="flex items-center gap-1.5 font-medium">
-            {hasGeneration && editorBusy ? <Spinner size="sm" /> : null}
-          </h2>
+        <div className="flex min-w-0 items-center gap-2 text-xs tabular-nums">
+          {hasGeneration && editorBusy ? <Spinner size="sm" /> : null}
           <span
             className={cn(
-              "whitespace-nowrap text-xs text-muted-foreground",
+              "whitespace-nowrap text-muted-foreground",
               exceedsSoftLimit && "text-amber-600 dark:text-amber-400",
             )}
             title={
@@ -136,8 +136,14 @@ export function ChapterEditorHeader({
                 : undefined
             }
           >
-            {visibleLength} / {maxChapterLength} 字
+            {visibleLength.toLocaleString("zh-CN")} /{" "}
+            {maxChapterLength.toLocaleString("zh-CN")} 字
           </span>
+          {selectedLength ? (
+            <span className="whitespace-nowrap rounded-md bg-(--board-selected) px-1.5 py-0.5 font-medium text-(--board-ink)">
+              已选 {selectedLength.toLocaleString("zh-CN")} 字
+            </span>
+          ) : null}
         </div>
       </div>
       <div className="ml-auto flex flex-wrap items-center gap-2">
@@ -191,8 +197,8 @@ export function ChapterEditorHeader({
         <NovelActionButton
           hint={localActionHint(
             isNewChapter
-              ? "保存草稿并加入章节目录。"
-              : "将草稿保存为章节正文。",
+              ? "保存草稿并加入章节目录（Cmd/Ctrl + S）。"
+              : "将草稿保存为章节正文（Cmd/Ctrl + S）。",
           )}
           size="sm"
           disabled={cannotSave}

@@ -693,9 +693,11 @@ export function NovelPanel({
   const showComposerTrace =
     composerThinking ||
     (writer.task === "chapter" && writer.toolCalls.length > 0);
+  const selectedSkillCount = selectedWritingSkillIds(novel.skills).length;
   const composer = newChapterDraft ? null : (
     <FloatingComposer
       label="继续创作下一章"
+      badge={selectedSkillCount ? `${selectedSkillCount} 技法` : undefined}
       forceOpen={composerThinking}
       draft={generationOptions.chapterGoal.trim()}
       requestOpen={composerRequest}

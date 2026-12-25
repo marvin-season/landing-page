@@ -64,6 +64,7 @@ export function ComposerDock({
 export function FloatingComposer({
   label,
   draft,
+  badge,
   forceOpen = false,
   requestOpen = 0,
   expandRequest = 0,
@@ -72,6 +73,7 @@ export function FloatingComposer({
 }: {
   label: string;
   draft?: string;
+  badge?: string;
   forceOpen?: boolean;
   requestOpen?: number;
   /** Opens the composer without moving focus, so a text selection can stay put. */
@@ -115,11 +117,19 @@ export function FloatingComposer({
       collapseIfOutside(event.target);
     }
 
+    function onKeyDown(event: KeyboardEvent) {
+      if (event.key !== "Escape") return;
+      if (document.querySelector("[role='listbox'], [role='dialog']")) return;
+      setExpanded(false);
+    }
+
     document.addEventListener("pointerdown", onPointerDown, true);
     document.addEventListener("focusin", onFocusIn, true);
+    document.addEventListener("keydown", onKeyDown);
     return () => {
       document.removeEventListener("pointerdown", onPointerDown, true);
       document.removeEventListener("focusin", onFocusIn, true);
+      document.removeEventListener("keydown", onKeyDown);
     };
   }, [forceOpen, open]);
 
@@ -148,9 +158,19 @@ export function FloatingComposer({
             )}
           >
             <PenLine data-icon="inline-start" className="text-(--board-ink)" />
-            <span className={cn("truncate", !draft && "text-muted-foreground")}>
+            <span
+              className={cn(
+                "min-w-0 flex-1 truncate text-left",
+                !draft && "text-muted-foreground",
+              )}
+            >
               {draft || label}
             </span>
+            {badge ? (
+              <span className="shrink-0 rounded-md bg-(--board-selected) px-1.5 py-0.5 text-[11px] font-medium text-(--board-ink)">
+                {badge}
+              </span>
+            ) : null}
           </Button>
         </CollapsibleTrigger>
         <CollapsibleContent

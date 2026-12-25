@@ -10,10 +10,87 @@ export type ChapterDiffLine = {
   wholeLine?: boolean;
 };
 
-type ChapterDiffRow = {
+export type ChapterDiffRow = {
   left: ChapterDiffLine | null;
   right: ChapterDiffLine | null;
 };
+
+export type ChapterDiffSummary = {
+  changedRows: number;
+  addedChars: number;
+  removedChars: number;
+};
+
+export function isDiffRowChanged(row: ChapterDiffRow) {
+  if (!row.left || !row.right) return true;
+  if (row.left.wholeLine || row.right.wholeLine) return true;
+  if (row.left.changedBreak || row.right.changedBreak) return true;
+  return (
+    row.left.parts.some((part) => part.changed) ||
+    row.right.parts.some((part) => part.changed)
+  );
+}
+
+export function summarizeChapterDiff(
+  rows: readonly ChapterDiffRow[],
+): ChapterDiffSummary {
+  let changedRows = 0;
+  let addedChars = 0;
+  let removedChars = 0;
+  for (const row of rows) {
+    if (!isDiffRowChanged(row)) continue;
+    changedRows++;
+    if (row.left) {
+      if (row.left.wholeLine) {
+        for (const part of row.left.parts) removedChars += part.text.length;
+      } else {
+        for (const part of row.left.parts) {
+          if (part.changed) removedChars += part.text.length;
+        }
+      }
+    }
+    if (row.right) {
+      if (row.right.wholeLine) {
+        for (const part of row.right.parts) addedChars += part.text.length;
+      } else {
+        for (const part of row.right.parts) {
+          if (part.changed) addedChars += part.text.length;
+        }
+      }
+    }
+  }
+  return { changedRows, addedChars, removedChars };
+}
+
+export type CollapsedDiffItem =
+  | { kind: "row"; row: ChapterDiffRow; index: number }
+  | { kind: "skipped"; count: number; startIndex: number };
+
+export function collapseUnchangedRows(
+  rows: readonly ChapterDiffRow[],
+  context = 1,
+): CollapsedDiffItem[] {
+  const keep = new Array<boolean>(rows.length).fill(false);
+  for (let i = 0; i < rows.length; i++) {
+    if (!isDiffRowChanged(rows[i])) continue;
+    const from = Math.max(0, i - context);
+    const to = Math.min(rows.length - 1, i + context);
+    for (let j = from; j <= to; j++) keep[j] = true;
+  }
+  const items: CollapsedDiffItem[] = [];
+  let i = 0;
+  while (i < rows.length) {
+    if (keep[i]) {
+      items.push({ kind: "row", row: rows[i], index: i });
+      i++;
+      continue;
+    }
+    const start = i;
+    while (i < rows.length && !keep[i]) i++;
+    items.push({ kind: "skipped", count: i - start, startIndex: start });
+  }
+  return items;
+}
 
 const segmenter = new Intl.Segmenter(undefined, { granularity: "grapheme" });
 
