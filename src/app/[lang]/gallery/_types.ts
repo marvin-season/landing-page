@@ -25,10 +25,12 @@ export interface GalleryMediaCardViewProps {
 
 export interface GalleryLightboxViewProps {
   item: GalleryMediaItem | null;
+  items: GalleryMediaItem[];
   currentIndex: number;
   totalCount: number;
   zoomed: boolean;
   onToggleZoom: () => void;
+  onSelectItem: (id: string) => void;
   onClose: () => void;
   onPrev: () => void;
   onNext: () => void;
@@ -64,6 +66,7 @@ export interface GalleryViewProps {
   backLinkSlot: ReactNode;
   stats: GalleryStats;
   albums: GalleryAlbumSummary[];
+  allCoverPreviewSrcs: string[];
   selectedAlbum: string;
   onSelectAlbum: (albumId: string) => void;
   typeFilter: GalleryTypeFilter;

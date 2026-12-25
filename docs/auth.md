@@ -34,7 +34,7 @@ flowchart LR
 | `path` | `locale` | 公开地址 | 说明 |
 |---|---|---|---|
 | `/resume` | `true` | `/resume`，其他语言 `/{lang}/resume` | 简历；未登录不可看 |
-| `/gallery` | `true` | `/gallery`，其他语言 `/{lang}/gallery` | 相册集瀑布流；未登录不可看 |
+| `/gallery` | `true` | `/gallery`，其他语言 `/{lang}/gallery` | 相册集瀑布流；未登录不可看，且页面内额外校验仅 `super_admin` 可进入 |
 | `/admin` | `true` | `/admin`，其他语言 `/{lang}/admin` | 管理入口与子页，旧记账跳转地址除外 |
 | `/agent` | `false` | 只有 `/agent`，无语言前缀 | Agent 对话和工作区，创作首页 `/agent/creation` 除外 |
 
@@ -149,11 +149,11 @@ Agent 侧边栏与创作大厅顶栏（首页 / 我的作品 / 预设模板）�
 
 | 角色 | 谁能创建 | 页面访问 | 账号管理 |
 |---|---|---|---|
-| `super_admin` | 仅种子写入，不能再创建 | 所有受保护页 | 可创建 `admin` / `guest`、改任何人密码；可把 `admin` / `guest` 的角色互改（不能改超级管理员自身角色，也不能赋 `super_admin`） |
-| `admin` | 超级管理员 | 所有受保护页 | 只读用户列表 |
-| `guest` | 超级管理员 | 所有受保护页 | 只读用户列表 |
+| `super_admin` | 仅种子写入，不能再创建 | 所有受保护页（含 `/gallery`） | 可创建 `admin` / `guest`、改任何人密码；可把 `admin` / `guest` 的角色互改（不能改超级管理员自身角色，也不能赋 `super_admin`） |
+| `admin` | 超级管理员 | 除 `/gallery` 外的所有受保护页 | 只读用户列表 |
+| `guest` | 超级管理员 | 除 `/gallery` 外的所有受保护页 | 只读用户列表 |
 
-页面门闩**只看是否登录**，不看角色。任何已登录角色都能打开 `/admin` 和 `/admin/users`。写操作在 tRPC 里再卡 `super_admin`。角色遵循「高权限改低权限」：仅超级管理员可改，且只能赋低于自己的 `admin` / `guest`。
+页面门闩（`proxy`）只看是否登录；`/gallery` 在服务端页面内额外校验 `getUserRole(session.user.id) === "super_admin"`，非超级管理员或角色查询失败时一律拒绝访问（不扫描静态媒体）。其余受保护页如 `/admin` 和 `/admin/users` 任意已登录角色都能打开，写操作在 tRPC 里再卡 `super_admin`。角色遵循「高权限改低权限」：仅超级管理员可改，且只能赋低于自己的 `admin` / `guest`。
 
 Admin 页面本身不调 `auth()`；靠 proxy 挡未登录访问。
 

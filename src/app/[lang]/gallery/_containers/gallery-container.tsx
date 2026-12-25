@@ -26,6 +26,7 @@ export function GalleryContainer({
   initialStaticItems,
 }: GalleryContainerProps) {
   const {
+    allItems,
     albums,
     filteredItems,
     selectedAlbum,
@@ -95,6 +96,15 @@ export function GalleryContainer({
   const albumSuggestions = useMemo(
     () => albums.map((album) => album.id),
     [albums],
+  );
+
+  const allCoverPreviewSrcs = useMemo(
+    () =>
+      allItems
+        .filter((item) => item.kind === "image")
+        .slice(0, 4)
+        .map((item) => item.src),
+    [allItems],
   );
 
   const handleFilesSelected = useCallback(
@@ -183,6 +193,7 @@ export function GalleryContainer({
         }
         stats={stats}
         albums={albums}
+        allCoverPreviewSrcs={allCoverPreviewSrcs}
         selectedAlbum={selectedAlbum}
         onSelectAlbum={setSelectedAlbum}
         typeFilter={typeFilter}
@@ -204,10 +215,12 @@ export function GalleryContainer({
         lightboxSlot={
           <GalleryLightboxView
             item={activeItem}
+            items={filteredItems}
             currentIndex={activeIndex}
             totalCount={filteredItems.length}
             zoomed={zoomed}
             onToggleZoom={() => setZoomed((prev) => !prev)}
+            onSelectItem={openLightbox}
             onClose={closeLightbox}
             onPrev={goPrev}
             onNext={goNext}

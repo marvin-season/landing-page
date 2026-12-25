@@ -7,12 +7,22 @@ import { useRef, useState } from "react";
 import { formatDuration } from "@/lib/gallery/media-utils";
 import type { GalleryMediaCardViewProps } from "../_types";
 
-const SPOTLIGHT_MASK_GRADIENT =
-  "radial-gradient(circle var(--spot-r, 120px) at var(--spot-x, 50%) var(--spot-y, 50%), transparent 0%, transparent 38%, black 100%)";
+// Inverted alpha mask for sharp image spotlight layer: opaque inside the beam, transparent outside.
+const IMAGE_SPOTLIGHT_MASK =
+  "radial-gradient(circle var(--spot-r, 130px) at var(--spot-x, 50%) var(--spot-y, 50%), black 0%, black 42%, transparent 100%)";
 
-const SPOTLIGHT_VEIL_STYLE: CSSProperties = {
-  maskImage: SPOTLIGHT_MASK_GRADIENT,
-  WebkitMaskImage: SPOTLIGHT_MASK_GRADIENT,
+// Cutout alpha mask for video veil overlay: transparent inside the beam, opaque outside.
+const VIDEO_VEIL_MASK =
+  "radial-gradient(circle var(--spot-r, 130px) at var(--spot-x, 50%) var(--spot-y, 50%), transparent 0%, transparent 40%, black 100%)";
+
+const IMAGE_REVEAL_STYLE: CSSProperties = {
+  maskImage: IMAGE_SPOTLIGHT_MASK,
+  WebkitMaskImage: IMAGE_SPOTLIGHT_MASK,
+};
+
+const VIDEO_VEIL_STYLE: CSSProperties = {
+  maskImage: VIDEO_VEIL_MASK,
+  WebkitMaskImage: VIDEO_VEIL_MASK,
 };
 
 export function GalleryMediaCardView({
@@ -22,7 +32,7 @@ export function GalleryMediaCardView({
   onRemove,
 }: GalleryMediaCardViewProps) {
   const cardRef = useRef<HTMLDivElement | null>(null);
-  const spotlightVeilRef = useRef<HTMLDivElement | null>(null);
+  const spotlightLayerRef = useRef<HTMLDivElement | null>(null);
   const videoRef = useRef<HTMLVideoElement | null>(null);
   const [hovered, setHovered] = useState(false);
 
@@ -37,25 +47,24 @@ export function GalleryMediaCardView({
   const updateSpotlight = (event: MouseEvent<HTMLDivElement>) => {
     if (!masked) return;
     const container = cardRef.current;
-    const veil = spotlightVeilRef.current;
-    if (!container || !veil) return;
+    const layer = spotlightLayerRef.current;
+    if (!container || !layer) return;
 
     const rect = container.getBoundingClientRect();
     const x = event.clientX - rect.left;
     const y = event.clientY - rect.top;
-    const radius = Math.max(96, Math.min(rect.width * 0.48, 170));
+    const radius = Math.max(105, Math.min(rect.width * 0.52, 185));
 
-    veil.style.setProperty("--spot-x", `${x}px`);
-    veil.style.setProperty("--spot-y", `${y}px`);
-    veil.style.setProperty("--spot-r", `${radius}px`);
+    layer.style.setProperty("--spot-x", `${x}px`);
+    layer.style.setProperty("--spot-y", `${y}px`);
+    layer.style.setProperty("--spot-r", `${radius}px`);
   };
 
   const handleMouseEnter = (event: MouseEvent<HTMLDivElement>) => {
     updateSpotlight(event);
     setHovered(true);
     if (item.kind === "video") {
-      const video = videoRef.current;
-      video?.play().catch(() => {
+      videoRef.current?.play().catch(() => {
         // Ignore autoplay blocks on hover.
       });
     }
@@ -76,7 +85,7 @@ export function GalleryMediaCardView({
   };
 
   return (
-    <figure className="group relative overflow-hidden rounded-sm bg-muted/50">
+    <figure className="group relative overflow-hidden rounded-lg bg-muted/60 shadow-xs transition-shadow duration-300 hover:shadow-md">
       <div
         ref={cardRef}
         role="button"
@@ -95,86 +104,112 @@ export function GalleryMediaCardView({
         style={aspectStyle}
       >
         {item.kind === "image" ? (
-          // biome-ignore lint/performance/noImgElement: supports dynamic scanned paths, IndexedDB blob URLs, and arbitrary external URLs.
-          <img
-            src={item.src}
-            alt={item.title}
-            width={item.width}
-            height={item.height}
-            loading="lazy"
-            decoding="async"
-            className={cn(
-              "block h-auto w-full object-cover transition-opacity duration-200 motion-reduce:transition-none",
-              !masked && "group-hover:opacity-90",
-            )}
-          />
-        ) : (
-          <video
-            ref={videoRef}
-            src={item.src}
-            muted
-            loop
-            playsInline
-            preload="metadata"
-            className={cn(
-              "block h-auto w-full object-cover transition-opacity duration-200 motion-reduce:transition-none",
-              !masked && "group-hover:opacity-90",
-            )}
-          />
-        )}
-
-        {masked ? (
           <>
-            {/* Spotlight veil: opaque outside the cursor searchlight cone, transparent inside */}
-            <div
-              ref={spotlightVeilRef}
-              aria-hidden="true"
-              style={SPOTLIGHT_VEIL_STYLE}
-              className="pointer-events-none absolute inset-0 bg-muted ring-1 ring-inset ring-border/60"
-            />
-            {/* Resting full-seal veil: fades smoothly out on hover to illuminate the spotlight */}
-            <div
-              aria-hidden="true"
+            {/* Base image: crisp when unmasked; lush soft-focus color veil when masked */}
+            {/* biome-ignore lint/performance/noImgElement: supports dynamic scanned paths, IndexedDB blob URLs, and arbitrary external URLs. */}
+            <img
+              src={item.src}
+              alt={item.title}
+              width={item.width}
+              height={item.height}
+              loading="lazy"
+              decoding="async"
               className={cn(
-                "pointer-events-none absolute inset-0 bg-muted ring-1 ring-inset ring-border/60 transition-opacity duration-300 ease-out motion-reduce:transition-none",
-                hovered ? "opacity-0" : "opacity-100",
+                "block h-auto w-full object-cover transition-all duration-300 motion-reduce:transition-none",
+                masked ? "scale-105 blur-lg" : "group-hover:brightness-95",
               )}
             />
+
+            {masked ? (
+              <>
+                {/* Whisper-thin tint over Gaussian blur for a translucent, faintly-glimpsed veil */}
+                <div
+                  aria-hidden="true"
+                  className="pointer-events-none absolute inset-0 bg-background/15 ring-1 ring-inset ring-border/30"
+                />
+
+                {/* Sharp image revealed exclusively inside the cursor searchlight cone */}
+                <div
+                  ref={spotlightLayerRef}
+                  aria-hidden="true"
+                  style={IMAGE_REVEAL_STYLE}
+                  className={cn(
+                    "pointer-events-none absolute inset-0 transition-opacity duration-300 ease-out motion-reduce:transition-none",
+                    hovered ? "opacity-100" : "opacity-0",
+                  )}
+                >
+                  {/* biome-ignore lint/performance/noImgElement: shares cached bitmap with base image for spotlight reveal. */}
+                  <img
+                    src={item.src}
+                    alt=""
+                    width={item.width}
+                    height={item.height}
+                    loading="lazy"
+                    decoding="async"
+                    className="block h-full w-full object-cover"
+                  />
+                </div>
+              </>
+            ) : null}
           </>
-        ) : null}
+        ) : (
+          <>
+            <video
+              ref={videoRef}
+              src={item.src}
+              muted
+              loop
+              playsInline
+              preload="metadata"
+              className="block h-auto w-full object-cover"
+            />
+            {masked ? (
+              <>
+                <div
+                  ref={spotlightLayerRef}
+                  aria-hidden="true"
+                  style={VIDEO_VEIL_STYLE}
+                  className="pointer-events-none absolute inset-0 bg-background/20 backdrop-blur-lg ring-1 ring-inset ring-border/30"
+                />
+                <div
+                  aria-hidden="true"
+                  className={cn(
+                    "pointer-events-none absolute inset-0 bg-background/20 backdrop-blur-lg ring-1 ring-inset ring-border/30 transition-opacity duration-300 ease-out motion-reduce:transition-none",
+                    hovered ? "opacity-0" : "opacity-100",
+                  )}
+                />
+              </>
+            ) : null}
+          </>
+        )}
 
         {item.kind === "video" ? (
-          <span
-            className={cn(
-              "pointer-events-none absolute top-2 left-2 z-10 rounded-xs bg-background/80 px-1.5 py-0.5 text-xs font-medium text-foreground backdrop-blur-xs tabular-nums transition-opacity duration-200",
-              masked && !hovered ? "opacity-55" : "opacity-100",
-            )}
-          >
-            {durationLabel ? `视频 ${durationLabel}` : "视频"}
+          <span className="pointer-events-none absolute top-2.5 left-2.5 z-10 inline-flex items-center gap-1 rounded-full bg-background/80 px-2 py-0.5 text-xs font-medium text-foreground backdrop-blur-md tabular-nums">
+            <span>{durationLabel ? `视频 · ${durationLabel}` : "视频"}</span>
           </span>
         ) : null}
 
         {item.source !== "static" ? (
-          <span className="pointer-events-none absolute top-2 right-2 z-10 rounded-xs bg-background/80 px-1.5 py-0.5 text-xs text-muted-foreground backdrop-blur-xs">
+          <span className="pointer-events-none absolute top-2.5 right-2.5 z-10 rounded-full bg-background/80 px-2 py-0.5 text-xs text-muted-foreground backdrop-blur-md">
             {item.source === "local-file" ? "本地" : "外链"}
           </span>
         ) : null}
 
-        <figcaption className="pointer-events-none absolute right-2 bottom-2 left-2 z-10 flex items-center justify-between gap-2 opacity-0 transition-opacity duration-150 group-hover:opacity-100 group-focus-within:opacity-100">
-          <span className="max-w-full truncate rounded-xs bg-background/85 px-2 py-1 text-xs text-foreground backdrop-blur-sm">
+        <figcaption className="pointer-events-none absolute right-2.5 bottom-2.5 left-2.5 z-10 flex items-center justify-between gap-2 opacity-0 transition-opacity duration-200 group-hover:opacity-100 group-focus-within:opacity-100">
+          <span className="max-w-full truncate rounded-full bg-background/85 px-2.5 py-1 text-xs font-medium text-foreground shadow-xs backdrop-blur-md">
             {item.title}
           </span>
         </figcaption>
       </div>
 
       {isRemovable ? (
-        <div className="absolute right-2 bottom-2 z-20 opacity-0 transition-opacity duration-150 group-hover:opacity-100 group-focus-within:opacity-100">
+        <div className="absolute right-2.5 bottom-2.5 z-20 opacity-0 transition-opacity duration-200 group-hover:opacity-100 group-focus-within:opacity-100">
           <Button
             type="button"
             variant="ghost"
             size="icon"
             aria-label="移除本地媒体"
-            className="size-7 rounded-xs bg-background/85 text-foreground backdrop-blur-sm hover:bg-background hover:text-destructive"
+            className="size-7 rounded-full bg-background/85 text-foreground shadow-xs backdrop-blur-md hover:bg-background hover:text-destructive"
             onClick={(event) => {
               event.stopPropagation();
               onRemove?.(item.id);

@@ -11,24 +11,39 @@ import {
   DsIcon,
 } from "@landing-page/design-system";
 import { cn } from "@landing-page/utils";
+import { useEffect, useRef } from "react";
 import { formatDuration, formatFileSize } from "@/lib/gallery/media-utils";
 import type { GalleryLightboxViewProps } from "../_types";
 
 export function GalleryLightboxView({
   item,
+  items,
   currentIndex,
   totalCount,
   zoomed,
   onToggleZoom,
+  onSelectItem,
   onClose,
   onPrev,
   onNext,
   onRemove,
 }: GalleryLightboxViewProps) {
+  const activeThumbRef = useRef<HTMLDivElement | null>(null);
   const open = item !== null;
   const hasSiblings = totalCount > 1;
   const sizeText = item ? formatFileSize(item.sizeBytes) : null;
   const durationText = item ? formatDuration(item.duration) : null;
+
+  const activeItemId = item?.id ?? null;
+
+  useEffect(() => {
+    if (!activeItemId) return;
+    activeThumbRef.current?.scrollIntoView({
+      behavior: "smooth",
+      inline: "center",
+      block: "nearest",
+    });
+  }, [activeItemId]);
 
   const metaParts: string[] = [];
   if (item) {
@@ -49,7 +64,7 @@ export function GalleryLightboxView({
       }}
     >
       <DialogPortal>
-        <DialogOverlay className="z-110 bg-background/98" />
+        <DialogOverlay className="z-110 bg-background/96 backdrop-blur-2xl" />
         <DialogPopup className="fixed inset-0 z-110 flex flex-col outline-none">
           <DialogTitle className="sr-only">
             {item ? item.title : "媒体预览"}
@@ -62,20 +77,25 @@ export function GalleryLightboxView({
 
           {item ? (
             <>
-              <header className="flex shrink-0 items-center justify-between px-4 py-3 sm:px-8">
-                <span className="text-xs text-muted-foreground tabular-nums">
-                  {String(currentIndex + 1).padStart(2, "0")} /{" "}
-                  {String(totalCount).padStart(2, "0")}
-                </span>
+              <header className="flex shrink-0 items-center justify-between gap-4 px-4 py-3 sm:px-8">
+                <div className="flex min-w-0 items-center gap-3">
+                  <span className="shrink-0 text-xs text-muted-foreground tabular-nums">
+                    {String(currentIndex + 1).padStart(2, "0")} /{" "}
+                    {String(totalCount).padStart(2, "0")}
+                  </span>
+                  <span className="truncate text-xs text-muted-foreground">
+                    {metaParts.join(" · ")}
+                  </span>
+                </div>
 
-                <div className="flex items-center gap-1">
+                <div className="flex shrink-0 items-center gap-1">
                   {item.kind === "image" ? (
                     <Button
                       type="button"
                       variant="ghost"
                       size="sm"
                       onClick={onToggleZoom}
-                      className="rounded-md px-2.5 text-xs text-muted-foreground hover:text-foreground"
+                      className="rounded-full px-3 text-xs text-muted-foreground hover:text-foreground"
                     >
                       {zoomed ? "适应" : "1:1"}
                     </Button>
@@ -85,7 +105,7 @@ export function GalleryLightboxView({
                     variant="ghost"
                     size="icon"
                     asChild
-                    className="size-8 rounded-md text-muted-foreground hover:text-foreground"
+                    className="size-8 rounded-full text-muted-foreground hover:text-foreground"
                   >
                     <a
                       href={item.src}
@@ -103,7 +123,7 @@ export function GalleryLightboxView({
                       variant="ghost"
                       size="icon"
                       aria-label="移除本地媒体"
-                      className="size-8 rounded-md text-muted-foreground hover:text-destructive"
+                      className="size-8 rounded-full text-muted-foreground hover:text-destructive"
                       onClick={() => onRemove(item.id)}
                     >
                       <DsIcon name="trash-2" size="sm" />
@@ -115,7 +135,7 @@ export function GalleryLightboxView({
                     variant="ghost"
                     size="icon"
                     aria-label="关闭"
-                    className="size-8 rounded-md text-muted-foreground hover:text-foreground"
+                    className="size-8 rounded-full text-muted-foreground hover:text-foreground"
                     onClick={onClose}
                   >
                     <DsIcon name="x" size="md" />
@@ -131,7 +151,7 @@ export function GalleryLightboxView({
                     size="icon"
                     aria-label="上一项"
                     onClick={onPrev}
-                    className="fixed top-1/2 left-2 z-20 size-10 -translate-y-1/2 rounded-md text-muted-foreground hover:text-foreground sm:left-5"
+                    className="fixed top-1/2 left-2 z-20 size-10 -translate-y-1/2 rounded-full text-muted-foreground hover:text-foreground sm:left-5"
                   >
                     <DsIcon name="chevron-left" size="lg" />
                   </Button>
@@ -158,10 +178,10 @@ export function GalleryLightboxView({
                       src={item.src}
                       alt={item.title}
                       className={cn(
-                        "block transition-opacity duration-150",
+                        "block rounded-sm transition-opacity duration-150",
                         zoomed
                           ? "max-w-none"
-                          : "max-h-[calc(100dvh-7.5rem)] max-w-[calc(100vw-6rem)] object-contain",
+                          : "max-h-[calc(100dvh-10.5rem)] max-w-[calc(100vw-6rem)] object-contain",
                       )}
                     />
                   </div>
@@ -172,7 +192,7 @@ export function GalleryLightboxView({
                     controls
                     autoPlay
                     playsInline
-                    className="max-h-[calc(100dvh-7.5rem)] max-w-[calc(100vw-6rem)] bg-muted/40 outline-none"
+                    className="max-h-[calc(100dvh-10.5rem)] max-w-[calc(100vw-6rem)] rounded-sm bg-muted/40 outline-none"
                   />
                 )}
 
@@ -183,18 +203,63 @@ export function GalleryLightboxView({
                     size="icon"
                     aria-label="下一项"
                     onClick={onNext}
-                    className="fixed top-1/2 right-2 z-20 size-10 -translate-y-1/2 rounded-md text-muted-foreground hover:text-foreground sm:right-5"
+                    className="fixed top-1/2 right-2 z-20 size-10 -translate-y-1/2 rounded-full text-muted-foreground hover:text-foreground sm:right-5"
                   >
                     <DsIcon name="chevron-right" size="lg" />
                   </Button>
                 ) : null}
               </div>
 
-              <footer className="flex shrink-0 items-center justify-center px-4 py-3 text-center sm:px-8">
-                <p className="truncate text-xs text-muted-foreground tabular-nums">
-                  {metaParts.join(" · ")}
-                </p>
-              </footer>
+              {/* Interactive filmstrip thumbnail bar */}
+              {hasSiblings ? (
+                <footer className="flex shrink-0 justify-center px-4 py-3 sm:px-8">
+                  <div className="flex max-w-full items-center gap-1.5 overflow-x-auto px-2 py-1">
+                    {items.map((thumb) => {
+                      const isActive = thumb.id === item.id;
+                      return (
+                        <div
+                          key={thumb.id}
+                          ref={isActive ? activeThumbRef : undefined}
+                          role="button"
+                          tabIndex={0}
+                          aria-label={thumb.title}
+                          onClick={() => onSelectItem(thumb.id)}
+                          onKeyDown={(event) => {
+                            if (event.key === "Enter" || event.key === " ") {
+                              event.preventDefault();
+                              onSelectItem(thumb.id);
+                            }
+                          }}
+                          className={cn(
+                            "relative size-11 shrink-0 cursor-pointer overflow-hidden rounded-sm bg-muted transition-all duration-150 outline-none focus-visible:ring-2 focus-visible:ring-ring sm:size-12",
+                            isActive
+                              ? "ring-2 ring-foreground ring-offset-2 ring-offset-background opacity-100"
+                              : "opacity-45 hover:opacity-85",
+                          )}
+                        >
+                          {thumb.kind === "image" ? (
+                            // biome-ignore lint/performance/noImgElement: lightbox filmstrip thumbnail.
+                            <img
+                              src={thumb.src}
+                              alt=""
+                              loading="lazy"
+                              className="h-full w-full object-cover"
+                            />
+                          ) : (
+                            <video
+                              src={thumb.src}
+                              muted
+                              playsInline
+                              preload="metadata"
+                              className="h-full w-full object-cover"
+                            />
+                          )}
+                        </div>
+                      );
+                    })}
+                  </div>
+                </footer>
+              ) : null}
             </>
           ) : null}
         </DialogPopup>

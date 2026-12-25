@@ -26,4 +26,7 @@ export interface GalleryAlbumSummary {
   count: number;
   imageCount: number;
   videoCount: number;
+  coverSrc?: string;
+  coverKind?: GalleryMediaKind;
+  previewSrcs: string[];
 }
