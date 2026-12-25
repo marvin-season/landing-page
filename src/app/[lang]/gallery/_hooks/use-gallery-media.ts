@@ -14,6 +14,7 @@ import {
   formatAlbumLabel,
   getExtensionFromPath,
   getGalleryMediaViewKey,
+  sortGalleryItems,
 } from "@/lib/gallery/media-utils";
 import type { GalleryMediaItem, GalleryMediaKind } from "@/lib/gallery/types";
 import type {
@@ -244,12 +245,7 @@ export function useGalleryMedia(
       album: activeAlbum,
       typeFilter: "image",
     });
-    if (sortMode !== "popular") return filtered;
-    return [...filtered].sort((a, b) => {
-      const diff = (b.viewCount ?? 0) - (a.viewCount ?? 0);
-      if (diff !== 0) return diff;
-      return (b.lastViewedAt ?? "").localeCompare(a.lastViewedAt ?? "");
-    });
+    return sortGalleryItems(filtered, sortMode);
   }, [sourceScopedItems, activeAlbum, sortMode]);
 
   const activeIndex = useMemo(() => {

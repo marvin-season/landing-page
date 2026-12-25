@@ -2,6 +2,7 @@ import type {
   GalleryAlbumSummary,
   GalleryMediaItem,
   GalleryMediaKind,
+  GallerySortMode,
   GalleryTypeFilter,
 } from "./types";
 
@@ -168,6 +169,43 @@ export function filterGalleryItems(
       if (!haystack.includes(normalizedQuery)) return false;
     }
     return true;
+  });
+}
+
+export function getGalleryItemResolution(item: GalleryMediaItem): number {
+  if (
+    typeof item.width === "number" &&
+    typeof item.height === "number" &&
+    item.width > 0 &&
+    item.height > 0
+  ) {
+    return item.width * item.height;
+  }
+  return -1;
+}
+
+export function sortGalleryItems(
+  items: GalleryMediaItem[],
+  sortMode: GallerySortMode,
+): GalleryMediaItem[] {
+  if (sortMode === "default") return items;
+
+  if (sortMode === "popular") {
+    return [...items].sort((a, b) => {
+      const diff = (b.viewCount ?? 0) - (a.viewCount ?? 0);
+      if (diff !== 0) return diff;
+      return (b.lastViewedAt ?? "").localeCompare(a.lastViewedAt ?? "");
+    });
+  }
+
+  return [...items].sort((a, b) => {
+    const areaDiff = getGalleryItemResolution(b) - getGalleryItemResolution(a);
+    if (areaDiff !== 0) return areaDiff;
+    const edgeDiff =
+      Math.max(b.width ?? 0, b.height ?? 0) -
+      Math.max(a.width ?? 0, a.height ?? 0);
+    if (edgeDiff !== 0) return edgeDiff;
+    return (b.sizeBytes ?? -1) - (a.sizeBytes ?? -1);
   });
 }
 

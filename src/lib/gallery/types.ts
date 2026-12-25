@@ -8,6 +8,8 @@ export type GalleryMediaSource =
 
 export type GalleryTypeFilter = "all" | GalleryMediaKind;
 
+export type GallerySortMode = "default" | "popular" | "resolution";
+
 export interface GalleryMediaItem {
   id: string;
   title: string;

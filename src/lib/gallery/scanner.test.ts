@@ -10,6 +10,7 @@ import {
   filterGalleryItems,
   isValidExternalMediaUrl,
   parseImageDimensions,
+  sortGalleryItems,
 } from "./media-utils";
 import { scanGalleryDirectories } from "./scanner";
 
@@ -181,5 +182,72 @@ describe("media-utils", () => {
     assert.equal(cols[0][0].item.id, "1");
     assert.equal(cols[1][0].item.id, "2");
     assert.equal(cols[1][1].item.id, "3");
+  });
+
+  it("sorts gallery items by resolution descending with unknown dimensions last", () => {
+    const items = [
+      {
+        id: "unknown",
+        title: "unknown",
+        album: "x",
+        albumLabel: "x",
+        kind: "image" as const,
+        source: "static" as const,
+        src: "/images/x/unknown.webp",
+      },
+      {
+        id: "small",
+        title: "small",
+        album: "x",
+        albumLabel: "x",
+        kind: "image" as const,
+        source: "static" as const,
+        src: "/images/x/small.webp",
+        width: 800,
+        height: 600,
+      },
+      {
+        id: "4k",
+        title: "4k",
+        album: "x",
+        albumLabel: "x",
+        kind: "image" as const,
+        source: "static" as const,
+        src: "/images/x/4k.webp",
+        width: 3840,
+        height: 2160,
+      },
+      {
+        id: "hd-square",
+        title: "hd-square",
+        album: "x",
+        albumLabel: "x",
+        kind: "image" as const,
+        source: "static" as const,
+        src: "/images/x/hd-square.webp",
+        width: 1200,
+        height: 1200,
+      },
+      {
+        id: "hd-wide",
+        title: "hd-wide",
+        album: "x",
+        albumLabel: "x",
+        kind: "image" as const,
+        source: "static" as const,
+        src: "/images/x/hd-wide.webp",
+        width: 1600,
+        height: 900,
+      },
+    ];
+
+    assert.deepEqual(
+      sortGalleryItems(items, "resolution").map((item) => item.id),
+      ["4k", "hd-wide", "hd-square", "small", "unknown"],
+    );
+    assert.deepEqual(
+      sortGalleryItems(items, "default").map((item) => item.id),
+      ["unknown", "small", "4k", "hd-square", "hd-wide"],
+    );
   });
 });

@@ -1,10 +1,10 @@
 import type { ReactNode, RefObject } from "react";
 import type { MasonryEntry } from "@/lib/gallery/media-utils";
-import type { GalleryMediaItem } from "@/lib/gallery/types";
+import type { GalleryMediaItem, GallerySortMode } from "@/lib/gallery/types";
 
 export type GalleryDensity = "comfortable" | "compact";
 export type GallerySourceTab = "static" | "cloud" | "local";
-export type GallerySortMode = "default" | "popular";
+export type { GallerySortMode };
 
 export interface GallerySourceTabItem {
   id: GallerySourceTab;

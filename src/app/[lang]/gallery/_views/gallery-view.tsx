@@ -123,6 +123,22 @@ export function GalleryView({
             >
               按查看次数
             </Button>
+            <Button
+              type="button"
+              variant="text"
+              size="sm"
+              aria-label="按分辨率从大到小排序"
+              title="按分辨率从大到小排序"
+              onClick={() => onSortModeChange("resolution")}
+              className={cn(
+                "h-auto rounded-none px-0 py-0 text-xs transition-colors",
+                sortMode === "resolution"
+                  ? "font-medium text-foreground"
+                  : "font-normal text-muted-foreground hover:text-foreground",
+              )}
+            >
+              按分辨率
+            </Button>
           </div>
         </div>
       </header>
