@@ -23,12 +23,29 @@ import {
   CreationGrid,
 } from "./creation-card";
 import { CreationChoice } from "./creation-choice";
+import {
+  NovelConfirmProvider,
+  useNovelConfirm,
+} from "./novel/novel-confirm-dialog";
 
 export function CreationTemplatesLobby({
   templates,
 }: {
   templates: CreationTemplate[];
 }) {
+  return (
+    <NovelConfirmProvider>
+      <CreationTemplatesLobbyContent templates={templates} />
+    </NovelConfirmProvider>
+  );
+}
+
+function CreationTemplatesLobbyContent({
+  templates,
+}: {
+  templates: CreationTemplate[];
+}) {
+  const confirm = useNovelConfirm();
   const [editing, setEditing] = useState<CreateWorkDraft | null>(null);
   const [section, setSection] = useState<"preset" | "mine">("preset");
   const [error, setError] = useState("");
@@ -40,7 +57,15 @@ export function CreationTemplatesLobby({
   const myPresets = presets.data?.presets ?? [];
 
   async function removePreset(id: string) {
-    if (!window.confirm("删除这个预设？已有作品不受影响。")) return;
+    if (
+      !(await confirm({
+        title: "删除预设模板",
+        description: "删除这个预设？已有作品不受影响。",
+        confirmLabel: "删除预设",
+        destructive: true,
+      }))
+    )
+      return;
     setPending(true);
     setError("");
     try {

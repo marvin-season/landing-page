@@ -17,6 +17,8 @@ export type NovelHistoryWorkspace = {
   lineage: ChapterLineage[];
   error: string;
   stage: (source: Novel, plan: HistoryPlan, question: string) => Promise<void>;
+  restoreVersion?: (number: number) => Promise<void>;
+  restoreVersionDisabled?: boolean;
 };
 
 const ThinkingHistoryContext = createContext<{

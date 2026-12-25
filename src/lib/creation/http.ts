@@ -209,6 +209,7 @@ export function createCreationHandlers({
               title: z.string().trim().min(1).max(60),
             }),
             z.object({ action: z.literal("end") }),
+            z.object({ action: z.literal("reopen") }),
           ])
           .parse(await body(request));
         if (input.action === "configure")
@@ -226,6 +227,8 @@ export function createCreationHandlers({
           return json({
             room: view(await store.rename(ownerId, id, input.title)),
           });
+        if (input.action === "reopen")
+          return json({ room: view(await store.reopen(ownerId, id)) });
         return json({ room: view(await store.end(ownerId, id)) });
       }
       throw new CreationError("method_not_allowed", "不支持此操作", 405);

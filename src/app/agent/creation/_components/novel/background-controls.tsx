@@ -35,7 +35,6 @@ import {
 import { createPortal } from "react-dom";
 import { UnifiedMarkdown } from "@/components/ui/unified-markdown";
 import { downloadText } from "@/lib/creation/client";
-import { BookVersionsDialog } from "./book-versions-dialog";
 import {
   type ImportedNovel,
   maxNovelFileBytes,
@@ -83,17 +82,12 @@ export function NovelFileControls({
   onDownload,
   onDownloadWorkspace,
   onDownloadDrafts,
-  onSummarize,
   onFork,
   onOpenContext,
   onOpenSearch,
   onOpenStoryBible,
   onSaveToServer,
   onSyncFromServer,
-  onRestoreVersion,
-  restoreVersionDisabled,
-  onRestoreLocal,
-  canRestoreLocal,
   syncPrompt,
   serverSynced,
   generationAction,
@@ -117,26 +111,18 @@ export function NovelFileControls({
   onOpenStoryBible: () => void;
   onSaveToServer: () => Promise<void>;
   onSyncFromServer: () => Promise<void>;
-  onRestoreVersion: (number: number) => Promise<void>;
-  restoreVersionDisabled: boolean;
-  onRestoreLocal: () => Promise<string | null>;
-  canRestoreLocal: boolean;
   syncPrompt: NovelSyncDivergence | null;
   serverSynced: boolean;
   generationAction?: { label: string; onSelect: () => void };
-  onSummarize: () => void;
 }) {
   const router = useRouter();
-  const [versionsOpen, setVersionsOpen] = useState(false);
   const fileRef = useRef<HTMLInputElement>(null);
-  const workspaceFileRef = useRef<HTMLInputElement>(null);
   const openContextAfterMenuClose = useRef(false);
   const openSearchAfterMenuClose = useRef(false);
   const openStoryBibleAfterMenuClose = useRef(false);
   const [error, setError] = useState("");
   const [syncError, setSyncError] = useState("");
-  const [notice, setNotice] = useState("");
-  const [pending, setPending] = useState<"" | "save" | "load" | "restore">("");
+  const [pending, setPending] = useState<"" | "save" | "load">("");
   const [forking, setForking] = useState(false);
   const syncActions = useRef({ onSaveToServer, onSyncFromServer });
   useEffect(() => {
@@ -154,23 +140,15 @@ export function NovelFileControls({
     }
   }
   const run = useCallback(
-    (
-      kind: "save" | "load" | "restore",
-      action: () => Promise<string | null> | Promise<void>,
-    ) => {
+    (kind: "save" | "load", action: () => Promise<void>) => {
       setError("");
       setSyncError("");
-      setNotice("");
       setPending(kind);
       void action()
-        .then((next) => {
-          if (kind === "restore" && next) setNotice(next);
-        })
         .catch((error) => {
-          const message =
-            error instanceof Error ? error.message : "同步小说失败。";
-          if (kind === "restore") setError(message);
-          else setSyncError(message);
+          setSyncError(
+            error instanceof Error ? error.message : "同步小说失败。",
+          );
         })
         .finally(() => setPending(""));
     },
@@ -306,29 +284,13 @@ export function NovelFileControls({
                     </DropdownMenuItem>
                   ) : null}
                   <DropdownMenuItem
-                    disabled={disabled || importing || forking}
-                    onSelect={() => fileRef.current?.click()}
-                  >
-                    <DsIcon name="upload" size="md" />
-                    {importing ? "正在导入…" : "导入小说"}
-                  </DropdownMenuItem>
-                  <DropdownMenuItem
-                    disabled={
-                      disabled || importing || forking || Boolean(pending)
-                    }
-                    onSelect={() => void fork()}
-                  >
-                    <GitFork />
-                    {forking ? "正在复制…" : "复制整本小说"}
-                  </DropdownMenuItem>
-                  <DropdownMenuItem
                     disabled={disabled}
                     onSelect={() => {
                       openContextAfterMenuClose.current = true;
                     }}
                   >
                     <Minimize2 />
-                    上下文
+                    上下文与前情摘要
                   </DropdownMenuItem>
                   <DropdownMenuItem
                     disabled={!hasChapters}
@@ -352,6 +314,13 @@ export function NovelFileControls({
                 <DropdownMenuSeparator />
                 <DropdownMenuGroup>
                   <DropdownMenuItem
+                    disabled={disabled || importing || forking}
+                    onSelect={() => fileRef.current?.click()}
+                  >
+                    <DsIcon name="upload" size="md" />
+                    {importing ? "正在导入…" : "导入 (.txt / .md / .json)"}
+                  </DropdownMenuItem>
+                  <DropdownMenuItem
                     disabled={!hasChapters}
                     onSelect={onDownload}
                   >
@@ -362,13 +331,6 @@ export function NovelFileControls({
                     <Download />
                     导出工作区备份 (.json)
                   </DropdownMenuItem>
-                  <DropdownMenuItem
-                    disabled={disabled || importing || forking}
-                    onSelect={() => workspaceFileRef.current?.click()}
-                  >
-                    <DsIcon name="upload" size="md" />
-                    恢复工作区备份 (.json)
-                  </DropdownMenuItem>
                   {onDownloadDrafts ? (
                     <DropdownMenuItem onSelect={onDownloadDrafts}>
                       <DsIcon name="file-text" size="md" />
@@ -377,12 +339,12 @@ export function NovelFileControls({
                   ) : null}
                   <DropdownMenuItem
                     disabled={
-                      disabled || !canSummarize || !hasChapters || forking
+                      disabled || importing || forking || Boolean(pending)
                     }
-                    onSelect={onSummarize}
+                    onSelect={() => void fork()}
                   >
-                    <Download />
-                    总结并导出背景
+                    <GitFork />
+                    {forking ? "正在复制…" : "复制整本小说"}
                   </DropdownMenuItem>
                 </DropdownMenuGroup>
                 {isDevelopment && !serverSynced ? (
@@ -406,40 +368,15 @@ export function NovelFileControls({
                     </DropdownMenuGroup>
                   </>
                 ) : null}
-                <DropdownMenuItem onSelect={() => setVersionsOpen(true)}>
-                  <DsIcon name="history" size="md" />
-                  作品版本
-                </DropdownMenuItem>
-                {canRestoreLocal ? (
-                  <DropdownMenuGroup>
-                    <DropdownMenuItem
-                      disabled={disabled || forking || Boolean(pending)}
-                      onSelect={() => run("restore", onRestoreLocal)}
-                    >
-                      <DsIcon name="history" size="md" />
-                      {pending === "restore" ? "正在恢复…" : "恢复本地备份"}
-                    </DropdownMenuItem>
-                  </DropdownMenuGroup>
-                ) : null}
               </DropdownMenuContent>
             </DropdownMenu>,
             toolbar,
           )
         : null}
-      {versionsOpen && (
-        <BookVersionsDialog
-          roomKey={roomKey}
-          onClose={() => setVersionsOpen(false)}
-          onRestore={onRestoreVersion}
-          disabled={
-            restoreVersionDisabled || Boolean(pending) || forking || importing
-          }
-        />
-      )}
       <input
         ref={fileRef}
         type="file"
-        accept=".txt,.md,text/plain,text/markdown"
+        accept=".txt,.md,.json,text/plain,text/markdown,application/json"
         className="hidden"
         disabled={disabled || importing || forking}
         onChange={async (event) => {
@@ -449,36 +386,17 @@ export function NovelFileControls({
           setError("");
           onImportingChange(true);
           try {
-            if (file.size > maxNovelFileBytes)
-              throw new Error("小说文件不能超过 2 MB。");
-            await onImport(parseNovelFile(await file.text(), file.name));
+            if (/\.json$/i.test(file.name)) {
+              if (file.size > maxWorkspaceSnapshotBytes)
+                throw new Error("工作区备份文件不能超过 16 MB。");
+              await onImportWorkspace(parseNovelWorkspace(await file.text()));
+            } else {
+              if (file.size > maxNovelFileBytes)
+                throw new Error("小说文件不能超过 2 MB。");
+              await onImport(parseNovelFile(await file.text(), file.name));
+            }
           } catch (error) {
-            setError(error instanceof Error ? error.message : "小说导入失败。");
-          } finally {
-            onImportingChange(false);
-          }
-        }}
-      />
-      <input
-        ref={workspaceFileRef}
-        type="file"
-        accept=".json,application/json"
-        className="hidden"
-        disabled={disabled || importing || forking}
-        onChange={async (event) => {
-          const file = event.target.files?.[0];
-          event.target.value = "";
-          if (!file || disabled || importing || forking) return;
-          setError("");
-          onImportingChange(true);
-          try {
-            if (file.size > maxWorkspaceSnapshotBytes)
-              throw new Error("工作区备份文件不能超过 16 MB。");
-            await onImportWorkspace(parseNovelWorkspace(await file.text()));
-          } catch (error) {
-            setError(
-              error instanceof Error ? error.message : "工作区备份恢复失败。",
-            );
+            setError(error instanceof Error ? error.message : "导入失败。");
           } finally {
             onImportingChange(false);
           }
@@ -488,9 +406,6 @@ export function NovelFileControls({
         <Alert>
           <AlertDescription>{error}</AlertDescription>
         </Alert>
-      ) : null}
-      {notice ? (
-        <p className="text-sm text-muted-foreground">{notice}</p>
       ) : null}
     </>
   );

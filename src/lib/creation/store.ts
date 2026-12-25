@@ -197,6 +197,14 @@ export function createCreationStore(getClient: () => Client) {
         })
       ).room;
     },
+    async reopen(ownerId: string, id: string) {
+      return (
+        await change(ownerId, id, (room) => {
+          room.status = "active";
+          room.updatedAt = new Date().toISOString();
+        })
+      ).room;
+    },
     async remove(ownerId: string, id: string) {
       await change(ownerId, id, async (_room, tx) => {
         await tx.execute({

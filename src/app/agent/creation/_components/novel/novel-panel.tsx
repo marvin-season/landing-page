@@ -242,6 +242,20 @@ export function NovelPanel({
   }, []);
   const stageHistory = useRef(stageHistoryDraft);
   stageHistory.current = stageHistoryDraft;
+  const restoreVersionRef = useRef(writer.restoreBookVersion);
+  restoreVersionRef.current = writer.restoreBookVersion;
+  const restoreVersionDisabled =
+    !writer.ready ||
+    writer.busy ||
+    writer.saving ||
+    importing ||
+    readingDuringGeneration ||
+    Boolean(
+      writer.plotDraft ||
+        newChapterDraft ||
+        writer.rewriteReady ||
+        draftTexts.size,
+    );
   const historyWorkspace = useMemo(
     () => ({
       roomKey,
@@ -250,8 +264,16 @@ export function NovelPanel({
       error: writer.historyError,
       stage: (source: Novel, plan: HistoryPlan, question: string) =>
         stageHistory.current(source, plan, question),
+      restoreVersion: (number: number) => restoreVersionRef.current(number),
+      restoreVersionDisabled,
     }),
-    [novel, roomKey, writer.historyError, writer.lineage],
+    [
+      novel,
+      restoreVersionDisabled,
+      roomKey,
+      writer.historyError,
+      writer.lineage,
+    ],
   );
   usePublishThinkingHistory(historyWorkspace);
 
@@ -633,25 +655,12 @@ export function NovelPanel({
       !(await confirm({
         title: "从服务器同步",
         description:
-          "用服务器正文覆盖本地书名和章节。当前版本可从「文件 → 作品版本」恢复。文风和大纲会保留。",
+          "用服务器正文覆盖本地书名和章节。当前版本可从「历史与版本」恢复。文风和大纲会保留。",
         confirmLabel: "确认同步",
       }))
     )
       return;
     await writer.syncFromServer();
-  }
-  async function restoreLocalBackup() {
-    if (newChapterDraft) throw new Error("请先保存草稿。");
-    if (
-      !(await confirm({
-        title: "恢复本地备份",
-        description: "恢复上一份本地备份。当前内容会保存在作品版本中。",
-        confirmLabel: "确认恢复",
-      }))
-    )
-      return null;
-    await writer.restoreLocalBackup();
-    return "已恢复本地备份。";
   }
   if (!ready) {
     return loadFailed ? (
@@ -859,17 +868,9 @@ export function NovelPanel({
             onOpenStoryBible={() => setStoryBibleOpen(true)}
             onSaveToServer={saveToServer}
             onSyncFromServer={syncFromServer}
-            onRestoreVersion={writer.restoreBookVersion}
-            restoreVersionDisabled={
-              chapterActionsLocked ||
-              Boolean(newChapterDraft || writer.rewriteReady || draftTexts.size)
-            }
-            onRestoreLocal={restoreLocalBackup}
-            canRestoreLocal={writer.hasLocalBackup}
             syncPrompt={writer.syncPrompt}
             serverSynced={writer.serverSynced}
             generationAction={generationAction}
-            onSummarize={writer.generateBackground}
           />
           <NovelReadingStatus writer={writer} plotOpen={plotOpen} />
           {chapter || thinkingChapter || showingNewDraft ? (

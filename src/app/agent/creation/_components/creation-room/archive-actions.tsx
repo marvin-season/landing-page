@@ -1,9 +1,10 @@
 "use client";
 
 import { Button } from "@landing-page/design-system";
-import { Copy, Flag } from "lucide-react";
+import { Copy, Flag, RotateCcw } from "lucide-react";
 import { creationRequest } from "@/lib/creation/client";
 import type { CreationRoom } from "@/lib/creation/model";
+import { useNovelConfirm } from "../novel/novel-confirm-dialog";
 
 export function ArchiveActions({
   room,
@@ -20,6 +21,7 @@ export function ArchiveActions({
   onCopy: () => void;
   onEnded: (room: CreationRoom) => void;
 }) {
+  const confirm = useNovelConfirm();
   return (
     <div className="flex flex-wrap gap-2">
       <Button size="sm" variant="outline" onClick={onCopy}>
@@ -34,9 +36,12 @@ export function ArchiveActions({
           onClick={() =>
             void onPending(async () => {
               if (
-                !window.confirm(
-                  "结束此作品的 AI 创作？仍可手动编辑和导出。想继续使用 AI，可从文件菜单复制整本小说。",
-                )
+                !(await confirm({
+                  title: "标记为已完结",
+                  description:
+                    "标记为已完结后将暂停 AI 续写与润色（仍可手动编辑和导出，随时可重新开启 AI 创作）。",
+                  confirmLabel: "标记完结",
+                }))
               )
                 return;
               const data = await creationRequest<{ room: CreationRoom }>(
@@ -49,9 +54,28 @@ export function ArchiveActions({
           }
         >
           <Flag data-icon="inline-start" />
-          结束 AI 创作
+          标记为已完结
         </Button>
-      ) : null}
+      ) : (
+        <Button
+          size="sm"
+          variant="outline"
+          disabled={pending}
+          onClick={() =>
+            void onPending(async () => {
+              const data = await creationRequest<{ room: CreationRoom }>(
+                `rooms/${room.id}`,
+                "PATCH",
+                { action: "reopen" },
+              );
+              onEnded(data.room);
+            })
+          }
+        >
+          <RotateCcw data-icon="inline-start" />
+          重新开启 AI 创作
+        </Button>
+      )}
     </div>
   );
 }

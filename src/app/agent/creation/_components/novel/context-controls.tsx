@@ -18,11 +18,12 @@ import {
   Input,
   Progress,
 } from "@landing-page/design-system";
-import { Minimize2, Square } from "lucide-react";
+import { Download, Minimize2, Square } from "lucide-react";
 import { useId, useMemo, useState } from "react";
 import { UnifiedMarkdown } from "@/components/ui/unified-markdown";
 import type { CreationRoom } from "@/lib/creation/model";
 import { FieldGroup, TextField } from "../fields";
+import { downloadBackground } from "./background-controls";
 import {
   defaultCompressionRate,
   maxCompressionPromptLength,
@@ -32,7 +33,7 @@ import {
   novelRequestBudget,
   novelRequestBytes,
 } from "./context-compression";
-import { chapterPrompt, novelCheckpointCount } from "./model";
+import { chapterPrompt, createBackground, novelCheckpointCount } from "./model";
 import { localActionHint, NovelActionButton } from "./novel-action-tooltip";
 import { NovelWaitingDots } from "./novel-waiting-dots";
 import type { useNovel } from "./use-novel";
@@ -55,6 +56,7 @@ export function ContextControls({
     | "compressing"
     | "compressionText"
     | "compressContext"
+    | "generateBackground"
     | "stop"
     | "checkpointCandidate"
     | "applyCheckpoint"
@@ -185,54 +187,89 @@ export function ContextControls({
             </Alert>
           ) : null}
         </div>
-        <DialogFooter className="shrink-0 border-t border-border sm:flex-row sm:justify-end">
-          {writer.compressing ? (
+        <DialogFooter className="shrink-0 border-t border-border sm:flex-row sm:items-center sm:justify-between">
+          {!writer.compressing && !writer.checkpointCandidate ? (
             <NovelActionButton
-              hint={localActionHint("停止当前压缩，不保存未完成的摘要。")}
-              variant="outline"
-              onClick={writer.stop}
-            >
-              <Square data-icon="inline-start" />
-              停止压缩
-            </NovelActionButton>
-          ) : writer.checkpointCandidate ? (
-            <>
-              <NovelActionButton
-                hint={localActionHint("放弃新摘要。")}
-                variant="ghost"
-                disabled={writer.saving}
-                onClick={writer.discardCheckpoint}
-              >
-                放弃摘要
-              </NovelActionButton>
-              <NovelActionButton
-                hint={localActionHint("采用新摘要供后续续写使用。")}
-                disabled={writer.saving}
-                onClick={() => void writer.applyCheckpoint()}
-              >
-                应用摘要
-              </NovelActionButton>
-            </>
-          ) : (
-            <NovelActionButton
-              hint={{
-                action: "分批生成供续写使用的剧情摘要，保留章节原文。",
-                context:
-                  "完整世界设定、书名、已有摘要或导入背景、本批正文、摘要目标字数和压缩提示词。",
-              }}
-              variant="outline"
-              disabled={!canCompress || pending}
+              hint={
+                summary && archivedCount === chapterCount
+                  ? localActionHint(
+                      "现有摘要已覆盖全书，直接导出为新书前情 TXT（不消耗模型）。",
+                    )
+                  : {
+                      action: "总结已完成章节并导出为新书的前情背景文件。",
+                      context:
+                        "完整世界设定、书名和已完成章节（已有摘要覆盖的前文用摘要替代）。",
+                    }
+              }
+              variant="ghost"
+              size="sm"
+              disabled={!canCompress || pending || !novel.title.trim()}
               onClick={() => {
-                writer.compressContext({
-                  rate,
-                  instructions: compressionPrompt,
-                });
+                if (summary && archivedCount === chapterCount) {
+                  downloadBackground(createBackground(config, novel, summary));
+                  return;
+                }
+                onOpenChange(false);
+                writer.generateBackground();
               }}
             >
-              <Minimize2 data-icon="inline-start" />
-              压缩上下文
+              <Download data-icon="inline-start" />
+              {summary && archivedCount === chapterCount
+                ? "直接导出为新书前情"
+                : "总结并导出新书前情"}
             </NovelActionButton>
+          ) : (
+            <span />
           )}
+          <div className="flex items-center gap-2">
+            {writer.compressing ? (
+              <NovelActionButton
+                hint={localActionHint("停止当前压缩，不保存未完成的摘要。")}
+                variant="outline"
+                onClick={writer.stop}
+              >
+                <Square data-icon="inline-start" />
+                停止压缩
+              </NovelActionButton>
+            ) : writer.checkpointCandidate ? (
+              <>
+                <NovelActionButton
+                  hint={localActionHint("放弃新摘要。")}
+                  variant="ghost"
+                  disabled={writer.saving}
+                  onClick={writer.discardCheckpoint}
+                >
+                  放弃摘要
+                </NovelActionButton>
+                <NovelActionButton
+                  hint={localActionHint("采用新摘要供后续续写使用。")}
+                  disabled={writer.saving}
+                  onClick={() => void writer.applyCheckpoint()}
+                >
+                  应用摘要
+                </NovelActionButton>
+              </>
+            ) : (
+              <NovelActionButton
+                hint={{
+                  action: "分批生成供续写使用的剧情摘要，保留章节原文。",
+                  context:
+                    "完整世界设定、书名、已有摘要或导入背景、本批正文、摘要目标字数和压缩提示词。",
+                }}
+                variant="outline"
+                disabled={!canCompress || pending}
+                onClick={() => {
+                  writer.compressContext({
+                    rate,
+                    instructions: compressionPrompt,
+                  });
+                }}
+              >
+                <Minimize2 data-icon="inline-start" />
+                压缩上下文
+              </NovelActionButton>
+            )}
+          </div>
         </DialogFooter>
       </DialogContent>
     </Dialog>
