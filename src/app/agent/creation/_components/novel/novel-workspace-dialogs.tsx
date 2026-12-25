@@ -2,8 +2,9 @@
 
 import type { RefObject } from "react";
 import type { CreationRoom } from "@/lib/creation/model";
+import { ChapterReviewDialog } from "./chapter-review-dialog";
 import { ContextControls } from "./context-controls";
-import type { Novel, PlannedChapter } from "./model";
+import type { Chapter, Novel, PlannedChapter } from "./model";
 import { NovelOutlineDialog } from "./novel-outline-dialog";
 import { NovelSearchDialog } from "./novel-search-dialog";
 import { StoryBibleSyncDialog } from "./story-bible-sync-dialog";
@@ -24,6 +25,11 @@ export function NovelWorkspaceDialogs({
   onSearchOpenChange,
   outlineOpen,
   onOutlineOpenChange,
+  reviewOpen,
+  onReviewOpenChange,
+  reviewChapter,
+  reviewChapterIndex,
+  onApplyReviewSuggestion,
   storyBibleOpen,
   onStoryBibleOpenChange,
   onSelectChapter,
@@ -44,6 +50,11 @@ export function NovelWorkspaceDialogs({
   onSearchOpenChange: (open: boolean) => void;
   outlineOpen: boolean;
   onOutlineOpenChange: (open: boolean) => void;
+  reviewOpen: boolean;
+  onReviewOpenChange: (open: boolean) => void;
+  reviewChapter: Chapter | undefined;
+  reviewChapterIndex: number;
+  onApplyReviewSuggestion: (chapter: Chapter, suggestion: string) => void;
   storyBibleOpen: boolean;
   onStoryBibleOpenChange: (open: boolean) => void;
   onSelectChapter: (chapterId: string) => void;
@@ -107,6 +118,16 @@ export function NovelWorkspaceDialogs({
           )
         }
         onUsePlanForNext={onUsePlanForNext}
+      />
+      <ChapterReviewDialog
+        open={reviewOpen}
+        onOpenChange={onReviewOpenChange}
+        room={room}
+        novel={novel}
+        chapter={reviewChapter}
+        chapterIndex={reviewChapterIndex}
+        disabled={chapterActionsLocked || ended}
+        onApplySuggestion={onApplyReviewSuggestion}
       />
       <StoryBibleSyncDialog
         open={storyBibleOpen}

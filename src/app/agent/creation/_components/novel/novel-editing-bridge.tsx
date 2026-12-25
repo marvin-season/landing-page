@@ -9,7 +9,12 @@ import {
   type ChapterGenerationOptions,
 } from "./chapter-generation-form";
 import type { ChapterTextRange } from "./chapter-text";
+import {
+  exportNovelEpubBlob,
+  exportNovelMarkdown,
+} from "./export-novel-formats";
 import { type Chapter, exportNovel, type Novel, replaceChapter } from "./model";
+import { exportNovelWorkspace } from "./novel-workspace-snapshot";
 import type { useNovel } from "./use-novel";
 
 export type EditingChapterState = {
@@ -28,6 +33,30 @@ export function downloadNovelTxt(novel: Novel) {
     `${novel.title.replace(/[\\/:*?"<>|]/g, "_") || "小说"}.txt`,
     exportNovel(novel),
     "text/plain;charset=utf-8",
+  );
+}
+
+export function downloadNovelMarkdown(novel: Novel) {
+  downloadText(
+    `${novel.title.replace(/[\\/:*?"<>|]/g, "_") || "小说"}.md`,
+    exportNovelMarkdown(novel),
+    "text/markdown;charset=utf-8",
+  );
+}
+
+export function downloadNovelEpub(novel: Novel) {
+  downloadText(
+    `${novel.title.replace(/[\\/:*?"<>|]/g, "_") || "小说"}.epub`,
+    exportNovelEpubBlob(novel),
+    "application/epub+zip",
+  );
+}
+
+export function downloadNovelWorkspace(novel: Novel) {
+  downloadText(
+    `${novel.title.replace(/[\\/:*?"<>|]/g, "_") || "小说工作区"}.novel.json`,
+    exportNovelWorkspace(novel),
+    "application/json;charset=utf-8",
   );
 }
 

@@ -15,6 +15,7 @@ import {
   Ellipsis,
   ListOrdered,
   PenLine,
+  Sparkles,
   Square,
   Type,
 } from "lucide-react";
@@ -56,6 +57,7 @@ export function ChapterReadingToolbar({
   onStop,
   onEditChapter,
   onOpenPlot,
+  onOpenReview,
   onDeleteChapter,
 }: {
   chapter: Chapter | undefined;
@@ -78,9 +80,11 @@ export function ChapterReadingToolbar({
   onStop: () => void;
   onEditChapter: (chapter: Chapter) => void;
   onOpenPlot: () => void;
+  onOpenReview: () => void;
   onDeleteChapter: () => void;
 }) {
   const openPlotAfterMenuClose = useRef(false);
+  const openReviewAfterMenuClose = useRef(false);
   const progressPercent =
     chapterEntries.length > 0 && readingIndex >= 0
       ? Math.round(((readingIndex + 1) / chapterEntries.length) * 100)
@@ -317,13 +321,29 @@ export function ChapterReadingToolbar({
                   align="end"
                   className="min-w-44"
                   onCloseAutoFocus={(event) => {
-                    if (!openPlotAfterMenuClose.current) return;
-                    openPlotAfterMenuClose.current = false;
-                    event.preventDefault();
-                    onOpenPlot();
+                    if (openPlotAfterMenuClose.current) {
+                      openPlotAfterMenuClose.current = false;
+                      event.preventDefault();
+                      onOpenPlot();
+                      return;
+                    }
+                    if (openReviewAfterMenuClose.current) {
+                      openReviewAfterMenuClose.current = false;
+                      event.preventDefault();
+                      onOpenReview();
+                    }
                   }}
                 >
                   <DropdownMenuGroup>
+                    <DropdownMenuItem
+                      disabled={plotLocked}
+                      onSelect={() => {
+                        openReviewAfterMenuClose.current = true;
+                      }}
+                    >
+                      <Sparkles />
+                      本章审稿体检
+                    </DropdownMenuItem>
                     <DropdownMenuItem
                       disabled={plotLocked}
                       onSelect={() => {

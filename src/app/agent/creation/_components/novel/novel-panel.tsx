@@ -9,7 +9,6 @@ import {
   useState,
 } from "react";
 import { useUnsavedNavigation } from "@/app/agent/_components/use-unsaved-navigation";
-import { downloadText } from "@/lib/creation/client";
 import type { CreationRoom } from "@/lib/creation/model";
 import { CreationRoomSkeleton } from "../creation-room-skeleton";
 import { ComposerDock, FloatingComposer } from "../floating-composer";
@@ -44,7 +43,10 @@ import { NewChapterDraftActions } from "./new-chapter-draft-actions";
 import { useNovelConfirm } from "./novel-confirm-dialog";
 import {
   downloadNovelDraftsTxt,
+  downloadNovelEpub,
+  downloadNovelMarkdown,
   downloadNovelTxt,
+  downloadNovelWorkspace,
   type EditingChapterState,
   NovelEditingBridge,
 } from "./novel-editing-bridge";
@@ -55,7 +57,6 @@ import { NovelComposerThinking } from "./novel-tool-trace";
 import { useNovelTypography } from "./novel-typography";
 import { NovelChapterWait } from "./novel-waiting-dots";
 import { NovelWorkspaceDialogs } from "./novel-workspace-dialogs";
-import { exportNovelWorkspace } from "./novel-workspace-snapshot";
 import type { PlotMode, PlotSelection } from "./plot-edit";
 import { PlotSheet } from "./plot-sheet";
 import { readReadingChapterId, writeReadingChapterId } from "./reading-chapter";
@@ -142,6 +143,7 @@ export function NovelPanel({
   const [contextOpen, setContextOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
   const [outlineOpen, setOutlineOpen] = useState(false);
+  const [reviewOpen, setReviewOpen] = useState(false);
   const [storyBibleOpen, setStoryBibleOpen] = useState(false);
   const fileMenuTrigger = useRef<HTMLButtonElement>(null);
   const [composerRequest, setComposerRequest] = useState(0);
@@ -599,7 +601,7 @@ export function NovelPanel({
     if (
       !(await confirm({
         title: "删除章节",
-        description: `删除“${chapter.title}”？删除前的正文可从「文件 → 作品版本」找回。`,
+        description: `删除“${chapter.title}”？删除前的正文可从「历史与版本」找回。`,
         confirmLabel: "删除章节",
         destructive: true,
       }))
@@ -617,17 +619,10 @@ export function NovelPanel({
     )
       setSelected(next.chapters[Math.max(0, index - 1)]?.id ?? null);
   }
-  function download() {
-    downloadNovelTxt(novel);
-  }
-  function downloadWorkspace() {
-    const safeTitle = novel.title.replace(/[\\/:*?"<>|]/g, "_") || "小说工作区";
-    downloadText(
-      `${safeTitle}.novel.json`,
-      exportNovelWorkspace(novel),
-      "application/json;charset=utf-8",
-    );
-  }
+  const download = () => downloadNovelTxt(novel);
+  const downloadMarkdown = () => downloadNovelMarkdown(novel);
+  const downloadEpub = () => downloadNovelEpub(novel);
+  const downloadWorkspace = () => downloadNovelWorkspace(novel);
   function downloadDrafts() {
     downloadNovelDraftsTxt({
       novel,
@@ -786,6 +781,17 @@ export function NovelPanel({
             onSearchOpenChange={setSearchOpen}
             outlineOpen={outlineOpen}
             onOutlineOpenChange={setOutlineOpen}
+            reviewOpen={reviewOpen}
+            onReviewOpenChange={setReviewOpen}
+            reviewChapter={chapter}
+            reviewChapterIndex={chapterIndex}
+            onApplyReviewSuggestion={(targetChapter, suggestion) => {
+              readingScroll.current = readingPanel.current?.scrollTop ?? 0;
+              writer.discardRewrite();
+              setRewriteRequirements(suggestion);
+              setEditingChapter({ chapter: targetChapter, mode: "manual" });
+              setPolishComposerRequest((count) => count + 1);
+            }}
             storyBibleOpen={storyBibleOpen}
             onStoryBibleOpenChange={setStoryBibleOpen}
             onSelectChapter={goToChapter}
@@ -846,6 +852,8 @@ export function NovelPanel({
               setSelected(restoredNovel.chapters[0]?.id ?? null);
             }}
             onDownload={download}
+            onDownloadMarkdown={downloadMarkdown}
+            onDownloadEpub={downloadEpub}
             onDownloadWorkspace={downloadWorkspace}
             onDownloadDrafts={
               draftTexts.size || newChapterDraft || writer.conflictedPlot
@@ -901,6 +909,7 @@ export function NovelPanel({
                   if (!plotPending) writer.discardRewrite();
                   setPlotOpen(true);
                 }}
+                onOpenReview={() => setReviewOpen(true)}
                 onDeleteChapter={() => void deleteChapter()}
               />
               {thinkingChapter && showingThinkingChapter ? (

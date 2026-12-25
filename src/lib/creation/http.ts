@@ -12,6 +12,10 @@ import {
 } from "./extract-creation-template";
 import { CreationError, type CreationRoom, idSchema } from "./model";
 import {
+  chapterReviewInputSchema,
+  reviewNovelChapter,
+} from "./novel-chapter-review";
+import {
   generatePlannedOutline,
   planOutlineInputSchema,
 } from "./novel-outline-planner";
@@ -218,6 +222,25 @@ export function createCreationHandlers({
           request.signal,
         );
         return json({ chapters });
+      }
+      if (request.method === "POST" && action === "review-chapter") {
+        const room = await store.get(ownerId, id);
+        if (room.kind !== "novel")
+          throw new CreationError(
+            "wrong_world_kind",
+            "请在小说存档中使用审稿体检",
+            409,
+          );
+        if (room.status === "ended")
+          throw new CreationError("ended", "小说已结束", 409);
+        const input = chapterReviewInputSchema.parse(await body(request));
+        const report = await reviewNovelChapter(
+          room.config,
+          input,
+          complete,
+          request.signal,
+        );
+        return json({ report });
       }
       if (request.method === "PATCH" && !action) {
         const input = z

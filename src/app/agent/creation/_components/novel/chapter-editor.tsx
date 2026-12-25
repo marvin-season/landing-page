@@ -1,6 +1,6 @@
 "use client";
 
-import { Textarea } from "@landing-page/design-system";
+import { Button, Textarea } from "@landing-page/design-system";
 import { cn } from "@landing-page/utils";
 import {
   type ReactNode,
@@ -118,6 +118,8 @@ export function ChapterEditor({
   const [draft, setDraft] = useState(() =>
     initialText === undefined ? base : { ...base, text: initialText },
   );
+  // 本轮 AI 续写或润色的多版本候稿（最多保留 3 份，切换对比不丢上一稿）。
+  const [candidates, setCandidates] = useState<string[]>([]);
   const [useGeneratedText, setUseGeneratedText] = useState(
     initialText === undefined,
   );
@@ -410,6 +412,15 @@ export function ChapterEditor({
     closeRewrite();
   }
 
+  function stashCandidate(text: string) {
+    const trimmed = text.trim();
+    if (!trimmed) return;
+    setCandidates((current) => {
+      if (current.includes(text)) return current;
+      return [...current.slice(-2), text];
+    });
+  }
+
   function submitPolish() {
     if (
       (generation && !isRewrite) ||
@@ -432,6 +443,7 @@ export function ChapterEditor({
       return;
     const sourceDraftText =
       !isRewrite && draft.text !== base.text ? draft.text : undefined;
+    if (isRewrite && draftText.trim()) stashCandidate(draftText);
     if (
       !onBeginChapterRewrite(
         range,
@@ -627,6 +639,36 @@ export function ChapterEditor({
         ) : (
           <div className="mx-auto flex min-h-0 w-full flex-1 flex-col px-5 py-4 sm:px-8">
             <section className="mx-auto flex min-h-0 min-w-0 w-full max-w-3xl xl:max-w-4xl flex-1 flex-col gap-2 rounded-(--board-paper-radius) border border-(--board-line) bg-card p-1 shadow-(--board-paper-shadow) sm:p-4">
+              {candidates.length > 0 && !editorBusy ? (
+                <div className="flex flex-wrap items-center gap-1.5 border-b border-dashed border-(--board-line) px-2 pb-2 text-xs">
+                  <span className="text-muted-foreground">本轮候稿：</span>
+                  {candidates.map((candidate, index) => {
+                    const active = draftText === candidate;
+                    return (
+                      <Button
+                        key={`cand-${index}-${candidate.length}`}
+                        type="button"
+                        size="sm"
+                        variant={active ? "soft" : "ghost"}
+                        className="h-6 px-2 text-xs tabular-nums"
+                        onClick={() => {
+                          stashCandidate(draftText);
+                          setUseGeneratedText(false);
+                          if (isNewChapter) writer.backupDraftText(candidate);
+                          setDraft({ ...draft, text: candidate });
+                        }}
+                      >
+                        候稿 {index + 1}（{candidate.length}字）
+                      </Button>
+                    );
+                  })}
+                  {!candidates.includes(draftText) && draftText.trim() ? (
+                    <span className="rounded-md bg-(--board-selected) px-2 py-0.5 text-xs font-medium text-(--board-ink) tabular-nums">
+                      当前稿（{draftText.length}字）
+                    </span>
+                  ) : null}
+                </div>
+              ) : null}
               <div
                 className={cn(
                   "relative flex min-h-48 flex-1 overflow-clip",
@@ -806,11 +848,12 @@ export function ChapterEditor({
                               !(await confirm({
                                 title: "重新生成草稿",
                                 description:
-                                  "重新生成会替换当前草稿，确定继续吗？",
+                                  "重新生成后会保留当前稿在「本轮候稿」中供切换对比，确定继续吗？",
                                 confirmLabel: "重新生成",
                               }))
                             )
                               return;
+                            if (draftText.trim()) stashCandidate(draftText);
                             if (generation.onGenerate()) {
                               generatedScrollTop.current = null;
                               resetReveal();

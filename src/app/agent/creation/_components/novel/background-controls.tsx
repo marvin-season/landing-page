@@ -80,6 +80,8 @@ export function NovelFileControls({
   onImport,
   onImportWorkspace,
   onDownload,
+  onDownloadMarkdown,
+  onDownloadEpub,
   onDownloadWorkspace,
   onDownloadDrafts,
   onFork,
@@ -103,6 +105,8 @@ export function NovelFileControls({
   onImport: (novel: ImportedNovel) => Promise<void>;
   onImportWorkspace: (novel: Novel) => Promise<void>;
   onDownload: () => void;
+  onDownloadMarkdown: () => void;
+  onDownloadEpub: () => void;
   onDownloadWorkspace: () => void;
   onDownloadDrafts?: () => void;
   onFork: () => Promise<string>;
@@ -326,6 +330,20 @@ export function NovelFileControls({
                   >
                     <DsIcon name="file-text" size="md" />
                     导出整本 TXT
+                  </DropdownMenuItem>
+                  <DropdownMenuItem
+                    disabled={!hasChapters}
+                    onSelect={onDownloadMarkdown}
+                  >
+                    <DsIcon name="file-text" size="md" />
+                    导出 Markdown (.md)
+                  </DropdownMenuItem>
+                  <DropdownMenuItem
+                    disabled={!hasChapters}
+                    onSelect={onDownloadEpub}
+                  >
+                    <DsIcon name="book-open" size="md" />
+                    导出电子书 (.epub)
                   </DropdownMenuItem>
                   <DropdownMenuItem onSelect={onDownloadWorkspace}>
                     <Download />
