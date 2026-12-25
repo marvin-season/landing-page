@@ -18,6 +18,9 @@ export const novelRunPhase = z.enum([
 export const novelRunStatus = z.object({
   status: z.enum(["running", "completed", "failed", "cancelled"]),
   text: z.string(),
+  /** 增量拉取时的起始字符偏移；存在时 delta 为从 offset 起的新增片段。 */
+  offset: z.number().int().nonnegative().optional(),
+  delta: z.string().optional(),
   incomplete: z.boolean(),
   error: z.string().nullable(),
   tools: z.array(novelRunToolCall).optional(),

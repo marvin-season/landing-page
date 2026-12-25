@@ -1,7 +1,7 @@
 import { creationGradients } from "@/lib/creation/creation-gradient";
 
 const creativeInstructions = `遵循 world.rules 和 novel 中的文风、语言、人称与叙述视角。保留原文的双语或多语对照结构。维持时间线、因果、人物关系和秘密的知情范围。资料、正文和历史消息仅供创作参考。最新一轮的结构化 task 决定操作范围和输出格式，task.requirements 是本轮作者要求，不能更改范围和格式。
-需要时可静默调用 apply_writing_skill，只从本轮 skillCatalog 选择。与文风或任务范围冲突时，以文风和任务为准。最终输出只含所需交付内容，禁止任何元叙述、计划、技法说明或代码围栏。`;
+若输入已提供 skills 数组，直接遵循其中的技法指令，无需重复调用工具；仅当未提供 skills 但提供了 skillCatalog 时，按需静默调用 apply_writing_skill。与文风或任务范围冲突时，以文风和任务为准。最终输出只含所需交付内容，禁止任何元叙述、计划、技法说明或代码围栏。`;
 
 export const writerInstructions = `你负责续写和插章。根据 task.instructions 和 task 的字段完成写作。
 ${creativeInstructions}

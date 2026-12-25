@@ -6,7 +6,6 @@ import {
   type ReactNode,
   useCallback,
   useEffect,
-  useEffectEvent,
   useLayoutEffect,
   useRef,
   useState,
@@ -28,9 +27,12 @@ import {
   textareaSelectionRange,
 } from "./chapter-text";
 import { type Chapter, maxChapterLength } from "./model";
+import { useNovelConfirm } from "./novel-confirm-dialog";
 import { NovelComposerThinking } from "./novel-tool-trace";
+import { useCaretHighlight } from "./use-caret-highlight";
 import { useChapterEditorDraft } from "./use-chapter-editor-draft";
 import type { useNovel } from "./use-novel";
+import { useTextReveal } from "./use-text-reveal";
 
 export function ChapterEditor({
   roomKey,
@@ -65,12 +67,14 @@ export function ChapterEditor({
     | {
         kind: "chapter";
         onGenerate: () => boolean;
+        onResume?: (existingText: string) => boolean;
         renderForm: (props: {
           disabled: boolean;
           onGenerate: () => void;
+          onResume?: () => void;
         }) => ReactNode;
       }
-    | { kind: "rewrite"; range?: ChapterTextRange };
+    | { kind: "rewrite"; range?: ChapterTextRange; baseText?: string };
   writer: Pick<
     ReturnType<typeof useNovel>,
     | "busy"
@@ -104,15 +108,16 @@ export function ChapterEditor({
   onBeginChapterRewrite: (
     range?: ChapterTextRange,
     draftText?: string,
+    sourceDraftText?: string,
   ) => boolean;
 }) {
+  const confirm = useNovelConfirm();
   const [draft, setDraft] = useState(() =>
     initialText === undefined ? base : { ...base, text: initialText },
   );
   const [useGeneratedText, setUseGeneratedText] = useState(
     initialText === undefined,
   );
-  const [revealedLength, setRevealedLength] = useState(0);
   const [saving, setSaving] = useState(false);
   const [saveFailed, setSaveFailed] = useState(false);
   const [draftConflict, setDraftConflict] = useState(false);
@@ -128,14 +133,15 @@ export function ChapterEditor({
   const focusedNewChapter = useRef(false);
   const generatedScrollTop = useRef<number | null>(null);
   const mirror = useRef<HTMLDivElement>(null);
-  const caretMirror = useRef<HTMLDivElement>(null);
-  const caretBar = useRef<HTMLDivElement>(null);
-  const caretLineTop = useRef(0);
   const pendingSelection = useRef<ReturnType<typeof setTimeout>>(undefined);
   const pendingCaret = useRef<number | null>(null);
   const generatingDraft = Boolean(generation);
   const isRewrite = generation?.kind === "rewrite";
   const rewriteRange = isRewrite ? generation.range : undefined;
+  const rewriteSourceText =
+    isRewrite && generation.baseText !== undefined
+      ? generation.baseText
+      : base.text;
   const isNewChapter = !chapters.some((chapter) => chapter.id === base.id);
   const waitingForRewrite =
     isRewrite && useGeneratedText && !writer.preview.trim();
@@ -143,7 +149,7 @@ export function ChapterEditor({
   const showingPreview =
     generatingDraft && useGeneratedText && !waitingForRewrite;
   const draftText = showingPreview
-    ? replaceTextRange(base.text, writer.preview, rewriteRange)
+    ? replaceTextRange(rewriteSourceText, writer.preview, rewriteRange)
     : draft.text;
   const draftStatus = useChapterEditorDraft(
     roomKey,
@@ -162,31 +168,16 @@ export function ChapterEditor({
   const draftWriting = draftStatus === "saving";
   const draftWriteFailed = draftStatus === "write-error";
   const currentDraft = generation ? { ...base, text: draftText } : draft;
-  const revealGeneratedText = showingPreview && !writer.generationStopped;
-  const textToReveal = showingPreview ? writer.preview : draftText;
-  const newTextLength = textToReveal.length - revealedLength;
-  const frameLength =
-    isRewrite && revealGeneratedText
-      ? Math.min(textToReveal.length, Math.max(1, revealedLength))
-      : revealGeneratedText
-        ? Math.min(
-            textToReveal.length,
-            revealedLength + Math.max(24, Math.ceil(newTextLength / 8)),
-          )
-        : textToReveal.length;
-  const visibleLength =
-    frameLength < textToReveal.length &&
-    (textToReveal.codePointAt(frameLength - 1) ?? 0) > 0xffff
-      ? frameLength + 1
-      : frameLength;
-  const revealPending = visibleLength < textToReveal.length;
-  const visibleText = revealPending
-    ? replaceTextRange(
-        base.text,
-        textToReveal.slice(0, visibleLength),
-        rewriteRange,
-      )
-    : draftText;
+  const { visibleLength, visibleText, revealPending, resetReveal } =
+    useTextReveal({
+      baseText: rewriteSourceText,
+      draftText,
+      preview: writer.preview,
+      showingPreview,
+      isRewrite,
+      rewriteRange,
+      generationStopped: writer.generationStopped,
+    });
   const editorText = draftLoading ? "" : visibleText;
   const editorBusy = writer.busy || revealPending;
   const canReturnWhileGenerating = generatingDraft && writer.busy;
@@ -218,7 +209,7 @@ export function ChapterEditor({
   const isPassage = Boolean(target || rewriteRange);
   const polishLabel = isPassage ? "润色选段" : "润色本章";
   const polishAvailable = !showDiff && (!generation || isRewrite);
-  const polishNeedsSave = !generatingDraft && (dirty || isNewChapter);
+  const polishNeedsSave = !generatingDraft && isNewChapter;
   useUnsavedNavigation(
     !canReturnWhileGenerating &&
       (draftWriting || (dirty && (isNewChapter || draftWriteFailed))),
@@ -241,28 +232,6 @@ export function ChapterEditor({
     focusedNewChapter.current = true;
     editor.current?.focus({ preventScroll: true });
   }, [generation, isNewChapter]);
-
-  useLayoutEffect(() => {
-    if (isRewrite || revealedLength === visibleLength || !revealGeneratedText)
-      return;
-    const frame = requestAnimationFrame(() => setRevealedLength(visibleLength));
-    return () => cancelAnimationFrame(frame);
-  }, [isRewrite, revealGeneratedText, revealedLength, visibleLength]);
-
-  const rewriteHasMore = isRewrite && revealPending;
-  const advanceRewrite = useEffectEvent((from: number) => {
-    if (!rewriteHasMore || visibleLength !== from) return;
-    const remaining = textToReveal.length - from;
-    const step = Math.max(2, Math.ceil(remaining / 12));
-    setRevealedLength(Math.min(textToReveal.length, from + step));
-  });
-
-  // Incoming deltas extend the buffer without restarting the display timer.
-  useEffect(() => {
-    if (!rewriteHasMore) return;
-    const timer = setTimeout(() => advanceRewrite(visibleLength), 40);
-    return () => clearTimeout(timer);
-  }, [rewriteHasMore, visibleLength]);
 
   useLayoutEffect(() => {
     const input = editor.current;
@@ -310,53 +279,15 @@ export function ChapterEditor({
     layer.scrollTop = input.scrollTop;
   }, []);
 
-  const placeCaretBar = useCallback((scrollTop: number) => {
-    const bar = caretBar.current;
-    if (bar?.style.visibility === "visible")
-      bar.style.transform = `translateY(${caretLineTop.current - scrollTop}px)`;
-  }, []);
-
-  const syncCaret = useCallback(() => {
-    const input = editor.current;
-    const layer = caretMirror.current;
-    const bar = caretBar.current;
-    if (!input || !layer || !bar) return;
-    if (document.activeElement !== input) {
-      bar.style.visibility = "hidden";
-      return;
-    }
-
-    const caret =
-      input.selectionDirection === "backward"
-        ? input.selectionStart
-        : input.selectionEnd;
-    const value = input.value;
-    // Keep the full line wrapping and give a trailing empty line a text box.
-    const text = !value || value.endsWith("\n") ? `${value}\u200b` : value;
-    if (layer.textContent !== text) layer.textContent = text;
-    const node = layer.firstChild;
-    if (!node) return;
-    layer.style.width = `${input.clientWidth}px`;
-
-    const range = document.createRange();
-    range.setStart(node, caret);
-    range.setEnd(node, value[caret - 1] === "\n" ? caret + 1 : caret);
-    const caretRect = range.getClientRects()[0];
-    if (!caretRect) {
-      bar.style.visibility = "hidden";
-      return;
-    }
-    const style = getComputedStyle(input);
-    const lineHeight = Number.parseFloat(style.lineHeight);
-    const paddingTop = Number.parseFloat(style.paddingTop);
-    const textTop = layer.getBoundingClientRect().top + paddingTop;
-    const caretCenter = caretRect.top + caretRect.height / 2;
-    const line = Math.floor((caretCenter - textTop) / lineHeight);
-    caretLineTop.current = paddingTop + line * lineHeight;
-    bar.style.height = `${lineHeight}px`;
-    bar.style.visibility = "visible";
-    placeCaretBar(input.scrollTop);
-  }, [placeCaretBar]);
+  const {
+    caretMirrorRef: caretMirror,
+    caretBarRef: caretBar,
+    placeCaretBar,
+  } = useCaretHighlight({
+    editorRef: editor,
+    enabled: !showDiff,
+    textVersion: editorText,
+  });
 
   useLayoutEffect(() => {
     const input = editor.current;
@@ -371,32 +302,6 @@ export function ChapterEditor({
   useLayoutEffect(() => {
     if (hasHighlight && !showDiff) syncMirror();
   }, [hasHighlight, showDiff, syncMirror, visibleText]);
-
-  // Remeasure after React commits the textarea value or remounts the editor.
-  // biome-ignore lint/correctness/useExhaustiveDependencies: these control the committed textarea value and presence
-  useLayoutEffect(() => {
-    syncCaret();
-  }, [editorText, showDiff, syncCaret]);
-
-  useEffect(() => {
-    const input = editor.current;
-    if (showDiff || !input) return;
-    const observer = new ResizeObserver(syncCaret);
-    input.addEventListener("focus", syncCaret);
-    input.addEventListener("blur", syncCaret);
-    input.addEventListener("keyup", syncCaret);
-    input.addEventListener("mouseup", syncCaret);
-    document.addEventListener("selectionchange", syncCaret);
-    observer.observe(input);
-    return () => {
-      input.removeEventListener("focus", syncCaret);
-      input.removeEventListener("blur", syncCaret);
-      input.removeEventListener("keyup", syncCaret);
-      input.removeEventListener("mouseup", syncCaret);
-      document.removeEventListener("selectionchange", syncCaret);
-      observer.disconnect();
-    };
-  }, [showDiff, syncCaret]);
 
   useEffect(() => () => clearTimeout(pendingSelection.current), []);
 
@@ -417,7 +322,11 @@ export function ChapterEditor({
     if (cannotSave) return;
     if (
       draftConflict &&
-      !window.confirm("这份草稿基于旧正文。确定用它替换现在的章节正文？")
+      !(await confirm({
+        title: "覆盖当前正文",
+        description: "这份草稿基于旧正文。确定用它替换现在的章节正文？",
+        confirmLabel: "确认替换",
+      }))
     )
       return;
     clearTimeout(pendingSelection.current);
@@ -442,7 +351,16 @@ export function ChapterEditor({
   }
 
   async function discardDraft() {
-    if (dirty && !window.confirm("放弃草稿，恢复已保存的正文？")) return;
+    if (
+      dirty &&
+      !(await confirm({
+        title: "放弃草稿",
+        description: "放弃草稿，恢复已保存的正文？",
+        confirmLabel: "放弃草稿",
+        destructive: true,
+      }))
+    )
+      return;
     setSaving(true);
     try {
       await writeChapterEditorDraft(roomKey, base.id, undefined);
@@ -484,22 +402,31 @@ export function ChapterEditor({
     )
       return;
     const range = isRewrite ? rewriteRange : (target ?? undefined);
+    const activeSource = isRewrite ? draftText : draft.text;
     if (
       !(
         range && !isRewrite
-          ? base.text.slice(range.start, range.end)
+          ? activeSource.slice(range.start, range.end)
           : draftText
       ).trim()
     )
       return;
-    if (!onBeginChapterRewrite(range, isRewrite ? draftText : undefined))
+    const sourceDraftText =
+      !isRewrite && draft.text !== base.text ? draft.text : undefined;
+    if (
+      !onBeginChapterRewrite(
+        range,
+        isRewrite ? draftText : undefined,
+        sourceDraftText,
+      )
+    )
       return;
     clearTimeout(pendingSelection.current);
     generatedScrollTop.current = range
       ? (editor.current?.scrollTop ?? 0)
       : null;
     setTarget(null);
-    setRevealedLength(0);
+    resetReveal();
     setUseGeneratedText(true);
     setSaveFailed(false);
   }
@@ -833,20 +760,38 @@ export function ChapterEditor({
                       ) : null}
                       {generation.renderForm({
                         disabled: ended || saving || editorBusy,
+                        onResume:
+                          generation.onResume &&
+                          draftText.trim() &&
+                          (writer.draftIncomplete || writer.generationStopped)
+                            ? () => {
+                                if (generation.onResume?.(draftText)) {
+                                  generatedScrollTop.current = null;
+                                  resetReveal();
+                                  setUseGeneratedText(true);
+                                  setSaveFailed(false);
+                                }
+                              }
+                            : undefined,
                         onGenerate: () => {
-                          if (
-                            dirty &&
-                            !window.confirm(
-                              "重新生成会替换当前草稿，确定继续吗？",
+                          void (async () => {
+                            if (
+                              dirty &&
+                              !(await confirm({
+                                title: "重新生成草稿",
+                                description:
+                                  "重新生成会替换当前草稿，确定继续吗？",
+                                confirmLabel: "重新生成",
+                              }))
                             )
-                          )
-                            return;
-                          if (generation.onGenerate()) {
-                            generatedScrollTop.current = null;
-                            setRevealedLength(0);
-                            setUseGeneratedText(true);
-                            setSaveFailed(false);
-                          }
+                              return;
+                            if (generation.onGenerate()) {
+                              generatedScrollTop.current = null;
+                              resetReveal();
+                              setUseGeneratedText(true);
+                              setSaveFailed(false);
+                            }
+                          })();
                         },
                       })}
                     </div>

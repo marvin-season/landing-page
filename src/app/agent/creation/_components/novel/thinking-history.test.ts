@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import {
-  createThinkingHistoryStore,
+  clearLegacyThinkingHistory,
   sanitizeThinkingTools,
   thinkingHistoryAnswer,
   thinkingHistoryLabel,
@@ -27,46 +27,14 @@ test("sanitizeThinkingTools drops long skill instructions", () => {
   });
 });
 
-test("thinking history store keeps newest entries per novel key", () => {
-  const memory = new Map<string, string>();
-  const storage = {
-    getItem: (key: string) => memory.get(key) ?? null,
-    setItem: (key: string, value: string) => {
-      memory.set(key, value);
+test("thinkingHistoryLabel and clearLegacyThinkingHistory work cleanly", () => {
+  const removed: string[] = [];
+  clearLegacyThinkingHistory("owner:room", {
+    removeItem(key) {
+      removed.push(key);
     },
-    removeItem: (key: string) => {
-      memory.delete(key);
-    },
-  };
-  const store = createThinkingHistoryStore("owner:room", () => storage);
-  const first = store.append({
-    id: "a",
-    createdAt: 1,
-    task: "chapter",
-    label: "第1章",
-    status: "completed",
-    tools: [],
   });
-  assert.equal(first.length, 1);
-  const second = store.append({
-    id: "b",
-    createdAt: 2,
-    task: "rewrite",
-    label: "第1章 · 整章润色",
-    status: "completed",
-    tools: [
-      {
-        id: "t",
-        name: "apply_writing_skill",
-        state: "done",
-        output: { id: "scene-driven", name: "场景驱动" },
-      },
-    ],
-  });
-  assert.deepEqual(
-    second.map((item) => item.id),
-    ["b", "a"],
-  );
+  assert.deepEqual(removed, ["novel-thinking-history:v1:owner:room"]);
   assert.equal(
     thinkingHistoryLabel({ task: "chapter", chapterTitle: "夜雨" }),
     "夜雨",

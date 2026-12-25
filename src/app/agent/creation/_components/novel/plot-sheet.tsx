@@ -34,6 +34,7 @@ import {
   plotHint,
   stopGenerationHint,
 } from "./novel-action-tooltip";
+import { useNovelConfirm } from "./novel-confirm-dialog";
 import { NovelWaitingDots } from "./novel-waiting-dots";
 import {
   canSplitChapter,
@@ -91,6 +92,7 @@ export function PlotSheet({
     requirements: string;
   } | null;
 }) {
+  const confirm = useNovelConfirm();
   const fieldName = useId();
   const form = useId();
   const requirementsId = useId();
@@ -210,8 +212,17 @@ export function PlotSheet({
             onOpenChange(false);
             return;
           }
-          if (draft && !window.confirm("剧情草稿尚未应用，确定丢弃吗？"))
+          if (draft) {
+            void confirm({
+              title: "丢弃剧情草稿",
+              description: "剧情草稿尚未应用，确定丢弃吗？",
+              confirmLabel: "丢弃草稿",
+              destructive: true,
+            }).then((confirmed) => {
+              if (confirmed) close();
+            });
             return;
+          }
           close();
         }
       }}

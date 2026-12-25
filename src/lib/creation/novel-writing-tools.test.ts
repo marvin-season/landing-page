@@ -17,19 +17,38 @@ test("an empty or out-of-scope selection does not expose a writing tool", () => 
   );
 });
 
-test("apply_writing_skill only mounts skills from the pool", async () => {
-  const tools = createNovelWritingTools(["scene-driven"], "chapter");
+test("apply_writing_skill supports single and batch skillIds and rejects unknown skills", async () => {
+  const tools = createNovelWritingTools(
+    ["scene-driven", "chapter-hook"],
+    "chapter",
+  );
   const execute = tools?.apply_writing_skill.execute;
   assert.ok(execute);
   const mounted = await execute({ skillId: "scene-driven" }, {} as never);
   assert.ok(mounted && typeof mounted === "object" && "id" in mounted);
   assert.equal(mounted.id, "scene-driven");
+  const batch = await execute(
+    { skillIds: ["scene-driven", "chapter-hook"] },
+    {} as never,
+  );
+  assert.ok(batch && typeof batch === "object" && "skills" in batch);
+  assert.equal(batch.skills.length, 2);
+  assert.equal(batch.skills[0]?.alreadyApplied, true);
   const rejected = await execute({ skillId: "dialogue-first" }, {} as never);
   assert.ok(rejected && typeof rejected === "object" && "error" in rejected);
   assert.equal(rejected.error, true);
 });
 
-test("skillPoolFromPrompt reads skillCatalog ids", () => {
+test("skillPoolFromPrompt skips tool pool when skills instructions are already inlined", () => {
+  assert.deepEqual(
+    skillPoolFromPrompt(
+      JSON.stringify({
+        skills: [{ id: "scene-driven", instructions: "内联指令" }],
+        skillCatalog: [{ id: "scene-driven" }],
+      }),
+    ),
+    [],
+  );
   assert.deepEqual(
     skillPoolFromPrompt(
       JSON.stringify({

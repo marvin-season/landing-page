@@ -13,6 +13,7 @@ import {
   replaceChapter,
   rewritePrompt,
 } from "./model";
+import type { NovelConfirmFn } from "./novel-confirm-dialog";
 import { plotLineage } from "./novel-history-apply";
 import {
   continuationHistoryCommit,
@@ -50,6 +51,7 @@ export function createNovelChapterActions({
   setPreview,
   setRewriteReady,
   getTools,
+  confirm,
 }: {
   room: CreationRoom;
   storage: Pick<
@@ -75,6 +77,7 @@ export function createNovelChapterActions({
   setPreview: (value: string) => void;
   setRewriteReady: (value: boolean) => void;
   getTools: () => NovelRunToolCall[];
+  confirm: NovelConfirmFn;
 }) {
   const { latest, storageVersion, backup, pendingBackup, update } = storage;
 
@@ -82,6 +85,7 @@ export function createNovelChapterActions({
     chapter: Chapter,
     afterChapterId: string | null | undefined,
     onFirstText?: () => void,
+    prefixText?: string,
   ) {
     if (!ready || generating.current || room.status === "ended") return false;
     setError("");
@@ -102,16 +106,19 @@ export function createNovelChapterActions({
       afterChapterId,
       version: room.version,
     };
+    const cleanedPrefix = prefixText?.trim() ? prefixText : undefined;
     if (
       !continueChapter({
         task: "chapter",
         compression: createCompression(current, index),
         draft,
+        prefixText: cleanedPrefix,
         onFirstText,
       })
     )
       return false;
     backup.start(draft);
+    if (cleanedPrefix) backup.write(cleanedPrefix);
     return true;
   }
 
@@ -141,7 +148,13 @@ export function createNovelChapterActions({
     };
     let next = applyChapterContinuation(current, stored, afterChapterId);
     if (!next) {
-      if (!window.confirm("原续写位置已不存在。把这份草稿保存到书末？")) {
+      if (
+        !(await confirm({
+          title: "原续写位置已不存在",
+          description: "原续写位置已不存在。把这份草稿保存到书末？",
+          confirmLabel: "保存到书末",
+        }))
+      ) {
         setError("原续写位置已不存在，草稿仍在。");
         return null;
       }
@@ -189,11 +202,15 @@ export function createNovelChapterActions({
       compactContext = false,
       minimalContext = false,
       draftText,
+      sourceDraftText,
     }: {
       range?: ChapterTextRange;
       compactContext?: boolean;
       minimalContext?: boolean;
+      /** 连续润色时传入上一轮草稿。 */
       draftText?: string;
+      /** 未保存的手动编辑草稿直接发起润色时，以此草稿为润色基线。 */
+      sourceDraftText?: string;
     } = {},
   ) {
     if (!ready || generating.current || room.status === "ended") return false;
@@ -203,6 +220,7 @@ export function createNovelChapterActions({
         NovelRun,
         { chapterId: string }
       >["previousRewrite"];
+      let baseText: string | undefined;
       if (draftText !== undefined) {
         const prior = input.current;
         if (
@@ -214,7 +232,10 @@ export function createNovelChapterActions({
         )
           throw new Error("原章节或世界设定已变更，请先保存当前草稿。");
         range = prior.range;
-        const base = current.chapters.find(({ id }) => id === chapterId)?.text;
+        baseText = prior.baseText;
+        const base =
+          prior.baseText ??
+          current.chapters.find(({ id }) => id === chapterId)?.text;
         let text = draftText;
         if (range && base !== undefined) {
           const before = base.slice(0, range.start);
@@ -232,6 +253,13 @@ export function createNovelChapterActions({
         }
         if (!text.trim()) throw new Error("当前草稿没有可润色的内容。");
         previousRewrite = { requirements: prior.requirements, text };
+      } else if (sourceDraftText !== undefined) {
+        const savedText = current.chapters.find(
+          ({ id }) => id === chapterId,
+        )?.text;
+        if (savedText !== undefined && sourceDraftText !== savedText) {
+          baseText = sourceDraftText;
+        }
       }
       const prompt = rewritePrompt(
         room.config,
@@ -242,6 +270,7 @@ export function createNovelChapterActions({
         compactContext,
         minimalContext,
         previousRewrite,
+        baseText,
       );
       start(
         {
@@ -250,6 +279,7 @@ export function createNovelChapterActions({
           novel: current,
           version: room.version,
           range,
+          baseText,
           requirements,
           previousRewrite,
         },

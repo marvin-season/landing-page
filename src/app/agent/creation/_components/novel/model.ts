@@ -1,5 +1,15 @@
 import { z } from "zod";
 import { type CreationConfig, configSchema } from "@/lib/creation/model";
+import {
+  defaultChapterTarget,
+  maxChapterLength,
+  maxNovelPromptLength,
+  maxNovelSummaryLength,
+  maxNovelTitleLength,
+  minChapterTarget,
+  type NovelTask,
+  novelTaskSchema,
+} from "@/lib/creation/novel-contract";
 import type { RewriteTurn } from "@/lib/creation/novel-conversation";
 import {
   type ChapterTextRange,
@@ -10,7 +20,19 @@ import {
   selectedWritingSkillIds,
   type WritingSkillScope,
   writingSkillCatalogField,
+  writingSkillsField,
 } from "./writing-skills";
+
+export {
+  defaultChapterTarget,
+  maxChapterLength,
+  maxNovelPromptLength,
+  maxNovelSummaryLength,
+  maxNovelTitleLength,
+  minChapterTarget,
+  type NovelTask,
+  novelTaskSchema,
+};
 
 export type Chapter = {
   id: string;
@@ -19,14 +41,6 @@ export type Chapter = {
   brief?: string;
   targetWords?: string;
 };
-export const novelTaskSchema = z.enum(["chapter", "summary", "rewrite"]);
-export type NovelTask = z.infer<typeof novelTaskSchema>;
-export const maxNovelPromptLength = 150000;
-export const maxNovelSummaryLength = 20000;
-export const maxNovelTitleLength = 100;
-export const minChapterTarget = 1000;
-export const defaultChapterTarget = 1000;
-export const maxChapterLength = 8000;
 
 export function isChapterTargetValid(value: string) {
   const target = Number(value);
@@ -149,6 +163,7 @@ export function writerPreset(
   return {
     world: config,
     novel: { title, style, outline },
+    ...writingSkillsField(skills, scope),
     ...writingSkillCatalogField(skills, scope),
   };
 }
@@ -182,21 +197,40 @@ export function chapterPrompt(
   config: CreationConfig,
   novel: Novel,
   through = novel.chapters.length,
+  partialDraft?: string,
 ) {
   const following = novel.chapters[through];
+  const existing = partialDraft?.trim();
+  const excerpt = existing
+    ? existing.length > 16000
+      ? existing.slice(-16000)
+      : existing
+    : undefined;
   return JSON.stringify({
     ...novelHistory(novel, through, true, true),
     ...writerPreset(config, novel, "chapter"),
     followingChapter: following
       ? { title: following.title, opening: following.text.slice(0, 1200) }
       : undefined,
-    task: {
-      chapter: through + 1,
-      targetWords: Number(novel.words),
-      maxCharacters: maxChapterLength,
-      instructions: `创作 task.chapter 对应的一章。承接目标章之前的剧情，按大纲和本次要求推进；有 followingChapter 时，让结尾接得上其开头，不复述或提前写入后续事件。${newChapterOutput}`,
-      requirements: novel.chapterGoal.trim() || defaultChapterRequirement,
-    },
+    partialDraft: excerpt,
+    task: excerpt
+      ? {
+          mode: "resume",
+          chapter: through + 1,
+          targetWords: Number(novel.words),
+          maxCharacters: maxChapterLength,
+          instructions: `本章前半段已写出（见 partialDraft）。请紧接 partialDraft 的末尾无缝续写剩余部分，补全本章并自然收束；有 followingChapter 时让章末衔接其开头。严禁重复、改写或回顾 partialDraft 中已经写过的内容，只输出新增的续写纯正文。${newChapterOutput}`,
+          requirements:
+            novel.chapterGoal.trim() ||
+            "承接已写前半段，继续推进并自然收束本章。",
+        }
+      : {
+          chapter: through + 1,
+          targetWords: Number(novel.words),
+          maxCharacters: maxChapterLength,
+          instructions: `创作 task.chapter 对应的一章。承接目标章之前的剧情，按大纲和本次要求推进；有 followingChapter 时，让结尾接得上其开头，不复述或提前写入后续事件。${newChapterOutput}`,
+          requirements: novel.chapterGoal.trim() || defaultChapterRequirement,
+        },
   });
 }
 
@@ -417,11 +451,15 @@ export function rewritePrompt(
   compactContext = false,
   minimalContext = false,
   previousRewrite?: RewriteTurn,
+  sourceText?: string,
 ) {
   const index = novel.chapters.findIndex((chapter) => chapter.id === chapterId);
-  if (index < 0 || !novel.chapters[index].text.trim())
+  const effectiveText =
+    sourceText !== undefined ? sourceText : novel.chapters[index]?.text;
+  if (index < 0 || !effectiveText?.trim())
     throw new Error("找不到可重写的章节正文。");
-  const { title, text } = novel.chapters[index];
+  const { title } = novel.chapters[index];
+  const text = effectiveText;
   const position = { chapter: index + 1, title };
   const selection = range ? splitChapterText(text, range) : undefined;
   const minimal = Boolean(minimalContext && selection);

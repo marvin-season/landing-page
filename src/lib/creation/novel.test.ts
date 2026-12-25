@@ -233,10 +233,15 @@ test("novel tasks select the right agent and replay ordered conversation turns",
     );
     assert.deepEqual(
       messages.map(({ role }) => role),
-      priorText ? ["system", "user", "assistant", "user"] : ["system", "user"],
+      priorText
+        ? "skillCatalog" in prompt
+          ? ["system", "user", "assistant", "user", "assistant", "user"]
+          : ["system", "user", "assistant", "user"]
+        : ["system", "user"],
     );
     if (priorText) {
-      assert.equal(messages[2]?.content, priorText);
+      const priorMessage = "skillCatalog" in prompt ? messages[4] : messages[2];
+      assert.equal(priorMessage?.content, priorText);
       assert.ok(!messages.at(-1)?.content.includes(priorText));
     }
     if ("skillCatalog" in prompt) {
@@ -466,4 +471,53 @@ test("guest novel runs require fingerprint and enforce daily character quota", a
   );
   assert.equal(over.status, 429);
   assert.match((await over.json()).error, /今日创作额度/);
+});
+
+test("GET /api/novel supports incremental offset deltas and falls back when offset exceeds text", async (t) => {
+  const ctx = await fixture(t);
+  const saved = room();
+  const handle = createNovelHandlers({
+    getUser: async () => "alice",
+    store: { get: async () => saved },
+    mastra,
+    ...ctx,
+  });
+  const run = runRequest(saved.id, "续写");
+  assert.equal((await handle(request(run))).status, 202);
+  const key = [saved.ownerId, saved.id, run.runId] as [string, string, string];
+  await ctx.runs.write(key, {
+    status: "running",
+    text: "第一段。第二段。",
+    incomplete: false,
+    error: null,
+    phase: "writing",
+  });
+  const deltaResp = await handle(
+    new Request(
+      `http://localhost/api/novel?${new URLSearchParams({ roomId: run.roomId, runId: run.runId, offset: "4" })}`,
+      { headers: { origin: "http://localhost" } },
+    ),
+  );
+  assert.deepEqual(await deltaResp.json(), {
+    status: "running",
+    text: "",
+    offset: 4,
+    delta: "第二段。",
+    incomplete: false,
+    error: null,
+    phase: "writing",
+  });
+  const fallbackResp = await handle(
+    new Request(
+      `http://localhost/api/novel?${new URLSearchParams({ roomId: run.roomId, runId: run.runId, offset: "999" })}`,
+      { headers: { origin: "http://localhost" } },
+    ),
+  );
+  assert.deepEqual(await fallbackResp.json(), {
+    status: "running",
+    text: "第一段。第二段。",
+    incomplete: false,
+    error: null,
+    phase: "writing",
+  });
 });

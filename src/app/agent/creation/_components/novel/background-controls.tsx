@@ -21,6 +21,7 @@ import {
   HardDrive,
   HardDriveDownload,
   Minimize2,
+  Sparkles,
   Square,
 } from "lucide-react";
 import { useRouter } from "next/navigation";
@@ -40,9 +41,13 @@ import {
   maxNovelFileBytes,
   parseNovelFile,
 } from "./import-novel";
-import type { NovelBackground } from "./model";
+import type { Novel, NovelBackground } from "./model";
 import { localActionHint, NovelActionButton } from "./novel-action-tooltip";
 import type { NovelSyncDivergence } from "./novel-sync";
+import {
+  maxWorkspaceSnapshotBytes,
+  parseNovelWorkspace,
+} from "./novel-workspace-snapshot";
 import type { useNovel } from "./use-novel";
 
 export function downloadBackground(background: NovelBackground) {
@@ -74,11 +79,15 @@ export function NovelFileControls({
   importing,
   onImportingChange,
   onImport,
+  onImportWorkspace,
   onDownload,
+  onDownloadWorkspace,
   onDownloadDrafts,
   onSummarize,
   onFork,
   onOpenContext,
+  onOpenSearch,
+  onOpenStoryBible,
   onSaveToServer,
   onSyncFromServer,
   onRestoreVersion,
@@ -98,10 +107,14 @@ export function NovelFileControls({
   importing: boolean;
   onImportingChange: (importing: boolean) => void;
   onImport: (novel: ImportedNovel) => Promise<void>;
+  onImportWorkspace: (novel: Novel) => Promise<void>;
   onDownload: () => void;
+  onDownloadWorkspace: () => void;
   onDownloadDrafts?: () => void;
   onFork: () => Promise<string>;
   onOpenContext: () => void;
+  onOpenSearch: () => void;
+  onOpenStoryBible: () => void;
   onSaveToServer: () => Promise<void>;
   onSyncFromServer: () => Promise<void>;
   onRestoreVersion: (number: number) => Promise<void>;
@@ -116,7 +129,10 @@ export function NovelFileControls({
   const router = useRouter();
   const [versionsOpen, setVersionsOpen] = useState(false);
   const fileRef = useRef<HTMLInputElement>(null);
+  const workspaceFileRef = useRef<HTMLInputElement>(null);
   const openContextAfterMenuClose = useRef(false);
+  const openSearchAfterMenuClose = useRef(false);
+  const openStoryBibleAfterMenuClose = useRef(false);
   const [error, setError] = useState("");
   const [syncError, setSyncError] = useState("");
   const [notice, setNotice] = useState("");
@@ -263,10 +279,23 @@ export function NovelFileControls({
                 align="end"
                 className="min-w-52"
                 onCloseAutoFocus={(event) => {
-                  if (!openContextAfterMenuClose.current) return;
-                  openContextAfterMenuClose.current = false;
-                  event.preventDefault();
-                  onOpenContext();
+                  if (openContextAfterMenuClose.current) {
+                    openContextAfterMenuClose.current = false;
+                    event.preventDefault();
+                    onOpenContext();
+                    return;
+                  }
+                  if (openSearchAfterMenuClose.current) {
+                    openSearchAfterMenuClose.current = false;
+                    event.preventDefault();
+                    onOpenSearch();
+                    return;
+                  }
+                  if (openStoryBibleAfterMenuClose.current) {
+                    openStoryBibleAfterMenuClose.current = false;
+                    event.preventDefault();
+                    onOpenStoryBible();
+                  }
                 }}
               >
                 <DropdownMenuGroup>
@@ -301,6 +330,24 @@ export function NovelFileControls({
                     <Minimize2 />
                     上下文
                   </DropdownMenuItem>
+                  <DropdownMenuItem
+                    disabled={!hasChapters}
+                    onSelect={() => {
+                      openSearchAfterMenuClose.current = true;
+                    }}
+                  >
+                    <DsIcon name="search" size="md" />
+                    全文查找与替换
+                  </DropdownMenuItem>
+                  <DropdownMenuItem
+                    disabled={disabled || !canSummarize || !hasChapters}
+                    onSelect={() => {
+                      openStoryBibleAfterMenuClose.current = true;
+                    }}
+                  >
+                    <Sparkles />
+                    同步设定建议
+                  </DropdownMenuItem>
                 </DropdownMenuGroup>
                 <DropdownMenuSeparator />
                 <DropdownMenuGroup>
@@ -310,6 +357,17 @@ export function NovelFileControls({
                   >
                     <DsIcon name="file-text" size="md" />
                     导出整本 TXT
+                  </DropdownMenuItem>
+                  <DropdownMenuItem onSelect={onDownloadWorkspace}>
+                    <Download />
+                    导出工作区备份 (.json)
+                  </DropdownMenuItem>
+                  <DropdownMenuItem
+                    disabled={disabled || importing || forking}
+                    onSelect={() => workspaceFileRef.current?.click()}
+                  >
+                    <DsIcon name="upload" size="md" />
+                    恢复工作区备份 (.json)
                   </DropdownMenuItem>
                   {onDownloadDrafts ? (
                     <DropdownMenuItem onSelect={onDownloadDrafts}>
@@ -396,6 +454,31 @@ export function NovelFileControls({
             await onImport(parseNovelFile(await file.text(), file.name));
           } catch (error) {
             setError(error instanceof Error ? error.message : "小说导入失败。");
+          } finally {
+            onImportingChange(false);
+          }
+        }}
+      />
+      <input
+        ref={workspaceFileRef}
+        type="file"
+        accept=".json,application/json"
+        className="hidden"
+        disabled={disabled || importing || forking}
+        onChange={async (event) => {
+          const file = event.target.files?.[0];
+          event.target.value = "";
+          if (!file || disabled || importing || forking) return;
+          setError("");
+          onImportingChange(true);
+          try {
+            if (file.size > maxWorkspaceSnapshotBytes)
+              throw new Error("工作区备份文件不能超过 16 MB。");
+            await onImportWorkspace(parseNovelWorkspace(await file.text()));
+          } catch (error) {
+            setError(
+              error instanceof Error ? error.message : "工作区备份恢复失败。",
+            );
           } finally {
             onImportingChange(false);
           }

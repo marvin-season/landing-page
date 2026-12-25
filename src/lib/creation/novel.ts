@@ -2,16 +2,16 @@ import { handleChatStream } from "@mastra/ai-sdk";
 import type { Mastra } from "@mastra/core/mastra";
 import { RequestContext } from "@mastra/core/request-context";
 import { z } from "zod";
-import {
-  maxNovelPromptLength,
-  novelTaskSchema,
-} from "@/app/agent/creation/_components/novel/model";
 import type { UserRole } from "@/lib/auth-users/roles";
 import {
   CreationError,
   type CreationRoom,
   idSchema,
 } from "@/lib/creation/model";
+import {
+  maxNovelPromptLength,
+  novelTaskSchema,
+} from "@/lib/creation/novel-contract";
 import { providerError } from "@/lib/creation/provider";
 import { creationSessionId } from "@/lib/creation/session";
 import { novelFingerprintSchema } from "@/lib/novel-quota/fingerprint";
@@ -45,7 +45,7 @@ const agentByTask = {
   rewrite: "editor",
 } as const;
 
-const snapshotIntervalMs = 900;
+const snapshotIntervalMs = 1800;
 const connectionEnded = "连接提前结束或没有生成内容。已收到的正文仍可编辑。";
 
 type NovelRunKey = Parameters<NovelRunStore["read"]>[0];
@@ -156,10 +156,15 @@ async function generateNovel(
     const agent = agentByTask[task];
     requestContext.set("sessionId", creationSessionId(room, agent, model));
     const toolScope = writingToolScopeForTask(task);
+    const skillPool =
+      toolScope == null ? undefined : skillPoolFromPrompt(prompt);
     const writingTools =
       toolScope == null
         ? undefined
-        : createNovelWritingTools(skillPoolFromPrompt(prompt), toolScope);
+        : createNovelWritingTools(skillPool, toolScope);
+    const toolSteps = writingTools
+      ? Math.max(4, Math.min(8, (skillPool?.length ?? 0) + 2))
+      : 1;
     const stream = await handleChatStream({
       mastra,
       agentId: `world-${agent}`,
@@ -177,7 +182,7 @@ async function generateNovel(
           ? {
               toolsets: { writing: writingTools },
               toolChoice: "auto" as const,
-              maxSteps: 4,
+              maxSteps: toolSteps,
             }
           : {
               activeTools: [],
@@ -190,34 +195,13 @@ async function generateNovel(
     const reader = stream.getReader();
     const cancelReader = () => void reader.cancel().catch(() => {});
     signal.addEventListener("abort", cancelReader, { once: true });
-    const readEvent = () =>
-      new Promise<Awaited<ReturnType<typeof reader.read>>>(
-        (resolve, reject) => {
-          if (signal.aborted) {
-            resolve({ done: true, value: undefined });
-            return;
-          }
-          const onAbort = () => resolve({ done: true, value: undefined });
-          signal.addEventListener("abort", onAbort, { once: true });
-          reader.read().then(
-            (result) => {
-              signal.removeEventListener("abort", onAbort);
-              resolve(result);
-            },
-            (error) => {
-              signal.removeEventListener("abort", onAbort);
-              reject(error);
-            },
-          );
-        },
-      );
     try {
       signal.throwIfAborted();
       let finish: { incomplete: boolean } | undefined;
       let sawStep = false;
       publish(true);
       while (!signal.aborted) {
-        const { value: event, done } = await readEvent();
+        const { value: event, done } = await reader.read();
         if (done || !event) break;
         if (event.type === "start-step") {
           if (sawStep && stepText.trim()) committedText = stepText;
@@ -388,29 +372,24 @@ export function createNovelHandlers({
             "世界设定已变更，请刷新后重试。",
             409,
           );
+        const role = await getRole(ownerId);
+        const quotaExempt = isNovelQuotaExempt(role);
+        if (!quotaExempt && !input.fingerprint) {
+          throw new CreationError(
+            "quota_fingerprint_required",
+            "缺少浏览器标识，无法校验创作额度",
+            400,
+          );
+        }
         if (!(await runs.create(key)))
           return new Response(null, { status: 202 });
-        const role = await getRole(ownerId);
         const billing =
-          isNovelQuotaExempt(role) || !input.fingerprint
+          quotaExempt || !input.fingerprint
             ? undefined
             : { fingerprint: input.fingerprint, quota };
-        if (!isNovelQuotaExempt(role)) {
-          if (!input.fingerprint) {
-            await runs.write(key, {
-              status: "failed",
-              text: "",
-              incomplete: true,
-              error: "缺少浏览器标识，无法校验创作额度",
-            });
-            throw new CreationError(
-              "quota_fingerprint_required",
-              "缺少浏览器标识，无法校验创作额度",
-              400,
-            );
-          }
+        if (billing) {
           try {
-            await quota.reserveInput(input.fingerprint, input.prompt.length);
+            await quota.reserveInput(billing.fingerprint, input.prompt.length);
           } catch (error) {
             const message =
               error instanceof NovelQuotaError
@@ -431,6 +410,11 @@ export function createNovelHandlers({
       const { roomId, runId } = keySchema.parse(
         Object.fromEntries(url.searchParams),
       );
+      const rawOffset = url.searchParams.get("offset");
+      const parsedOffset =
+        rawOffset !== null && /^\d+$/.test(rawOffset)
+          ? Number(rawOffset)
+          : undefined;
       const key: Parameters<NovelRunStore["read"]>[0] = [
         ownerId,
         roomId,
@@ -448,14 +432,27 @@ export function createNovelHandlers({
         await runs.cancel(key);
       }
       const run = await runs.read(key);
-      return run
-        ? Response.json(run, {
-            headers: { "Cache-Control": "private, no-store" },
-          })
-        : Response.json(
-            { error: "找不到这次生成，或结果已过期。" },
-            { status: 404 },
-          );
+      if (!run) {
+        return Response.json(
+          { error: "找不到这次生成，或结果已过期。" },
+          { status: 404 },
+        );
+      }
+      const payload =
+        request.method === "GET" &&
+        parsedOffset !== undefined &&
+        parsedOffset > 0 &&
+        parsedOffset <= run.text.length
+          ? {
+              ...run,
+              text: "",
+              offset: parsedOffset,
+              delta: run.text.slice(parsedOffset),
+            }
+          : run;
+      return Response.json(payload, {
+        headers: { "Cache-Control": "private, no-store" },
+      });
     } catch (error) {
       if (error instanceof z.ZodError || error instanceof SyntaxError)
         return Response.json(

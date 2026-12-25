@@ -10,7 +10,6 @@ import {
 } from "react";
 import type { Novel } from "./model";
 import type { ChapterLineage, HistoryPlan } from "./novel-history-apply";
-import type { ThinkingHistoryEntry } from "./thinking-history";
 
 export type NovelHistoryWorkspace = {
   roomKey: string;
@@ -20,15 +19,9 @@ export type NovelHistoryWorkspace = {
   stage: (source: Novel, plan: HistoryPlan, question: string) => Promise<void>;
 };
 
-type ThinkingHistoryApi = {
-  workspace?: NovelHistoryWorkspace;
-  entries: ThinkingHistoryEntry[];
-  clear: () => void;
-};
-
 const ThinkingHistoryContext = createContext<{
-  api: ThinkingHistoryApi | null;
-  setApi: (api: ThinkingHistoryApi | null) => void;
+  workspace: NovelHistoryWorkspace | null;
+  setWorkspace: (workspace: NovelHistoryWorkspace | null) => void;
 } | null>(null);
 
 export function NovelThinkingHistoryProvider({
@@ -36,9 +29,11 @@ export function NovelThinkingHistoryProvider({
 }: {
   children: ReactNode;
 }) {
-  const [api, setApi] = useState<ThinkingHistoryApi | null>(null);
-  // setApi 稳定；不要把整个 {api,setApi} 放进订阅方的 effect 依赖。
-  const value = useMemo(() => ({ api, setApi }), [api]);
+  const [workspace, setWorkspace] = useState<NovelHistoryWorkspace | null>(
+    null,
+  );
+  // setWorkspace 稳定；不要把整个 {workspace,setWorkspace} 放进订阅方的 effect 依赖。
+  const value = useMemo(() => ({ workspace, setWorkspace }), [workspace]);
   return (
     <ThinkingHistoryContext.Provider value={value}>
       {children}
@@ -46,20 +41,16 @@ export function NovelThinkingHistoryProvider({
   );
 }
 
-/** NovelPanel / useNovel 把当前作品的构思历史上报给顶栏等入口。 */
-export function usePublishThinkingHistory(
-  entries: ThinkingHistoryEntry[],
-  clear: () => void,
-  workspace: NovelHistoryWorkspace,
-) {
-  const setApi = useContext(ThinkingHistoryContext)?.setApi;
+/** NovelPanel 把当前作品的创作历史工作区上报给顶栏等入口。 */
+export function usePublishThinkingHistory(workspace: NovelHistoryWorkspace) {
+  const setWorkspace = useContext(ThinkingHistoryContext)?.setWorkspace;
   useEffect(() => {
-    if (!setApi) return;
-    setApi({ entries, clear, workspace });
-    return () => setApi(null);
-  }, [clear, entries, setApi, workspace]);
+    if (!setWorkspace) return;
+    setWorkspace(workspace);
+    return () => setWorkspace(null);
+  }, [setWorkspace, workspace]);
 }
 
-export function useThinkingHistory() {
-  return useContext(ThinkingHistoryContext)?.api ?? null;
+export function useThinkingHistoryWorkspace() {
+  return useContext(ThinkingHistoryContext)?.workspace ?? null;
 }

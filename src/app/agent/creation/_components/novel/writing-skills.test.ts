@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
+import { writingSkillDefinitions } from "@/lib/creation/writing-skills";
 import {
   normalizeSkillIds,
   resolveWritingSkillCatalog,
@@ -128,7 +129,7 @@ test("defaults apply only before a selection is saved and respect the task scope
   );
   assert.deepEqual(resolveWritingSkillCatalog([], "chapter"), []);
 
-  const skill = writingSkills.find(({ id }) => id === "chapter-hook");
+  const skill = writingSkillDefinitions.find(({ id }) => id === "chapter-hook");
   assert.ok(skill);
   skill.default_selected = true;
   try {

@@ -19,6 +19,7 @@ import {
 import { SlidersHorizontal } from "lucide-react";
 import { useEffect, useState } from "react";
 import type { Novel } from "./model";
+import { useNovelConfirm } from "./novel-confirm-dialog";
 import { observeBookVersions, readBookVersion } from "./novel-local-store";
 
 type VersionItem = {
@@ -117,6 +118,7 @@ export function BookVersionsDialog({
   disabled: boolean;
   asCopy?: boolean;
 }) {
+  const confirm = useNovelConfirm();
   const [limit, setLimit] = useState(20);
   const [rows, setRows] = useState<VersionItem[]>([]);
   const [selected, setSelected] = useState<VersionItem>();
@@ -146,14 +148,14 @@ export function BookVersionsDialog({
     };
   }, [selected, roomKey]);
   async function restore() {
+    if (!selected || pending || disabled) return;
     if (
-      !selected ||
-      pending ||
-      disabled ||
-      (!asCopy &&
-        !window.confirm(
-          `恢复 V${selected.number} 的整本内容和创作设定？当前版本仍可找回。`,
-        ))
+      !asCopy &&
+      !(await confirm({
+        title: `恢复至 V${selected.number}`,
+        description: `恢复 V${selected.number} 的整本内容和创作设定？当前版本仍可找回。`,
+        confirmLabel: "确认恢复",
+      }))
     )
       return;
     setPending(true);

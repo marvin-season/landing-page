@@ -88,3 +88,45 @@ test("an expired task never starts a new model request on recovery", async () =>
     /已过期/,
   );
 });
+
+test("followNovelRun reassembles incremental deltas and allows POST when fingerprint fails", async () => {
+  const received: string[] = [];
+  const offsets: Array<string | null> = [];
+  let postedBody: Record<string, unknown> | undefined;
+  let reads = 0;
+  await followNovelRun(
+    { request, createdAt: Date.now() },
+    {
+      resumed: false,
+      signal: new AbortController().signal,
+      onUpdate: (snapshot) => received.push(snapshot.text),
+      onConnection: () => {},
+      delay: async () => {},
+      getFingerprint: async () => {
+        throw new Error("blocked");
+      },
+      fetcher: async (url, init) => {
+        if (init?.method === "POST") {
+          postedBody = JSON.parse(String(init.body));
+          return new Response(null, { status: 202 });
+        }
+        offsets.push(
+          new URL(String(url), "http://localhost").searchParams.get("offset"),
+        );
+        reads++;
+        if (reads === 1) return status("running", "第一段");
+        return Response.json({
+          status: "completed",
+          text: "",
+          offset: 3,
+          delta: "。第二段",
+          incomplete: false,
+          error: null,
+        });
+      },
+    },
+  );
+  assert.equal(postedBody?.fingerprint, undefined);
+  assert.deepEqual(offsets, [null, "3"]);
+  assert.deepEqual(received, ["第一段", "第一段。第二段"]);
+});

@@ -46,8 +46,41 @@ const chapterTexts: Table<{ key: string; id: string; text: string }> =
 
 export const novels: Table<NovelRecord, string> = db.table("novels");
 const savedChapters: Table<SavedChapter, string> = db.table("savedChapters");
+export const maxBookRevisions = 120;
 export const changedInAnotherTab =
   "另一个标签页已保存此作品。请保留手头修改，刷新后核对最新正文。";
+
+/** 当版本数超过上限时裁剪最早版本，并回收不再被引用的 chapterTexts。 */
+export async function pruneBookVersions(
+  key: string,
+  maxRevisions = maxBookRevisions,
+) {
+  const all = await revisions
+    .where("[key+number]")
+    .between([key, 0], [key, Infinity])
+    .toArray();
+  if (all.length <= maxRevisions) return 0;
+  const overflow = all.length - maxRevisions;
+  const dropped = all.slice(0, overflow);
+  const kept = all.slice(overflow);
+  const referenced = new Set<string>();
+  for (const rev of kept) {
+    for (const chapter of rev.chapters) referenced.add(chapter.textId);
+  }
+  const orphanIds = new Set<string>();
+  for (const rev of dropped) {
+    for (const chapter of rev.chapters) {
+      if (!referenced.has(chapter.textId)) orphanIds.add(chapter.textId);
+    }
+  }
+  await revisions.bulkDelete(dropped.map((rev) => [key, rev.number]));
+  if (orphanIds.size) {
+    await chapterTexts.bulkDelete(
+      Array.from(orphanIds, (id) => [key, id] as [string, string]),
+    );
+  }
+  return dropped.length;
+}
 
 // The caller owns a single transaction for the new head, manifest and chapter text.
 async function appendRevision(
@@ -87,6 +120,9 @@ async function appendRevision(
   };
   await chapterTexts.bulkAdd(bodies);
   await revisions.add(revision);
+  if (revision.number > maxBookRevisions) {
+    await pruneBookVersions(key);
+  }
   return revision;
 }
 
@@ -215,6 +251,21 @@ function freezeGenerationInputs(record: NovelRecord, head: Revision) {
   );
 }
 
+// Fast O(1) structural check before falling back to JSON comparison.
+function sameManuscriptIgnoringInputs(left: Novel, right: Novel) {
+  if (
+    left.title === right.title &&
+    left.style === right.style &&
+    left.outline === right.outline &&
+    left.skills === right.skills &&
+    left.chapters === right.chapters &&
+    left.background === right.background &&
+    left.checkpoint === right.checkpoint
+  )
+    return true;
+  return bookContent(left, true) === bookContent(right, true);
+}
+
 // Timestamps describe synchronization rather than the contents of a manuscript.
 function bookContent(
   { updatedAt, syncedAt, ...book }: Novel,
@@ -264,7 +315,7 @@ export function persistNovelRecord(
       const onlyDraftInputs =
         inputOnly &&
         stored &&
-        bookContent(stored.novel, true) === bookContent(novel, true);
+        sameManuscriptIgnoringInputs(stored.novel, novel);
       if (stored && head && !onlyDraftInputs) {
         // Generation inputs autosave on each keystroke. Freeze the final values
         // before any operation that could overwrite them.

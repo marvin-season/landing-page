@@ -26,6 +26,7 @@ import { creationWorksPath } from "@/lib/creation-paths";
 import { CreationRoomSkeleton } from "../creation-room-skeleton";
 import { ChapterPromptReuseProvider } from "../novel/chapter-prompt-reuse";
 import type { NovelWritingContext } from "../novel/model";
+import { NovelConfirmProvider } from "../novel/novel-confirm-dialog";
 import { type NovelContextBridge, NovelPanel } from "../novel/novel-panel";
 import { NovelThinkingHistoryProvider } from "../novel/thinking-history-context";
 import { useCreationRoom } from "../use-creation-room";
@@ -167,177 +168,180 @@ export function CreationRoomView({ roomId }: { roomId: string }) {
     }
   }
   return (
-    <ChapterPromptReuseProvider>
-      <NovelThinkingHistoryProvider>
-        <div className="flex h-full min-h-0 flex-col text-foreground">
-          {!editing && !novelEditing ? (
-            <Collapsible open={atContentTop} className="shrink-0">
-              <CollapsibleContent
-                variant="collapse"
-                inert={!atContentTop}
-                className="duration-340! ease-[cubic-bezier(0.22,1,0.36,1)]"
-              >
-                <RoomHeader
-                  title={novelContext?.title ?? loaded.config.title}
-                  onRename={renameNovel}
-                  renameDisabled={!canRenameNovel || actionPending}
-                  running={novelBusy}
-                  ended={ended}
-                  phase={novelBusy ? "正在创作章节…" : ""}
-                  reason={
-                    novelChapterStatus
-                      ? `已完成 ${novelChapterStatus.count} 章${novelChapterStatus.saving ? " · 正在保存…" : ""}`
-                      : "章节创作"
-                  }
-                  actionPending={actionPending}
-                  onOpenNotes={() => setNotes(true)}
-                  notesSidebarOpen={notesSidebarOpen}
-                  onToggleNotesSidebar={() =>
-                    setNotesSidebarOpen((open) => !open)
-                  }
-                  onEdit={() => void edit()}
-                  fileToolbarRef={setNovelFileToolbar}
-                />
-              </CollapsibleContent>
-            </Collapsible>
-          ) : null}
-          {!editing &&
-          !settingsHintDismissed &&
-          !room.sourceTemplateId &&
-          isStandaloneNovelPlaceholder(loaded.config) ? (
-            <div className="mx-auto w-full max-w-5xl px-5 pt-1 sm:px-8 xl:max-w-7xl">
-              <Alert className="mx-auto max-w-2xl rounded-(--board-paper-radius) border-(--board-line) bg-card px-4 py-3 sm:px-5 xl:max-w-4xl">
-                <AlertDescription className="flex flex-col items-start gap-2 leading-6 sm:flex-row sm:items-center sm:justify-between sm:gap-4">
-                  <span>
-                    {novelChapterStatus?.count
-                      ? "当前使用默认设定，可以完善背景与角色，或从正文更新。"
-                      : "当前使用默认设定，可以直接写第一章，也可以先完善背景与角色。"}
-                  </span>
-                  <span className="flex shrink-0 items-center gap-1">
-                    <Button
-                      size="sm"
-                      variant="outline"
-                      disabled={novelBusy || actionPending}
-                      onClick={() => void edit()}
-                    >
-                      去设定
-                    </Button>
-                    <Button
-                      size="sm"
-                      variant="ghost"
-                      onClick={dismissSettingsHint}
-                    >
-                      知道了
-                    </Button>
-                  </span>
-                </AlertDescription>
-              </Alert>
-            </div>
-          ) : null}
-          {chat.error ? (
-            <Alert>
-              <AlertDescription>{chat.error}</AlertDescription>
-            </Alert>
-          ) : null}
-          <div className="flex min-h-0 flex-1">
-            <div className="flex min-h-0 min-w-0 flex-1 flex-col">
-              <div
-                className="relative isolate flex min-h-0 flex-1 flex-col"
-                inert={actionPending}
-              >
-                <NovelPanel
-                  key={room.id}
-                  room={room}
-                  fileToolbar={novelFileToolbar}
-                  onBusyChange={setNovelBusy}
-                  onEditingChange={setNovelEditing}
-                  onScrollTopChange={onContentScrollTop}
-                  onChapterStatus={setNovelChapterStatus}
-                  onContext={onNovelContext}
-                />
-              </div>
-            </div>
-            {notesSidebarOpen ? (
-              <aside className="my-3 mr-3 hidden w-72 shrink-0 overflow-y-auto rounded-xl border border-(--board-line) bg-card px-4 py-5 shadow-sm xl:block">
-                <CreationNotes room={room} />
-              </aside>
+    <NovelConfirmProvider>
+      <ChapterPromptReuseProvider>
+        <NovelThinkingHistoryProvider>
+          <div className="flex h-full min-h-0 flex-col text-foreground">
+            {!editing && !novelEditing ? (
+              <Collapsible open={atContentTop} className="shrink-0">
+                <CollapsibleContent
+                  variant="collapse"
+                  inert={!atContentTop}
+                  className="duration-340! ease-[cubic-bezier(0.22,1,0.36,1)]"
+                >
+                  <RoomHeader
+                    title={novelContext?.title ?? loaded.config.title}
+                    onRename={renameNovel}
+                    renameDisabled={!canRenameNovel || actionPending}
+                    running={novelBusy}
+                    ended={ended}
+                    phase={novelBusy ? "正在创作章节…" : ""}
+                    reason={
+                      novelChapterStatus
+                        ? `已完成 ${novelChapterStatus.count} 章${novelChapterStatus.saving ? " · 正在保存…" : ""}`
+                        : "章节创作"
+                    }
+                    actionPending={actionPending}
+                    onOpenNotes={() => setNotes(true)}
+                    notesSidebarOpen={notesSidebarOpen}
+                    onToggleNotesSidebar={() =>
+                      setNotesSidebarOpen((open) => !open)
+                    }
+                    onEdit={() => void edit()}
+                    fileToolbarRef={setNovelFileToolbar}
+                  />
+                </CollapsibleContent>
+              </Collapsible>
             ) : null}
-          </div>
-          <CreationNotesSheet
-            open={notes}
-            room={room}
-            onOpenChange={setNotes}
-          />
-          <SettingsSheet
-            room={room}
-            ended={ended}
-            editing={editing}
-            copying={copying}
-            presets={presets}
-            archive={
-              <ArchiveActions
-                room={room}
-                ended={ended}
-                pending={actionPending}
-                onPending={action}
-                onCopy={copyConfig}
-                onEnded={(next) => {
-                  chat.setRoom(next);
-                  setEditing(null);
-                }}
-              />
-            }
-            includeNovelContext={!copying}
-            novelContext={novelContext}
-            novelContextReady={novelSettled}
-            onOpenChange={(open) => {
-              if (!open) setEditing(null);
-            }}
-            onSave={async (config, writingContext) => {
-              if (copying) {
-                if (!confirmAgentNavigation()) return;
-                const data = await creationRequest<{ room: CreationRoom }>(
-                  "rooms",
-                  "POST",
-                  config,
-                );
-                router.push(`/agent/creation/${data.room.id}`);
-              } else {
-                const previousContext = novelContext;
-                if (writingContext) {
-                  const saved =
-                    await saveNovelContext.current?.(writingContext);
-                  if (!saved) throw new Error("小说设定未能保存到本机。");
-                }
-                try {
-                  const data = await creationRequest<{ room: CreationRoom }>(
-                    `rooms/${loaded.id}`,
-                    "PATCH",
-                    {
-                      action: "configure",
-                      expectedVersion: loaded.version,
-                      config,
-                    },
-                  );
-                  chat.setRoom(data.room);
-                  dismissSettingsHint();
-                } catch (error) {
-                  if (writingContext && previousContext) {
-                    const restored =
-                      await saveNovelContext.current?.(previousContext);
-                    if (!restored)
-                      throw new Error(
-                        "背景设定未保存，本机小说设定也未能恢复。请刷新后核对两处设定。",
-                      );
-                  }
-                  throw error;
-                }
+            {!editing &&
+            !settingsHintDismissed &&
+            !room.sourceTemplateId &&
+            isStandaloneNovelPlaceholder(loaded.config) ? (
+              <div className="mx-auto w-full max-w-5xl px-5 pt-1 sm:px-8 xl:max-w-7xl">
+                <Alert className="mx-auto max-w-2xl rounded-(--board-paper-radius) border-(--board-line) bg-card px-4 py-3 sm:px-5 xl:max-w-4xl">
+                  <AlertDescription className="flex flex-col items-start gap-2 leading-6 sm:flex-row sm:items-center sm:justify-between sm:gap-4">
+                    <span>
+                      {novelChapterStatus?.count
+                        ? "当前使用默认设定，可以完善背景与角色，或从正文更新。"
+                        : "当前使用默认设定，可以直接写第一章，也可以先完善背景与角色。"}
+                    </span>
+                    <span className="flex shrink-0 items-center gap-1">
+                      <Button
+                        size="sm"
+                        variant="outline"
+                        disabled={novelBusy || actionPending}
+                        onClick={() => void edit()}
+                      >
+                        去设定
+                      </Button>
+                      <Button
+                        size="sm"
+                        variant="ghost"
+                        onClick={dismissSettingsHint}
+                      >
+                        知道了
+                      </Button>
+                    </span>
+                  </AlertDescription>
+                </Alert>
+              </div>
+            ) : null}
+            {chat.error ? (
+              <Alert>
+                <AlertDescription>{chat.error}</AlertDescription>
+              </Alert>
+            ) : null}
+            <div className="flex min-h-0 flex-1">
+              <div className="flex min-h-0 min-w-0 flex-1 flex-col">
+                <div
+                  className="relative isolate flex min-h-0 flex-1 flex-col"
+                  inert={actionPending}
+                >
+                  <NovelPanel
+                    key={room.id}
+                    room={room}
+                    fileToolbar={novelFileToolbar}
+                    onBusyChange={setNovelBusy}
+                    onEditingChange={setNovelEditing}
+                    onScrollTopChange={onContentScrollTop}
+                    onChapterStatus={setNovelChapterStatus}
+                    onContext={onNovelContext}
+                    onRoomUpdated={chat.setRoom}
+                  />
+                </div>
+              </div>
+              {notesSidebarOpen ? (
+                <aside className="my-3 mr-3 hidden w-72 shrink-0 overflow-y-auto rounded-xl border border-(--board-line) bg-card px-4 py-5 shadow-sm xl:block">
+                  <CreationNotes room={room} />
+                </aside>
+              ) : null}
+            </div>
+            <CreationNotesSheet
+              open={notes}
+              room={room}
+              onOpenChange={setNotes}
+            />
+            <SettingsSheet
+              room={room}
+              ended={ended}
+              editing={editing}
+              copying={copying}
+              presets={presets}
+              archive={
+                <ArchiveActions
+                  room={room}
+                  ended={ended}
+                  pending={actionPending}
+                  onPending={action}
+                  onCopy={copyConfig}
+                  onEnded={(next) => {
+                    chat.setRoom(next);
+                    setEditing(null);
+                  }}
+                />
               }
-              setEditing(null);
-            }}
-          />
-        </div>
-      </NovelThinkingHistoryProvider>
-    </ChapterPromptReuseProvider>
+              includeNovelContext={!copying}
+              novelContext={novelContext}
+              novelContextReady={novelSettled}
+              onOpenChange={(open) => {
+                if (!open) setEditing(null);
+              }}
+              onSave={async (config, writingContext) => {
+                if (copying) {
+                  if (!confirmAgentNavigation()) return;
+                  const data = await creationRequest<{ room: CreationRoom }>(
+                    "rooms",
+                    "POST",
+                    config,
+                  );
+                  router.push(`/agent/creation/${data.room.id}`);
+                } else {
+                  const previousContext = novelContext;
+                  if (writingContext) {
+                    const saved =
+                      await saveNovelContext.current?.(writingContext);
+                    if (!saved) throw new Error("小说设定未能保存到本机。");
+                  }
+                  try {
+                    const data = await creationRequest<{ room: CreationRoom }>(
+                      `rooms/${loaded.id}`,
+                      "PATCH",
+                      {
+                        action: "configure",
+                        expectedVersion: loaded.version,
+                        config,
+                      },
+                    );
+                    chat.setRoom(data.room);
+                    dismissSettingsHint();
+                  } catch (error) {
+                    if (writingContext && previousContext) {
+                      const restored =
+                        await saveNovelContext.current?.(previousContext);
+                      if (!restored)
+                        throw new Error(
+                          "背景设定未保存，本机小说设定也未能恢复。请刷新后核对两处设定。",
+                        );
+                    }
+                    throw error;
+                  }
+                }
+                setEditing(null);
+              }}
+            />
+          </div>
+        </NovelThinkingHistoryProvider>
+      </ChapterPromptReuseProvider>
+    </NovelConfirmProvider>
   );
 }

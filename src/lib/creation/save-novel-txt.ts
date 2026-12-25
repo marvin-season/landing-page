@@ -6,17 +6,33 @@ import {
   stat,
   writeFile,
 } from "node:fs/promises";
-import { join } from "node:path";
+import { join, resolve, sep } from "node:path";
 
 const novelRoot = join(process.cwd(), "data", "novels");
 
+function sanitizeSegment(raw: string, fallback: string) {
+  const cleaned = raw.replace(/[\\/:*?"<>|]/g, "_").trim();
+  if (!cleaned || cleaned === "." || cleaned === ".." || /^\.+$/.test(cleaned))
+    return fallback;
+  return cleaned;
+}
+
+function resolveWorkDir(root: string, id: string) {
+  const base = resolve(root);
+  const dir = resolve(base, novelPartition(id));
+  if (dir !== base && !dir.startsWith(`${base}${sep}`)) {
+    throw new Error("无效的作品目录");
+  }
+  return dir;
+}
+
 export function novelTxtFileName(title: string) {
-  const name = title.replace(/[\\/:*?"<>|]/g, "_") || "小说";
+  const name = sanitizeSegment(title, "小说");
   return `${name}.txt`;
 }
 
 export function novelPartition(id: string) {
-  return id.replace(/[\\/:*?"<>|]/g, "_") || "novel";
+  return sanitizeSegment(id, "novel");
 }
 
 export function novelTxtRelativePath(id: string, title: string) {
@@ -29,7 +45,7 @@ export async function saveNovelTxt(
   text: string,
   root = novelRoot,
 ) {
-  const dir = join(root, novelPartition(id));
+  const dir = resolveWorkDir(root, id);
   await mkdir(dir, { recursive: true });
   const names = await readdir(dir).catch(() => [] as string[]);
   const txts = await Promise.all(
@@ -68,7 +84,7 @@ export async function saveNovelTxt(
 }
 
 export async function readNovelTxt(id: string, root = novelRoot) {
-  const dir = join(root, novelPartition(id));
+  const dir = resolveWorkDir(root, id);
   let names: string[];
   try {
     names = (await readdir(dir)).filter((name) => name.endsWith(".txt"));

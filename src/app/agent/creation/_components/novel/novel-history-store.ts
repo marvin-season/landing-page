@@ -137,52 +137,6 @@ export async function startNovelHistory(
   });
 }
 
-export async function saveNovelHistoryResult(
-  key: string,
-  id: string,
-  status: HistorySummary["status"],
-  raw: string,
-  {
-    phase,
-    tools,
-    answer,
-    error,
-    incomplete,
-    results,
-  }: Pick<
-    HistorySummary,
-    "phase" | "tools" | "answer" | "error" | "incomplete"
-  > &
-    Pick<HistoryContent, "results">,
-) {
-  await db.transaction("rw", entries, details, async () => {
-    const [entry, detail] = await Promise.all([
-      entries.get([key, id]),
-      details.get([key, id]),
-    ]);
-    if (!entry || !detail) throw new Error("找不到本轮写作记录。");
-    if (entry.status !== "running" && status === "running") return;
-    if (entry.status === "completed" && status !== "completed") return;
-    const result = raw || detail.raw;
-    await details.put({
-      ...detail,
-      raw: result,
-      results: results ?? detail.results,
-    });
-    await entries.put({
-      ...entry,
-      status,
-      phase: phase ?? entry.phase,
-      tools,
-      answer,
-      error,
-      incomplete:
-        incomplete || (status !== "completed" && Boolean(result.trim())),
-      hasResult: Boolean(result.trim() || results?.length),
-    });
-  });
-}
-
 async function exportRows<T>(table: Table<T>, key: string) {
   const chunks: Blob[] = [];
   let batch: string[] = [];
@@ -202,10 +156,7 @@ async function exportRows<T>(table: Table<T>, key: string) {
   return chunks;
 }
 
-export async function exportNovelHistory(
-  key: string,
-  legacy: ThinkingHistoryEntry[] = [],
-) {
+export async function exportNovelHistory(key: string) {
   return db.transaction("r", entries, details, snapshots, async () => {
     const [entryRows, detailRows, snapshotRows] = await Promise.all([
       exportRows(entries, key),
@@ -220,9 +171,7 @@ export async function exportNovelHistory(
         ...detailRows,
         '],"snapshots":[',
         ...snapshotRows,
-        '],"legacy":',
-        JSON.stringify(legacy),
-        "}",
+        "]}",
       ],
       { type: "application/json" },
     );

@@ -7,7 +7,7 @@ import {
 } from "@/lib/creation/novel-run-contract";
 
 const historyToolCall = novelRunToolCall.extend({
-  // 历史只保留技法元数据，去掉长 instructions，避免撑爆 localStorage。
+  // 历史只保留技法元数据，去掉长 instructions，避免撑爆存储。
   output: z.unknown().optional(),
 });
 
@@ -23,18 +23,10 @@ export const thinkingHistoryEntrySchema = z.object({
   question: z.string().optional(),
   /** 答：技法挂载与结果摘要（不含正文）。 */
   answer: z.string().optional(),
-  /** @deprecated 兼容旧本地缓存，读取时并入 question。 */
-  requirements: z.string().optional(),
   error: z.string().nullable().optional(),
 });
 
 export type ThinkingHistoryEntry = z.infer<typeof thinkingHistoryEntrySchema>;
-
-const historySchema = z.object({
-  entries: z.array(thinkingHistoryEntrySchema),
-});
-
-const maxEntries = 40;
 
 function trimToolOutput(output: unknown): unknown {
   if (!output || typeof output !== "object") return output;
@@ -90,58 +82,15 @@ export function thinkingHistoryAnswer({
   return `${skillPart}；${statusPart}`;
 }
 
-export function thinkingHistoryQuestion(entry: ThinkingHistoryEntry) {
-  return entry.question?.trim() || entry.requirements?.trim() || "";
-}
-
-export function createThinkingHistoryStore(
+export function clearLegacyThinkingHistory(
   roomKey: string,
-  storage: () => Pick<Storage, "getItem" | "setItem" | "removeItem"> = () =>
-    window.localStorage,
+  storage: Pick<Storage, "removeItem"> = window.localStorage,
 ) {
-  const key = `novel-thinking-history:v1:${roomKey}`;
-
-  function read(): ThinkingHistoryEntry[] {
-    try {
-      const raw = storage().getItem(key);
-      if (!raw) return [];
-      const parsed = historySchema.safeParse(JSON.parse(raw));
-      return parsed.success ? parsed.data.entries : [];
-    } catch {
-      return [];
-    }
+  try {
+    storage.removeItem(`novel-thinking-history:v1:${roomKey}`);
+  } catch {
+    // ignore storage errors
   }
-
-  function write(entries: ThinkingHistoryEntry[]) {
-    try {
-      if (!entries.length) storage().removeItem(key);
-      else
-        storage().setItem(
-          key,
-          JSON.stringify({
-            entries: entries.slice(0, maxEntries),
-          } satisfies z.infer<typeof historySchema>),
-        );
-      return true;
-    } catch {
-      return false;
-    }
-  }
-
-  return {
-    list: read,
-    append(entry: ThinkingHistoryEntry) {
-      const next = [
-        entry,
-        ...read().filter((item) => item.id !== entry.id),
-      ].slice(0, maxEntries);
-      return write(next) ? next : read();
-    },
-    clear() {
-      write([]);
-      return [] as ThinkingHistoryEntry[];
-    },
-  };
 }
 
 export function thinkingHistoryLabel({

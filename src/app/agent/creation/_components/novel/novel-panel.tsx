@@ -9,6 +9,7 @@ import {
   useState,
 } from "react";
 import { useUnsavedNavigation } from "@/app/agent/_components/use-unsaved-navigation";
+import { downloadText } from "@/lib/creation/client";
 import type { CreationRoom } from "@/lib/creation/model";
 import { CreationRoomSkeleton } from "../creation-room-skeleton";
 import { ComposerDock, FloatingComposer } from "../floating-composer";
@@ -18,11 +19,7 @@ import {
   NovelReadingStatus,
 } from "./background-controls";
 import type { ChapterDraftBackup } from "./chapter-draft-backup";
-import {
-  observeChapterEditorDrafts,
-  readChapterEditorDraftRecord,
-  stageChapterHistoryDraft,
-} from "./chapter-editor-drafts";
+import { observeChapterEditorDrafts } from "./chapter-editor-drafts";
 import {
   ChapterGenerationForm,
   type ChapterGenerationOptions,
@@ -45,19 +42,24 @@ import {
   removeChapter,
 } from "./model";
 import { NewChapterDraftActions } from "./new-chapter-draft-actions";
+import { useNovelConfirm } from "./novel-confirm-dialog";
 import {
   downloadNovelDraftsTxt,
   downloadNovelTxt,
   type EditingChapterState,
   NovelEditingBridge,
 } from "./novel-editing-bridge";
-import { canStageHistoryPlan, type HistoryPlan } from "./novel-history-apply";
+import type { HistoryPlan } from "./novel-history-apply";
+import { stageNovelHistoryDraft } from "./novel-history-staging";
+import { NovelSearchDialog } from "./novel-search-dialog";
 import { NovelReadError } from "./novel-state";
 import { NovelComposerThinking } from "./novel-tool-trace";
 import { NovelChapterWait } from "./novel-waiting-dots";
+import { exportNovelWorkspace } from "./novel-workspace-snapshot";
 import type { PlotMode, PlotSelection } from "./plot-edit";
 import { PlotSheet } from "./plot-sheet";
 import { readReadingChapterId, writeReadingChapterId } from "./reading-chapter";
+import { StoryBibleSyncDialog } from "./story-bible-sync-dialog";
 import { usePublishThinkingHistory } from "./thinking-history-context";
 import { useChapterNavigation } from "./use-chapter-navigation";
 import { useNovel } from "./use-novel";
@@ -84,6 +86,7 @@ export function NovelPanel({
   onScrollTopChange,
   onContext,
   onChapterStatus,
+  onRoomUpdated,
 }: {
   room: CreationRoom;
   fileToolbar: HTMLElement | null;
@@ -92,7 +95,9 @@ export function NovelPanel({
   onScrollTopChange: (scrollTop: number) => void;
   onContext?: (value: NovelContextBridge | null) => void;
   onChapterStatus?: (status: { count: number; saving: boolean }) => void;
+  onRoomUpdated?: (room: CreationRoom) => void;
 }) {
+  const confirm = useNovelConfirm();
   const roomKey = `${room.ownerId}:${room.id}`;
   const [selected, setSelected] = useState<string | null>(null);
   useLayoutEffect(() => {
@@ -131,6 +136,8 @@ export function NovelPanel({
   const readingScroll = useRef<number | null>(null);
   const [plotOpen, setPlotOpen] = useState(false);
   const [contextOpen, setContextOpen] = useState(false);
+  const [searchOpen, setSearchOpen] = useState(false);
+  const [storyBibleOpen, setStoryBibleOpen] = useState(false);
   const fileMenuTrigger = useRef<HTMLButtonElement>(null);
   const [composerRequest, setComposerRequest] = useState(0);
   const [polishComposerRequest, setPolishComposerRequest] = useState(0);
@@ -183,6 +190,7 @@ export function NovelPanel({
           chapter: restored.chapter,
           mode: "rewrite",
           rewriteRange: restored.range,
+          rewriteBaseText: restored.baseText,
         });
         return;
       }
@@ -239,11 +247,7 @@ export function NovelPanel({
     }),
     [novel, roomKey, writer.historyError, writer.lineage],
   );
-  usePublishThinkingHistory(
-    writer.thinkingHistory,
-    writer.clearThinkingHistory,
-    historyWorkspace,
-  );
+  usePublishThinkingHistory(historyWorkspace);
 
   const generationAction = useNovelNotifications({
     roomKey,
@@ -313,9 +317,31 @@ export function NovelPanel({
   const chapterSwitchLocked = importing;
   const showingThinkingChapter =
     thinkingChapter && selected === thinkingChapter.id;
+  useEffect(() => {
+    if (isEditing || !novel.chapters.length) return;
+    function onKeyDown(event: KeyboardEvent) {
+      if (
+        (event.metaKey || event.ctrlKey) &&
+        event.shiftKey &&
+        event.key.toLowerCase() === "f"
+      ) {
+        event.preventDefault();
+        setSearchOpen(true);
+      }
+    }
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [isEditing, novel.chapters.length]);
+  const draftChapterIds = useMemo(() => {
+    const ids = new Set<string>();
+    for (const item of novel.chapters) {
+      const text = draftTexts.get(item.id);
+      if (text !== undefined && text !== item.text) ids.add(item.id);
+    }
+    return ids;
+  }, [draftTexts, novel.chapters]);
   function hasDraft(chapter: Chapter) {
-    const text = draftTexts.get(chapter.id);
-    return text !== undefined && text !== chapter.text;
+    return draftChapterIds.has(chapter.id);
   }
   const chapterEntries: ChapterIndexEntry[] = novel.chapters.map((item) => ({
     id: item.id,
@@ -386,82 +412,27 @@ export function NovelPanel({
     plan: HistoryPlan,
     question: string,
   ) {
-    if (chapterActionsLocked || ended || !writer.isCurrentNovel(source))
-      throw new Error("当前无法打开这份草稿。请等当前操作结束或更新预览。");
-    if (editorHasDraft.current || writer.rewriteReady)
-      throw new Error("请先处理当前编辑器或剧情整理里的草稿。");
-    if (!canStageHistoryPlan(source, plan))
-      throw new Error("这份草稿无法应用到当前位置。");
-    const { before, after, index } = plan;
-    if (readingPanel.current)
-      readingScroll.current = readingPanel.current.scrollTop;
-    const result = after[0];
-    if (plan.plotMode) {
-      const existing = await Promise.all(
-        before.map(({ id }) => readChapterEditorDraftRecord(roomKey, id)),
-      );
-      if (existing.some((draft, i) => draft && draft.text !== before[i].text))
-        throw new Error("涉及的章节中有本机草稿，请先处理。");
-      const mode = plan.plotMode;
-      const ids = before.map(({ id }) => id);
-      const requirements = question.trim();
-      if (
-        !writer.stageHistoryPlot(
-          source,
-          ids,
-          { mode, chapters: after },
-          requirements,
-        )
-      )
-        throw new Error("正文已改动，或已有待应用的剧情草稿。");
-      setEditingChapter(null);
-      setPlotRestore({ mode, ids, requirements });
-      setPlotOpen(true);
-      return;
-    }
-    if (!before.length) {
-      if (newChapterDraft) throw new Error("请先处理已有的新章草稿。");
-      const afterChapterId = source.chapters[index - 1]?.id ?? null;
-      const draft = await writer.stageHistoryContinuation({
-        chapter: { ...result, text: "" },
-        afterChapterId,
-        text: result.text,
-        version: room.version,
-      });
-      if (!draft) throw new Error("请先处理已有的新章草稿。");
-      setNewChapterDraft(draft);
-      setEditingChapter({
-        chapter: draft.chapter,
-        mode: "chapter",
-        afterChapterId,
-        initialText: draft.text,
-        manualNext: true,
-      });
-    } else {
-      const base = before[0];
-      if (base.text === result.text)
-        throw new Error("当前正文已经是这个结果。");
-      if (
-        !(await stageChapterHistoryDraft(
-          roomKey,
-          base.id,
-          base.text,
-          result.text,
-        ))
-      )
-        throw new Error("目标章节已有本机草稿，请先处理。");
-      setEditingChapter({
-        chapter: base,
-        mode: "manual",
-        initialText: result.text,
-        historySession: crypto.randomUUID(),
-      });
-    }
-    setSelected(result.id);
-    setAppliedRewrite(undefined);
-    setPlotOpen(false);
-    setPlotRestore(null);
-    setReadingDuringGeneration(false);
+    await stageNovelHistoryDraft({
+      roomKey,
+      roomVersion: room.version,
+      source,
+      plan,
+      question,
+      writer,
+      chapterActionsLocked,
+      ended,
+      editorHasDraft: editorHasDraft.current,
+      newChapterDraft,
+      readingPanel,
+      readingScroll,
+      setEditingChapter,
+      setNewChapterDraft,
+      setPlotRestore,
+      setPlotOpen,
+      setSelected,
+      setAppliedRewrite,
+      setReadingDuringGeneration,
+    });
   }
 
   function reuseChapterGoal(text: string) {
@@ -534,7 +505,15 @@ export function NovelPanel({
   }
   async function discardNewChapterDraft() {
     if (!newChapterDraft || chapterActionsLocked || discardingDraft) return;
-    if (!window.confirm("确定丢弃这份新章草稿吗？")) return;
+    if (
+      !(await confirm({
+        title: "丢弃新章草稿",
+        description: "确定丢弃这份新章草稿吗？",
+        confirmLabel: "丢弃草稿",
+        destructive: true,
+      }))
+    )
+      return;
     setDiscardingDraft(true);
     try {
       if (!(await writer.clearDraftBackup())) return;
@@ -548,6 +527,7 @@ export function NovelPanel({
     chapterId: string,
     range?: ChapterTextRange,
     draftText?: string,
+    sourceDraftText?: string,
   ) {
     if (
       !writer.rewrite(chapterId, rewriteRequirements, {
@@ -555,20 +535,36 @@ export function NovelPanel({
         minimalContext: Boolean(range) && minimalContext,
         range,
         draftText,
+        sourceDraftText,
       })
     )
       return false;
     setEditingChapter((current) =>
-      current ? { ...current, mode: "rewrite", rewriteRange: range } : current,
+      current
+        ? {
+            ...current,
+            mode: "rewrite",
+            rewriteRange: range,
+            rewriteBaseText:
+              sourceDraftText !== undefined
+                ? sourceDraftText
+                : draftText !== undefined
+                  ? current.rewriteBaseText
+                  : undefined,
+          }
+        : current,
     );
     return true;
   }
   async function deleteChapter() {
     if (chapterActionsLocked || !chapter) return;
     if (
-      !window.confirm(
-        `删除“${chapter.title}”？删除前的正文可从「文件 → 作品版本」找回。`,
-      )
+      !(await confirm({
+        title: "删除章节",
+        description: `删除“${chapter.title}”？删除前的正文可从「文件 → 作品版本」找回。`,
+        confirmLabel: "删除章节",
+        destructive: true,
+      }))
     )
       return;
     const index = novel.chapters.findIndex((item) => item.id === chapter.id);
@@ -586,6 +582,14 @@ export function NovelPanel({
   function download() {
     downloadNovelTxt(novel);
   }
+  function downloadWorkspace() {
+    const safeTitle = novel.title.replace(/[\\/:*?"<>|]/g, "_") || "小说工作区";
+    downloadText(
+      `${safeTitle}.novel.json`,
+      exportNovelWorkspace(novel),
+      "application/json;charset=utf-8",
+    );
+  }
   function downloadDrafts() {
     downloadNovelDraftsTxt({
       novel,
@@ -596,9 +600,12 @@ export function NovelPanel({
   }
   async function saveToServer() {
     if (
-      !window.confirm(
-        "用本地正文覆盖服务器文件。服务器上现在的正文会保留为唯一备份，更早的备份会被删除。",
-      )
+      !(await confirm({
+        title: "保存到服务器",
+        description:
+          "用本地正文覆盖服务器文件。服务器上现在的正文会保留为唯一备份，更早的备份会被删除。",
+        confirmLabel: "确认覆盖",
+      }))
     )
       return;
     await writer.saveToServer();
@@ -606,16 +613,25 @@ export function NovelPanel({
   async function syncFromServer() {
     if (newChapterDraft) throw new Error("请先保存草稿。");
     if (
-      !window.confirm(
-        "用服务器正文覆盖本地书名和章节。当前版本可从「文件 → 作品版本」恢复。文风和大纲会保留。",
-      )
+      !(await confirm({
+        title: "从服务器同步",
+        description:
+          "用服务器正文覆盖本地书名和章节。当前版本可从「文件 → 作品版本」恢复。文风和大纲会保留。",
+        confirmLabel: "确认同步",
+      }))
     )
       return;
     await writer.syncFromServer();
   }
   async function restoreLocalBackup() {
     if (newChapterDraft) throw new Error("请先保存草稿。");
-    if (!window.confirm("恢复上一份本地备份。当前内容会保存在作品版本中。"))
+    if (
+      !(await confirm({
+        title: "恢复本地备份",
+        description: "恢复上一份本地备份。当前内容会保存在作品版本中。",
+        confirmLabel: "确认恢复",
+      }))
+    )
       return null;
     await writer.restoreLocalBackup();
     return "已恢复本地备份。";
@@ -738,6 +754,30 @@ export function NovelPanel({
               fileMenuTrigger.current?.focus();
             }}
           />
+          <NovelSearchDialog
+            open={searchOpen}
+            onOpenChange={setSearchOpen}
+            novel={novel}
+            draftChapterIds={draftChapterIds}
+            disabled={chapterActionsLocked || Boolean(newChapterDraft)}
+            onSelectChapter={goToChapter}
+            onReplace={(next, versionLabel) =>
+              writer.update(next, {
+                persistFirst: true,
+                backupPrevious: true,
+                expectedNovel: novel,
+                versionLabel,
+              })
+            }
+          />
+          <StoryBibleSyncDialog
+            open={storyBibleOpen}
+            onOpenChange={setStoryBibleOpen}
+            room={room}
+            novel={novel}
+            disabled={chapterActionsLocked || ended}
+            onRoomUpdated={onRoomUpdated}
+          />
           <NovelFileControls
             roomKey={roomKey}
             toolbar={fileToolbar}
@@ -750,9 +790,12 @@ export function NovelPanel({
             onImport={async (imported) => {
               if (newChapterDraft) throw new Error("请先保存草稿。");
               if (
-                !window.confirm(
-                  `即将用 ${imported.chapters.length} 章覆盖当前 ${novel.chapters.length} 章、创作设置和剧情摘要。覆盖前的版本会保留为本地备份。`,
-                )
+                !(await confirm({
+                  title: "导入小说并覆盖",
+                  description: `即将用 ${imported.chapters.length} 章覆盖当前 ${novel.chapters.length} 章、创作设置和剧情摘要。覆盖前的版本会保留为本地备份。`,
+                  confirmLabel: "确认导入",
+                  destructive: true,
+                }))
               )
                 return;
               const id = await writer.importNovel(imported);
@@ -761,7 +804,31 @@ export function NovelPanel({
               setCompactContext(false);
               setSelected(id);
             }}
+            onImportWorkspace={async (restoredNovel) => {
+              if (newChapterDraft) throw new Error("请先保存草稿。");
+              if (
+                !(await confirm({
+                  title: "恢复工作区备份",
+                  description: `即将用备份中的《${restoredNovel.title || "未命名小说"}》（${restoredNovel.chapters.length} 章、含文风/大纲/技法与摘要）覆盖当前作品。覆盖前的版本会保留在作品版本中。`,
+                  confirmLabel: "确认恢复",
+                  destructive: true,
+                }))
+              )
+                return;
+              const saved = await writer.update(restoredNovel, {
+                persistFirst: true,
+                backupPrevious: true,
+                restoreCheckpoint: true,
+                expectedNovel: novel,
+                versionLabel: "恢复工作区备份",
+              });
+              if (!saved) return;
+              setAppliedRewrite(undefined);
+              setCompactContext(false);
+              setSelected(restoredNovel.chapters[0]?.id ?? null);
+            }}
             onDownload={download}
+            onDownloadWorkspace={downloadWorkspace}
             onDownloadDrafts={
               draftTexts.size || newChapterDraft || writer.conflictedPlot
                 ? downloadDrafts
@@ -769,6 +836,8 @@ export function NovelPanel({
             }
             onFork={writer.createFork}
             onOpenContext={() => setContextOpen(true)}
+            onOpenSearch={() => setSearchOpen(true)}
+            onOpenStoryBible={() => setStoryBibleOpen(true)}
             onSaveToServer={saveToServer}
             onSyncFromServer={syncFromServer}
             onRestoreVersion={writer.restoreBookVersion}

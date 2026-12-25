@@ -102,8 +102,14 @@ export function compressedChapterPrompt(
   novel: Novel,
   through: number,
   cursor: CompressionCursor,
+  partialDraft?: string,
 ) {
-  return chapterPrompt(config, novelWithCompression(novel, cursor), through);
+  return chapterPrompt(
+    config,
+    novelWithCompression(novel, cursor),
+    through,
+    partialDraft,
+  );
 }
 
 export function planCompressionBatch(

@@ -34,12 +34,8 @@ import {
   readNovelHistory,
 } from "./novel-history-store";
 import { NovelComposerThinking } from "./novel-tool-trace";
-import {
-  type ThinkingHistoryEntry,
-  thinkingHistoryPhase,
-  thinkingHistoryQuestion,
-} from "./thinking-history";
-import { useThinkingHistory } from "./thinking-history-context";
+import { thinkingHistoryPhase } from "./thinking-history";
+import { useThinkingHistoryWorkspace } from "./thinking-history-context";
 
 const dayFormat = new Intl.DateTimeFormat("zh-CN", { dateStyle: "long" });
 const timeFormat = new Intl.DateTimeFormat("zh-CN", {
@@ -62,38 +58,34 @@ function HistoryRow({
   onOpen,
   onReuse,
 }: {
-  entry: HistorySummary | ThinkingHistoryEntry;
+  entry: HistorySummary;
   pending: boolean;
   disabled: boolean;
   onOpen: (entry: HistorySummary) => void;
   onReuse: (text: string) => void;
 }) {
-  const saved = "hasResult" in entry ? entry : undefined;
-  const question =
-    "hasResult" in entry
-      ? (entry.question?.trim() ?? "")
-      : thinkingHistoryQuestion(entry);
+  const question = entry.question?.trim() ?? "";
   const hasProse =
     entry.status === "completed" ||
     entry.phase === "writing" ||
     Boolean(entry.answer?.includes("撰写"));
 
   const resultButton =
-    saved?.hasResult && saved.status !== "running" ? (
+    entry.hasResult && entry.status !== "running" ? (
       <Button
         type="button"
         size="sm"
         variant="soft"
         className="mr-1.5 h-7 shrink-0 px-2 text-xs"
         disabled={disabled}
-        onClick={() => onOpen(saved)}
+        onClick={() => onOpen(entry)}
       >
         {pending ? <Spinner data-icon="inline-start" /> : null}
         查看结果
       </Button>
     ) : null;
 
-  if (saved?.kind === "chapter-save") {
+  if (entry.kind === "chapter-save") {
     return (
       <div className="flex items-center justify-between gap-1 rounded-md hover:bg-(--board-hover)">
         <div className="flex min-w-0 flex-1 flex-col gap-0.5 px-2 py-1.5">
@@ -129,7 +121,7 @@ function HistoryRow({
                   entry.status === "running" && "text-primary",
                 )}
               >
-                {statusLabel(entry.status, saved?.incomplete)}
+                {statusLabel(entry.status, entry.incomplete)}
               </span>
             </div>
             <div className="flex min-w-0 items-baseline gap-2 text-[11px] font-normal text-muted-foreground">
@@ -192,17 +184,11 @@ function HistoryRow({
 }
 
 export function NovelThinkingHistoryButton({
-  entries: entriesProp,
-  onClear: onClearProp,
   className,
 }: {
-  entries?: ThinkingHistoryEntry[];
-  onClear?: () => void;
   className?: string;
 } = {}) {
-  const shared = useThinkingHistory();
-  const legacy = entriesProp ?? shared?.entries ?? [];
-  const workspace = shared?.workspace;
+  const workspace = useThinkingHistoryWorkspace();
   const roomKey = workspace?.roomKey;
   const [pages, setPages] = useState<HistoryCursor[]>([]);
   const cursor = pages.at(-1);
@@ -219,9 +205,7 @@ export function NovelThinkingHistoryButton({
   >();
   const requesting = Boolean(request);
   const [error, setError] = useState("");
-  // 只展示确认保存后写入的 IndexedDB 创作历史；不再拼接旧版「生成即入库」的构思历史。
   const entries = page?.entries ?? [];
-  const onClear = onClearProp ?? shared?.clear;
   const [open, setOpen] = useState(false);
   const [blocked, setBlocked] = useState(false);
   const viewport = useRef<HTMLDivElement>(null);
@@ -274,7 +258,7 @@ export function NovelThinkingHistoryButton({
     setRequest({ kind: "export" });
     setError("");
     try {
-      const archive = await exportNovelHistory(roomKey, legacy);
+      const archive = await exportNovelHistory(roomKey);
       downloadText("小说创作历史.json", archive);
     } catch {
       setError("历史导出失败，请重试。");
@@ -301,11 +285,6 @@ export function NovelThinkingHistoryButton({
         >
           <DsIcon name="history" size="md" data-icon="inline-start" />
           <span className="hidden sm:inline">创作历史</span>
-          {legacy.length && !roomKey ? (
-            <span className="rounded-full bg-muted px-1.5 text-[10px] tabular-nums text-foreground">
-              {legacy.length}
-            </span>
-          ) : null}
         </Button>
       </DialogTrigger>
       <DialogContent
@@ -421,71 +400,48 @@ export function NovelThinkingHistoryButton({
               ) : null}
             </div>
 
-            {pages.length || page?.next || (legacy.length && onClear) ? (
-              <div className="flex shrink-0 items-center justify-between gap-2 border-t border-border px-3 py-1.5 sm:px-4">
-                <div>
-                  {legacy.length && onClear && !page?.next ? (
-                    <Button
-                      data-creation-danger=""
-                      type="button"
-                      variant="text"
-                      size="sm"
-                      className="px-0"
-                      onClick={() => {
-                        if (
-                          window.confirm(
-                            "清空旧版技法摘要？新记录的问答和结果会保留。",
-                          )
-                        )
-                          onClear();
-                      }}
-                    >
-                      清空旧摘要
-                    </Button>
-                  ) : null}
-                </div>
-                {pages.length || page?.next ? (
-                  <nav
-                    aria-label="创作历史分页"
-                    className="flex items-center gap-1"
+            {pages.length || page?.next ? (
+              <div className="flex shrink-0 items-center justify-end gap-2 border-t border-border px-3 py-1.5 sm:px-4">
+                <nav
+                  aria-label="创作历史分页"
+                  className="flex items-center gap-1"
+                >
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    size="icon"
+                    className="size-8"
+                    aria-label="上一页"
+                    title="上一页"
+                    disabled={!pages.length || requesting}
+                    onClick={() => {
+                      setPage(undefined);
+                      setPages((value) => value.slice(0, -1));
+                    }}
                   >
-                    <Button
-                      type="button"
-                      variant="ghost"
-                      size="icon"
-                      className="size-8"
-                      aria-label="上一页"
-                      title="上一页"
-                      disabled={!pages.length || requesting}
-                      onClick={() => {
-                        setPage(undefined);
-                        setPages((value) => value.slice(0, -1));
-                      }}
-                    >
-                      <DsIcon name="chevron-left" size="md" />
-                    </Button>
-                    <span className="px-1 text-xs text-muted-foreground tabular-nums">
-                      第 {pages.length + 1} 页
-                    </span>
-                    <Button
-                      type="button"
-                      variant="ghost"
-                      size="icon"
-                      className="size-8"
-                      aria-label="下一页"
-                      title="下一页"
-                      disabled={!page?.next || requesting}
-                      onClick={() => {
-                        if (!page?.next) return;
-                        const next = page.next;
-                        setPage(undefined);
-                        setPages((value) => [...value, next]);
-                      }}
-                    >
-                      <DsIcon name="chevron-right" size="md" />
-                    </Button>
-                  </nav>
-                ) : null}
+                    <DsIcon name="chevron-left" size="md" />
+                  </Button>
+                  <span className="px-1 text-xs text-muted-foreground tabular-nums">
+                    第 {pages.length + 1} 页
+                  </span>
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    size="icon"
+                    className="size-8"
+                    aria-label="下一页"
+                    title="下一页"
+                    disabled={!page?.next || requesting}
+                    onClick={() => {
+                      if (!page?.next) return;
+                      const next = page.next;
+                      setPage(undefined);
+                      setPages((value) => [...value, next]);
+                    }}
+                  >
+                    <DsIcon name="chevron-right" size="md" />
+                  </Button>
+                </nav>
               </div>
             ) : null}
           </>

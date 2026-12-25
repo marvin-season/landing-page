@@ -7,7 +7,6 @@ import {
   type HistorySummary,
   observeNovelHistory,
   readNovelHistory,
-  saveNovelHistoryResult,
   startNovelHistory,
 } from "./novel-history-store";
 
@@ -21,12 +20,13 @@ function start(key: string, id: string) {
       createdAt: 10,
       label: "润色本章",
       question: "调整语气",
-      status: "running",
+      status: "completed",
       tools: [],
-      hasResult: false,
+      hasResult: true,
     },
     { kind: "rewrite" },
     [source],
+    { raw: "润色后的正文。" },
   );
 }
 
@@ -67,20 +67,11 @@ test("history pages stay separate from prose, deduplicate sources, and do not sk
   assert.equal(archive.details.length, 22);
 });
 
-test("recovered runs keep one entry and a late checkpoint cannot replace a final partial result", async () => {
+test("duplicate startNovelHistory keeps the first saved entry idempotent", async () => {
   const key = "author:recovery";
   await start(key, "run");
-  await saveNovelHistoryResult(key, "run", "running", "已收到的正文", {
-    tools: [],
-  });
   await start(key, "run");
-  await saveNovelHistoryResult(key, "run", "cancelled", "", { tools: [] });
-  await saveNovelHistoryResult(key, "run", "running", "过时的轮询结果", {
-    tools: [],
-  });
   const history = await page(key);
   assert.equal(history.entries.length, 1);
-  assert.equal(history.entries[0].status, "cancelled");
-  assert.equal(history.entries[0].incomplete, true);
-  assert.equal((await readNovelHistory(key, "run"))?.raw, "已收到的正文");
+  assert.equal((await readNovelHistory(key, "run"))?.raw, "润色后的正文。");
 });

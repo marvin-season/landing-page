@@ -13,6 +13,12 @@ export const rewriteTurnSchema = z.object({
 export type RewriteTurn = z.infer<typeof rewriteTurnSchema>;
 
 const conversationPrompt = z.looseObject({
+  world: z.unknown().optional(),
+  novel: z.unknown().optional(),
+  sourceTitle: z.unknown().optional(),
+  skills: z.unknown().optional(),
+  skillCatalog: z.unknown().optional(),
+  importedBackground: z.unknown().optional(),
   archivedChapters: z
     .object({ throughChapter: z.number(), summary: z.string() })
     .optional(),
@@ -20,6 +26,16 @@ const conversationPrompt = z.looseObject({
   previousRewrite: rewriteTurnSchema.optional(),
   task: z.unknown().optional(),
 });
+
+const staticPrefixKeys = [
+  "world",
+  "novel",
+  "sourceTitle",
+  "skills",
+  "skillCatalog",
+  "importedBackground",
+  "archivedChapters",
+] as const;
 
 export function novelConversationMessages(
   prompt: string,
@@ -38,6 +54,7 @@ export function novelConversationMessages(
   const result = conversationPrompt.safeParse(parsed);
   if (result.success) {
     const { previousRewrite, ...current } = result.data;
+    const turns: Array<{ role: "user" | "assistant"; content: string }> = [];
     if (task === "chapter" && current.completedChapters) {
       const chapters = current.completedChapters;
       let start = chapters.length;
@@ -48,7 +65,7 @@ export function novelConversationMessages(
       )
         start--;
       for (const { title, text, brief } of chapters.slice(start)) {
-        messages.push(
+        turns.push(
           {
             role: "user",
             content: JSON.stringify({ chapter: title, requirements: brief }),
@@ -56,13 +73,16 @@ export function novelConversationMessages(
           { role: "assistant", content: text },
         );
       }
-      if (messages.length)
-        current.completedChapters = chapters
+      if (turns.length) {
+        const earlier = chapters
           .slice(0, start)
           .map(({ title, text }) => ({ title, text }));
+        if (earlier.length) current.completedChapters = earlier;
+        else delete current.completedChapters;
+      }
     }
     if (task === "rewrite" && previousRewrite) {
-      messages.push(
+      turns.push(
         {
           role: "user",
           content: JSON.stringify({
@@ -75,7 +95,7 @@ export function novelConversationMessages(
     }
     if (task === "summary" && current.archivedChapters?.summary.trim()) {
       const { throughChapter, summary } = current.archivedChapters;
-      messages.push(
+      turns.push(
         {
           role: "user",
           content: JSON.stringify({ task: "归档此前剧情", throughChapter }),
@@ -84,7 +104,29 @@ export function novelConversationMessages(
       );
       delete current.archivedChapters;
     }
-    if (messages.length) prompt = JSON.stringify(current);
+
+    if (turns.length) {
+      // 将稳定设定与更早的前文放在对话前缀，保证时间正序并提升 Prefix Caching 命中率。
+      const prefix: Record<string, unknown> = {};
+      for (const key of staticPrefixKeys) {
+        if (current[key] !== undefined) {
+          prefix[key] = current[key];
+          delete current[key];
+        }
+      }
+      if (task === "chapter" && current.completedChapters?.length) {
+        prefix.completedChapters = current.completedChapters;
+        delete current.completedChapters;
+      }
+      if (Object.keys(prefix).length) {
+        messages.push(
+          { role: "user", content: JSON.stringify(prefix) },
+          { role: "assistant", content: "已了解设定与前文上下文，请继续。" },
+        );
+      }
+      messages.push(...turns);
+      prompt = JSON.stringify(current);
+    }
   }
   messages.push({ role: "user", content: prompt });
   return messages;

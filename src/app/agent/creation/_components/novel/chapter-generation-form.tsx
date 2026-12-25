@@ -150,6 +150,7 @@ export function ChapterGenerationForm({
   onChange,
   onSkillsChange,
   onGenerate,
+  onResume,
   onWriteManually,
   manualDisabled,
 }: {
@@ -164,6 +165,7 @@ export function ChapterGenerationForm({
   onChange: (next: ChapterGenerationOptions) => void;
   onSkillsChange?: (skills: string[]) => void;
   onGenerate: () => void;
+  onResume?: () => void;
   onWriteManually?: () => void;
   manualDisabled?: boolean;
 }) {
@@ -212,6 +214,23 @@ export function ChapterGenerationForm({
           </span>
         </label>
         <div className="ml-auto flex flex-wrap items-center justify-end gap-2">
+          {onResume ? (
+            <NovelActionButton
+              hint={{
+                ...nextChapterActionHint,
+                action: "从当前草稿末尾无缝续写剩余部分，保留已写前半段。",
+              }}
+              type="button"
+              size="sm"
+              variant="outline"
+              className="whitespace-nowrap"
+              disabled={disabled || submitDisabled || !validTarget}
+              onClick={onResume}
+            >
+              <WandSparkles data-icon="inline-start" />
+              接着写完
+            </NovelActionButton>
+          ) : null}
           {onWriteManually ? (
             <NovelActionButton
               hint={localActionHint("打开空白新章，保存前仅保留为本机草稿。")}

@@ -13,6 +13,10 @@ import {
 import { CreationError, type CreationRoom, idSchema } from "./model";
 import type { Complete } from "./provider";
 import type { CreationStore } from "./store";
+import {
+  storyBibleSyncInputSchema,
+  suggestStoryBibleUpdates,
+} from "./story-bible-sync";
 
 const json = (data: unknown, status = 200) =>
   Response.json(data, {
@@ -172,6 +176,25 @@ export function createCreationHandlers({
       if (request.method === "DELETE" && !action) {
         await store.remove(ownerId, id);
         return json({ ok: true });
+      }
+      if (request.method === "POST" && action === "sync-settings") {
+        const room = await store.get(ownerId, id);
+        if (room.kind !== "novel")
+          throw new CreationError(
+            "wrong_world_kind",
+            "请在小说存档中使用设定同步",
+            409,
+          );
+        if (room.status === "ended")
+          throw new CreationError("ended", "小说已结束", 409);
+        const input = storyBibleSyncInputSchema.parse(await body(request));
+        const suggestion = await suggestStoryBibleUpdates(
+          room.config,
+          input,
+          complete,
+          request.signal,
+        );
+        return json({ suggestion });
       }
       if (request.method === "PATCH" && !action) {
         const input = z

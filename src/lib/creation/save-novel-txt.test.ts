@@ -89,3 +89,14 @@ test("readNovelTxt uses the newest manuscript and skips backups", async () => {
     await rm(root, { recursive: true, force: true });
   }
 });
+
+test("saveNovelTxt sanitizes dot-dot traversal segments", async () => {
+  const root = await mkdtemp(join(tmpdir(), "novel-txt-"));
+  try {
+    const saved = await saveNovelTxt("..", "..", "安全内容\n", root);
+    assert.equal(saved.file, join(root, "novel", "小说.txt"));
+    assert.equal(await readFile(saved.file, "utf8"), "安全内容\n");
+  } finally {
+    await rm(root, { recursive: true, force: true });
+  }
+});

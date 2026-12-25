@@ -191,6 +191,13 @@ export function useNovelStorage(
   const storageVersion = useRef<string | undefined>(initialEmpty?.version);
   const skipInitialLoad = useRef(Boolean(initialEmpty));
   const writes = useRef(Promise.resolve());
+  const inputDebounceTimer = useRef<ReturnType<typeof setTimeout> | undefined>(
+    undefined,
+  );
+  const pendingInputWrite = useRef<{
+    novel: Novel;
+    resolve: (ok: boolean) => void;
+  } | null>(null);
   const previousRef = useRef<Novel | undefined>(undefined);
   const serverCopy = useRef<ServerNovel | null>(null);
   const serverSync = useRef<Promise<unknown> | null>(null);
@@ -328,7 +335,8 @@ export function useNovelStorage(
         }
         if (!active) return;
         if (!restoredEditor) {
-          const pending = pendingBackup.read();
+          const pending = await pendingBackup.load();
+          if (!active) return;
           const restoredPending = pending
             ? restorePendingResult(
                 pending,
@@ -370,33 +378,11 @@ export function useNovelStorage(
       active = false;
     };
   }, [backup, key, pendingBackup, setError]);
-  useEffect(() => {
-    function flushWhenHidden() {
-      if (document.visibilityState === "hidden") {
-        backup.flush();
-        pendingBackup.flush();
-      }
-    }
-    function flushAll() {
-      backup.flush();
-      pendingBackup.flush();
-    }
-    window.addEventListener("pagehide", flushAll);
-    document.addEventListener("visibilitychange", flushWhenHidden);
-    return () => {
-      window.removeEventListener("pagehide", flushAll);
-      document.removeEventListener("visibilitychange", flushWhenHidden);
-      flushAll();
-    };
-  }, [backup, pendingBackup]);
-
-  function update(
+  function enqueueWrite(
     next: Novel,
     {
       persistFirst = false,
-      touch = true,
       backupPrevious = false,
-      restoreCheckpoint = false,
       chapterLineage,
       versionLabel,
       restoredLineage,
@@ -406,9 +392,7 @@ export function useNovelStorage(
       historyCommit,
     }: {
       persistFirst?: boolean;
-      touch?: boolean;
       backupPrevious?: boolean;
-      restoreCheckpoint?: boolean;
       chapterLineage?: ChapterLineage[];
       inputOnly?: boolean;
       versionLabel?: string;
@@ -416,22 +400,9 @@ export function useNovelStorage(
       expectedNovel?: Novel;
       archiveChapterId?: string;
       historyCommit?: HistoryCommit;
-    } = {},
+    },
+    publish: () => void,
   ) {
-    if (expectedNovel && expectedNovel !== latest.current)
-      return Promise.resolve(false);
-    if (!restoreCheckpoint)
-      next = invalidateEditedCheckpoint(latest.current, next);
-    if (touch && exportNovel(latest.current) !== exportNovel(next)) {
-      next = { ...next, updatedAt: Date.now() };
-    }
-    function publish() {
-      onUpdate();
-      latest.current = next;
-      setNovel(next);
-      publishSync(next);
-    }
-    if (!persistFirst) publish();
     setSaving(true);
     const write = writes.current.then(async () => {
       const previous = backupPrevious ? committed.current : previousRef.current;
@@ -477,6 +448,130 @@ export function useNovelStorage(
     return write.then(
       () => true,
       () => false,
+    );
+  }
+
+  const flushDebouncedInputRef = useRef<() => void>(() => {});
+  flushDebouncedInputRef.current = () => {
+    clearTimeout(inputDebounceTimer.current);
+    inputDebounceTimer.current = undefined;
+    const pending = pendingInputWrite.current;
+    if (!pending) return;
+    pendingInputWrite.current = null;
+    void enqueueWrite(pending.novel, { inputOnly: true }, () => {}).then(
+      pending.resolve,
+    );
+  };
+
+  useEffect(() => {
+    function flushWhenHidden() {
+      if (document.visibilityState === "hidden") {
+        flushDebouncedInputRef.current();
+        backup.flush();
+        pendingBackup.flush();
+      }
+    }
+    function flushAll() {
+      flushDebouncedInputRef.current();
+      backup.flush();
+      pendingBackup.flush();
+    }
+    window.addEventListener("pagehide", flushAll);
+    document.addEventListener("visibilitychange", flushWhenHidden);
+    return () => {
+      window.removeEventListener("pagehide", flushAll);
+      document.removeEventListener("visibilitychange", flushWhenHidden);
+      flushAll();
+    };
+  }, [backup, pendingBackup]);
+
+  function update(
+    next: Novel,
+    {
+      persistFirst = false,
+      touch = true,
+      backupPrevious = false,
+      restoreCheckpoint = false,
+      chapterLineage,
+      versionLabel,
+      restoredLineage,
+      inputOnly,
+      expectedNovel,
+      archiveChapterId,
+      historyCommit,
+    }: {
+      persistFirst?: boolean;
+      touch?: boolean;
+      backupPrevious?: boolean;
+      restoreCheckpoint?: boolean;
+      chapterLineage?: ChapterLineage[];
+      inputOnly?: boolean;
+      versionLabel?: string;
+      restoredLineage?: ChapterLineage[];
+      expectedNovel?: Novel;
+      archiveChapterId?: string;
+      historyCommit?: HistoryCommit;
+    } = {},
+  ) {
+    if (expectedNovel && expectedNovel !== latest.current)
+      return Promise.resolve(false);
+    if (!restoreCheckpoint)
+      next = invalidateEditedCheckpoint(latest.current, next);
+    const manuscriptEdited =
+      touch &&
+      (latest.current.title !== next.title ||
+        (latest.current.chapters !== next.chapters &&
+          exportNovel(latest.current) !== exportNovel(next)));
+    if (manuscriptEdited) {
+      next = { ...next, updatedAt: Date.now() };
+    }
+    function publish() {
+      onUpdate();
+      latest.current = next;
+      setNovel(next);
+      if (manuscriptEdited || latest.current.syncedAt !== next.syncedAt) {
+        publishSync(next);
+      }
+    }
+    if (inputOnly && !persistFirst) {
+      publish();
+      clearTimeout(inputDebounceTimer.current);
+      const previousPending = pendingInputWrite.current;
+      return new Promise<boolean>((resolve) => {
+        pendingInputWrite.current = {
+          novel: next,
+          resolve: (ok) => {
+            previousPending?.resolve(ok);
+            resolve(ok);
+          },
+        };
+        inputDebounceTimer.current = setTimeout(() => {
+          flushDebouncedInputRef.current();
+        }, 400);
+      });
+    }
+    if (pendingInputWrite.current) {
+      clearTimeout(inputDebounceTimer.current);
+      inputDebounceTimer.current = undefined;
+      const superseded = pendingInputWrite.current;
+      pendingInputWrite.current = null;
+      superseded.resolve(true);
+    }
+    if (!persistFirst) publish();
+    return enqueueWrite(
+      next,
+      {
+        persistFirst,
+        backupPrevious,
+        chapterLineage,
+        versionLabel,
+        restoredLineage,
+        inputOnly,
+        expectedNovel,
+        archiveChapterId,
+        historyCommit,
+      },
+      publish,
     );
   }
   function updateChapterGoal(chapterGoal: string) {

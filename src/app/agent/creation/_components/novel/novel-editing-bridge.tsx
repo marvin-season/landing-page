@@ -18,6 +18,7 @@ export type EditingChapterState = {
   initialText?: string;
   afterChapterId?: string | null;
   rewriteRange?: ChapterTextRange;
+  rewriteBaseText?: string;
   manualNext?: boolean;
   historySession?: string;
 };
@@ -106,6 +107,7 @@ export function NovelEditingBridge({
     chapterId: string,
     range?: ChapterTextRange,
     draftText?: string,
+    sourceDraftText?: string,
   ) => boolean;
   onSetEditingChapter: (next: EditingChapterState | null) => void;
   onSetSelected: (id: string | null) => void;
@@ -120,6 +122,7 @@ export function NovelEditingBridge({
     initialText,
     afterChapterId,
     rewriteRange,
+    rewriteBaseText,
     manualNext,
   } = editingChapter;
 
@@ -135,6 +138,13 @@ export function NovelEditingBridge({
           ? {
               kind: mode,
               onGenerate: () => writer.generateChapter(base, afterChapterId),
+              onResume: (existingText) =>
+                writer.generateChapter(
+                  base,
+                  afterChapterId,
+                  undefined,
+                  existingText,
+                ),
               renderForm: (props) => (
                 <ChapterGenerationForm
                   {...props}
@@ -150,6 +160,7 @@ export function NovelEditingBridge({
             ? {
                 kind: mode,
                 range: rewriteRange,
+                baseText: rewriteBaseText,
               }
             : undefined
       }
@@ -230,8 +241,8 @@ export function NovelEditingBridge({
       onSkillsChange={onUpdateWritingSkills}
       composerRequest={polishComposerRequest}
       onRequestComposer={onRequestPolishComposer}
-      onBeginChapterRewrite={(range, draftText) =>
-        onBeginChapterRewrite(base.id, range, draftText)
+      onBeginChapterRewrite={(range, draftText, sourceDraftText) =>
+        onBeginChapterRewrite(base.id, range, draftText, sourceDraftText)
       }
       onDiscardRewrite={() => {
         writer.discardRewrite();

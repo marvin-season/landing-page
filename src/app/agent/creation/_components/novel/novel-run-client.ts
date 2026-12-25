@@ -67,23 +67,26 @@ async function requestNovelRun(
   signal: AbortSignal,
   fetcher: typeof fetch,
   getFingerprint: () => Promise<string> = getBrowserFingerprint,
+  offset = 0,
 ) {
-  const url =
-    method === "POST"
-      ? "/api/novel"
-      : `/api/novel?${new URLSearchParams({ roomId: request.roomId, runId: request.runId })}`;
+  const params = new URLSearchParams({
+    roomId: request.roomId,
+    runId: request.runId,
+  });
+  if (method === "GET" && offset > 0) params.set("offset", String(offset));
+  const url = method === "POST" ? "/api/novel" : `/api/novel?${params}`;
   let body: string | undefined;
   if (method === "POST") {
     let fingerprint: string | undefined;
     try {
       fingerprint = await getFingerprint();
     } catch {
-      throw new RunHttpError(
-        400,
-        "无法识别当前浏览器，暂时不能创建。请换用常规浏览器或关闭指纹屏蔽后重试。",
-      );
+      // 指纹获取失败时仍发出请求，由服务端按角色决定是否豁免或拒绝。
+      fingerprint = undefined;
     }
-    body = JSON.stringify({ ...request, fingerprint });
+    body = JSON.stringify(
+      fingerprint ? { ...request, fingerprint } : { ...request },
+    );
   }
   const response = await fetcher(url, {
     method,
@@ -147,6 +150,7 @@ export async function followNovelRun(
   let needsSubmit = !resumed;
   let known = false;
   let retries = 0;
+  let accumulatedText = "";
   while (!signal.aborted) {
     if (needsSubmit && !maySubmit())
       throw new Error("生成请求未能确认，已停止重试。");
@@ -168,8 +172,26 @@ export async function followNovelRun(
         "GET",
         signal,
         fetcher,
+        getFingerprint,
+        accumulatedText.length,
       );
-      snapshot = novelRunStatus.parse(await response.json());
+      const raw = novelRunStatus.parse(await response.json());
+      if (
+        raw.offset !== undefined &&
+        raw.delta !== undefined &&
+        raw.offset === accumulatedText.length
+      ) {
+        accumulatedText += raw.delta;
+        snapshot = {
+          ...raw,
+          text: accumulatedText,
+          offset: undefined,
+          delta: undefined,
+        };
+      } else {
+        accumulatedText = raw.text;
+        snapshot = raw;
+      }
       signal.throwIfAborted();
     } catch (error) {
       signal.throwIfAborted();

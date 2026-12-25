@@ -24,6 +24,8 @@ export type ChapterRun = {
   task: "chapter";
   compression: Compression;
   draft: Omit<ChapterDraftBackup, "text" | "mode">;
+  /** 截断草稿续接时，已写好的前半段正文。 */
+  prefixText?: string;
   onFirstText?: () => void;
 };
 type CompressionRun = {
@@ -52,6 +54,8 @@ export type NovelRun =
       novel: Novel;
       version: number;
       range?: ChapterTextRange;
+      /** 若基于未保存的手动草稿发起润色，记录该草稿作为选段替换底稿。 */
+      baseText?: string;
       /** 本次润色要求，供构思历史「问」侧回显。 */
       requirements?: string;
       previousRewrite?: RewriteTurn;
@@ -59,7 +63,12 @@ export type NovelRun =
 
 export type RestoredNovelRun =
   | { kind: "chapter"; draft: ChapterRun["draft"] }
-  | { kind: "rewrite"; chapter: Chapter; range?: ChapterTextRange }
+  | {
+      kind: "rewrite";
+      chapter: Chapter;
+      range?: ChapterTextRange;
+      baseText?: string;
+    }
   | { kind: "plot"; mode: PlotMode; ids: PlotSelection; requirements: string };
 
 function storedChapterRun({ onFirstText: _onFirstText, ...run }: ChapterRun) {

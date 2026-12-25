@@ -14,6 +14,7 @@ import {
   loadVersionedNovel,
   novels,
   persistNovelRecord,
+  pruneBookVersions,
   readBookVersion,
 } from "./novel-local-store";
 import { readNovelRun, replaceNovelRun } from "./novel-run-client";
@@ -213,4 +214,38 @@ test("permanent cleanup is retryable and removes only the selected local book", 
   assert.ok(await readNovelHistory(other, other));
   assert.equal(await readChapterEditorDraft(other, "a"), "草稿");
   assert.ok(await readNovelRun(other));
+});
+
+test("pruneBookVersions trims oldest revisions while keeping texts referenced by retained versions", async () => {
+  const key = "author:prune";
+  await createNovelRecord({ key, novel: original, version: "v1" });
+  let expected = "v1";
+  for (let i = 2; i <= 5; i++) {
+    const version = `v${i}`;
+    await persistNovelRecord(
+      {
+        key,
+        version,
+        novel: {
+          ...original,
+          chapters: [
+            { ...original.chapters[0], text: `改写 ${i}` },
+            original.chapters[1],
+          ],
+        },
+      },
+      { expectedVersion: expected, isCurrent },
+    );
+    expected = version;
+  }
+  const removed = await pruneBookVersions(key, 2);
+  assert.equal(removed, 3);
+  await assert.rejects(readBookVersion(key, 1));
+  await assert.rejects(readBookVersion(key, 3));
+  const v4 = await readBookVersion(key, 4);
+  const v5 = await readBookVersion(key, 5);
+  assert.equal(v4.novel.chapters[0].text, "改写 4");
+  assert.equal(v4.novel.chapters[1].text, "归航。");
+  assert.equal(v5.novel.chapters[0].text, "改写 5");
+  assert.equal(v5.novel.chapters[1].text, "归航。");
 });

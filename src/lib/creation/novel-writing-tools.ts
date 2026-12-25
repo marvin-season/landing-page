@@ -3,8 +3,8 @@ import { z } from "zod";
 import {
   type WritingSkillScope,
   writingSkillIdsForScope,
-  writingSkills,
-} from "@/app/agent/creation/_components/novel/writing-skills";
+  writingSkillDefinitions as writingSkills,
+} from "@/lib/creation/writing-skills";
 
 const skillById = new Map(writingSkills.map((skill) => [skill.id, skill]));
 
@@ -24,42 +24,76 @@ export function createNovelWritingTools(
   if (!ids.length) return undefined;
   const allowed = new Set(ids);
   const applied = new Set<string>();
+  const skillEnum = z.enum(ids as [string, ...string[]]);
   return {
     apply_writing_skill: createTool({
       id: "apply_writing_skill",
       description:
-        "静默挂载一条写作技法。需要强化场景、对白或章末收束时调用；不需要可不调用。同一技法重复调用会返回已挂载结果。调用后直接写正文，不要在正文里提及本工具或技法名。",
+        "静默挂载一条或多条写作技法。支持单个 skillId 或批量 skillIds。调用后直接写正文，不要在正文里提及本工具或技法名。",
       inputSchema: z.object({
-        skillId: z.enum(ids).describe("本轮 skillCatalog 中的技法 ID"),
+        skillId: skillEnum
+          .optional()
+          .describe("单个技法 ID（来自本轮 skillCatalog）"),
+        skillIds: z
+          .array(skillEnum)
+          .min(1)
+          .optional()
+          .describe("批量挂载多个技法 ID（来自本轮 skillCatalog）"),
       }),
-      outputSchema: z.object({
-        id: z.string(),
-        name: z.string(),
-        instructions: z.string(),
-        alreadyApplied: z.boolean().optional(),
-      }),
-      execute: async ({ skillId }) => {
-        if (!allowed.has(skillId)) {
-          throw new Error(
-            `技法 ${skillId} 不在本次可选池中，请只使用 skillCatalog 里的 id。`,
-          );
+      outputSchema: z.union([
+        z.object({
+          id: z.string(),
+          name: z.string(),
+          instructions: z.string(),
+          alreadyApplied: z.boolean().optional(),
+        }),
+        z.object({
+          skills: z.array(
+            z.object({
+              id: z.string(),
+              name: z.string(),
+              instructions: z.string(),
+              alreadyApplied: z.boolean().optional(),
+            }),
+          ),
+        }),
+      ]),
+      execute: async ({ skillId, skillIds }) => {
+        const requested = skillIds?.length
+          ? skillIds
+          : skillId
+            ? [skillId]
+            : [];
+        if (!requested.length) {
+          throw new Error("请提供至少一个技法 ID（skillId 或 skillIds）。");
         }
-        const skill = skillById.get(skillId);
-        if (!skill) throw new Error(`未知技法：${skillId}`);
-        if (applied.has(skillId)) {
+        const mount = (id: string) => {
+          if (!allowed.has(id)) {
+            throw new Error(
+              `技法 ${id} 不在本次可选池中，请只使用 skillCatalog 里的 id。`,
+            );
+          }
+          const skill = skillById.get(id);
+          if (!skill) throw new Error(`未知技法：${id}`);
+          if (applied.has(id)) {
+            return {
+              id: skill.id,
+              name: skill.name,
+              instructions: skill.instructions,
+              alreadyApplied: true,
+            };
+          }
+          applied.add(id);
           return {
             id: skill.id,
             name: skill.name,
             instructions: skill.instructions,
-            alreadyApplied: true,
           };
-        }
-        applied.add(skillId);
-        return {
-          id: skill.id,
-          name: skill.name,
-          instructions: skill.instructions,
         };
+        if (skillIds?.length && !skillId) {
+          return { skills: requested.map(mount) };
+        }
+        return mount(requested[0]);
       },
     }),
   };
@@ -74,22 +108,37 @@ export function writingToolScopeForTask(
   return ["rewrite", "plot"];
 }
 
-/** 从 Writer prompt JSON 读取作者限定的技法池。 */
+/**
+ * 从 Writer prompt JSON 读取需要通过工具按需挂载的技法池。
+ * 若 prompt 已直接内联 `skills` 指令数组，则无需再走工具往返。
+ */
 export function skillPoolFromPrompt(prompt: string) {
   try {
     const parsed = JSON.parse(prompt) as {
       skillCatalog?: Array<{ id?: string }>;
-      skills?: Array<{ id?: string } | string>;
+      skills?: Array<{ id?: string; instructions?: string } | string>;
     };
+    const inlineSkills = parsed.skills;
+    if (
+      Array.isArray(inlineSkills) &&
+      inlineSkills.some(
+        (item) =>
+          typeof item === "object" &&
+          item !== null &&
+          typeof item.instructions === "string" &&
+          item.instructions.trim().length > 0,
+      )
+    ) {
+      return [];
+    }
     const catalog = parsed.skillCatalog;
     if (Array.isArray(catalog)) {
       return catalog
         .map((item) => (typeof item?.id === "string" ? item.id : ""))
         .filter(Boolean);
     }
-    const skills = parsed.skills;
-    if (Array.isArray(skills) && skills.length) {
-      return skills
+    if (Array.isArray(inlineSkills) && inlineSkills.length) {
+      return inlineSkills
         .map((item) =>
           typeof item === "string"
             ? item

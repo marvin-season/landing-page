@@ -4,6 +4,7 @@ import { deleteChapterEditorDrafts } from "./chapter-editor-drafts";
 import { deleteNovelHistory } from "./novel-history-store";
 import { deleteNovelRecord } from "./novel-local-store";
 import { deleteLocalNovelRun } from "./novel-run-client";
+import { deletePendingResultBackup } from "./pending-result-backup";
 
 export function novelArchiveLock(key: string) {
   return `novel-archive:${key}`;
@@ -18,6 +19,7 @@ export async function purgeNovelArchive(
   await deleteLocalNovelRun(key);
   await deleteContinuationDraft(key);
   await deleteChapterEditorDrafts(key);
+  await deletePendingResultBackup(key);
   await deleteNovelHistory(key);
   storage.removeItem(`novel-pending:v1:${key}`);
   storage.removeItem(`novel-thinking-history:v1:${key}`);

@@ -292,6 +292,7 @@ test("opening insertion sends prior context and only the original opening excerp
       importedBackground: novel.background,
       followingChapters: [{ title: "旧开篇", text: "早".repeat(1200) }],
       novel: { title: novel.title, style: novel.style, outline: novel.outline },
+      skills: opening.skills,
       skillCatalog: [
         {
           id: "immersive-continuity",
@@ -832,7 +833,7 @@ test("chapter requests identify the room and task without sending model credenti
   });
 });
 
-test("selected writing skills appear as skillCatalog for chapter and rewrite but not summaries", () => {
+test("selected writing skills appear as inline skills and skillCatalog for chapter and rewrite but not summaries", () => {
   const config = loadCreationTemplates()[0].config;
   const novel = createNovel(config);
   novel.skills = ["scene-driven", "chapter-hook", "missing", "dialogue-first"];
@@ -842,10 +843,18 @@ test("selected writing skills appear as skillCatalog for chapter and rewrite but
     chapter.skillCatalog.map(({ id }: { id: string }) => id),
     ["scene-driven", "chapter-hook", "dialogue-first"],
   );
-  assert.equal(chapter.skills, undefined);
+  assert.deepEqual(
+    chapter.skills.map(({ id }: { id: string }) => id),
+    ["scene-driven", "chapter-hook", "dialogue-first"],
+  );
+  assert.ok(chapter.skills[0].instructions.length > 0);
   const rewrite = JSON.parse(rewritePrompt(config, novel, "one", "收紧节奏"));
   assert.deepEqual(
     rewrite.skillCatalog.map(({ id }: { id: string }) => id),
+    ["scene-driven", "dialogue-first"],
+  );
+  assert.deepEqual(
+    rewrite.skills.map(({ id }: { id: string }) => id),
     ["scene-driven", "dialogue-first"],
   );
   const insert = JSON.parse(
@@ -859,4 +868,42 @@ test("selected writing skills appear as skillCatalog for chapter and rewrite but
   assert.equal(summary.skillCatalog, undefined);
   assert.equal(summary.skills, undefined);
   assert.equal(JSON.stringify(summary).includes("scene-driven"), false);
+});
+
+test("chapterPrompt supports resuming a truncated partial draft", () => {
+  const config = loadCreationTemplates()[0].config;
+  const novel = createNovel(config);
+  novel.chapters = [{ id: "one", title: "第1章", text: "前情。" }];
+  const resumed = JSON.parse(
+    chapterPrompt(config, novel, 1, "风从巷口吹过来，他停下了脚步"),
+  );
+  assert.equal(resumed.partialDraft, "风从巷口吹过来，他停下了脚步");
+  assert.equal(resumed.task.mode, "resume");
+  assert.match(resumed.task.instructions, /无缝续写/);
+});
+
+test("rewritePrompt can target an unsaved manual draft without mutating saved chapters", () => {
+  const config = loadCreationTemplates()[0].config;
+  const novel = createNovel(config);
+  novel.chapters = [{ id: "one", title: "第1章", text: "旧的已保存正文。" }];
+  const draftText = "前段。需要润色的草稿片段。后段。";
+  const start = draftText.indexOf("需要润色的草稿片段。");
+  const end = start + "需要润色的草稿片段。".length;
+  const prompt = JSON.parse(
+    rewritePrompt(
+      config,
+      novel,
+      "one",
+      "写得更克制",
+      { start, end },
+      true,
+      false,
+      undefined,
+      draftText,
+    ),
+  );
+  assert.equal(prompt.targetChapter.selection.text, "需要润色的草稿片段。");
+  assert.equal(prompt.targetChapter.selection.before, "前段。");
+  assert.equal(prompt.targetChapter.selection.after, "后段。");
+  assert.equal(novel.chapters[0].text, "旧的已保存正文。");
 });

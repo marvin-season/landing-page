@@ -1,3 +1,4 @@
+import Dexie, { type Table } from "dexie";
 import { z } from "zod";
 import {
   novelRunPhase,
@@ -59,49 +60,127 @@ const pendingSchema = z.discriminatedUnion("kind", [
 
 export type PendingResultBackup = z.infer<typeof pendingSchema>;
 
+const db = new Dexie("world-novel-pending-results");
+db.version(1).stores({ pending: "roomKey" });
+const pendingTable: Table<
+  { roomKey: string; data: PendingResultBackup },
+  string
+> = db.table("pending");
+
+export function deletePendingResultBackup(roomKey: string) {
+  return pendingTable.delete(roomKey);
+}
+
 export function createPendingResultBackup(
   roomKey: string,
   storage: () => Pick<Storage, "getItem" | "setItem" | "removeItem">,
   onError: (failed: boolean) => void,
+  { useIndexedDb = true }: { useIndexedDb?: boolean } = {},
 ) {
-  const key = `novel-pending:v1:${roomKey}`;
+  const legacyKey = `novel-pending:v1:${roomKey}`;
   let pending: PendingResultBackup | null = null;
   let dirty = false;
+  let latestWrite: Promise<void> | undefined;
 
-  function persist() {
-    if (!dirty) return;
+  function readLegacy(): PendingResultBackup | null {
     try {
-      if (pending) storage().setItem(key, JSON.stringify(pending));
-      else storage().removeItem(key);
-      dirty = false;
-      onError(false);
+      const raw = storage().getItem(legacyKey);
+      const value = raw ? pendingSchema.safeParse(JSON.parse(raw)) : null;
+      return value?.success ? value.data : null;
     } catch {
-      onError(true);
+      return null;
     }
   }
 
-  return {
-    read() {
+  function clearLegacy() {
+    try {
+      storage().removeItem(legacyKey);
+    } catch {
+      // ignore storage cleanup errors
+    }
+  }
+
+  function persist() {
+    if (!dirty) return latestWrite;
+    dirty = false;
+    if (!useIndexedDb) {
       try {
-        const raw = storage().getItem(key);
-        const value = raw ? pendingSchema.safeParse(JSON.parse(raw)) : null;
-        pending = value?.success ? value.data : null;
-        return pending;
+        if (pending) storage().setItem(legacyKey, JSON.stringify(pending));
+        else storage().removeItem(legacyKey);
+        onError(false);
       } catch {
-        return null;
+        dirty = true;
+        onError(true);
       }
+      return undefined;
+    }
+    const next = pending;
+    const tx = next
+      ? pendingTable.put({ roomKey, data: next })
+      : pendingTable.delete(roomKey);
+    const write = tx.then(
+      () => {
+        if (latestWrite !== write) return;
+        clearLegacy();
+        onError(false);
+      },
+      () => {
+        if (latestWrite !== write) return;
+        dirty = true;
+        onError(true);
+      },
+    );
+    latestWrite = write;
+    return write;
+  }
+
+  return {
+    /** 同步读取当前内存缓存（或在非 IndexedDB 模式下直接读 storage）。 */
+    read() {
+      if (!useIndexedDb) {
+        pending = readLegacy();
+        return pending;
+      }
+      return pending;
+    },
+    /** 异步从 IndexedDB 读取，若发现旧 localStorage 残留则平滑迁入并清理。 */
+    async load() {
+      if (!useIndexedDb) {
+        pending = readLegacy();
+        return pending;
+      }
+      try {
+        const stored = await pendingTable.get(roomKey);
+        const parsed = stored ? pendingSchema.safeParse(stored.data) : null;
+        if (parsed?.success) {
+          pending = parsed.data;
+          clearLegacy();
+          return pending;
+        }
+      } catch {
+        // fallback to legacy localStorage check
+      }
+      const legacy = readLegacy();
+      if (legacy) {
+        pending = legacy;
+        dirty = true;
+        await persist();
+        return pending;
+      }
+      pending = null;
+      return null;
     },
     write(next: PendingResultBackup) {
       pending = next;
       dirty = true;
-      persist();
+      void persist();
       return !dirty;
     },
     flush: persist,
     clear() {
       pending = null;
       dirty = true;
-      persist();
+      void persist();
     },
   };
 }
