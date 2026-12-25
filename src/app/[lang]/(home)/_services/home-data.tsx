@@ -89,7 +89,7 @@ export const navLinks: HomeNavLinkData[] = [
     iconSlot: <DsIcon name="bot" size="md" />,
   },
   {
-    href: "/agent/worlds",
+    href: "/agent/creation",
     analyticsId: "worlds",
     title: "创作",
     description: "AI 长篇小说续写、润色与剧情整理工作台",

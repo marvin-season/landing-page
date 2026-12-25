@@ -16,7 +16,7 @@
 ## 使用方式
 
 - **Chat API**：`src/app/api/chat/route.ts` 使用 `handleChatStream` 与 `mastra` 处理流式对话
-- **创作（小说）**：`/api/novel` 按任务调用 `writer`、`editor` 或 `archivist`；`setting-extractor` 用于从正文提取模板与连接测试（经 `src/lib/group-chat/provider.ts`）。固定提示词位于 `agents/novel-instructions.ts`，多轮消息由调用方传入，续写和润色可挂载写作技法 toolset，不启用自动 Memory。开发环境走本地 Magpie 代理，生产环境直连 `deepseek/deepseek-chat`，详见[创作模块运行架构](../docs/open-world/architecture.md)。
+- **创作（小说）**：`/api/novel` 按任务调用 `writer`、`editor` 或 `archivist`；`setting-extractor` 用于从正文提取模板与连接测试（经 `src/lib/creation/provider.ts`）。固定提示词位于 `agents/novel-instructions.ts`，多轮消息由调用方传入，续写和润色可挂载写作技法 toolset，不启用自动 Memory。开发环境走本地 Magpie 代理，生产环境直连 `deepseek/deepseek-chat`，详见[创作模块运行架构](../docs/creation/architecture.md)。
 - **Thread**：`server/thread/index.ts` 通过 `mastra` 获取 agent memory，用于会话/线程
 
 ## 别名

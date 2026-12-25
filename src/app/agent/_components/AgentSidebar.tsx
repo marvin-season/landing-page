@@ -19,16 +19,15 @@ import {
 import { cn } from "@landing-page/utils";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import {
+  BookOpen,
   ChevronsLeft,
   ChevronsRight,
-  Globe,
   Loader2,
   LogOut,
   Menu,
   MessageSquare,
   MessageSquarePlus,
   Pencil,
-  Plus,
   Trash2,
 } from "lucide-react";
 import { useLinkStatus } from "next/link";
@@ -38,11 +37,9 @@ import { useCallback, useState } from "react";
 import { Link } from "@/components/link/link";
 import { ThemeSwitcher } from "@/components/theme/theme-switcher";
 import { useTRPC } from "@/lib/trpc";
-import { worldsWorksPath } from "@/lib/worlds-paths";
-import { isWorldsPath } from "./agent-paths";
+import { isCreationPath } from "./agent-paths";
 import { SidebarListLink } from "./sidebar-list-link";
 import { WorkspaceNav } from "./workspace-nav";
-import { WorldsListContent } from "./worlds-list-content";
 
 dayjs.extend(relativeTime);
 dayjs.locale("zh-cn");
@@ -496,8 +493,6 @@ function DesktopCollapsedContent({
   user?: AgentUser;
   onExpand: () => void;
 }) {
-  const pathname = usePathname();
-  const worlds = isWorldsPath(pathname);
   const createMutation = useCreateThread();
 
   return (
@@ -506,29 +501,23 @@ function DesktopCollapsedContent({
         <DesktopRailButton label="展开侧边栏" onClick={onExpand}>
           <ChevronsRight className="size-4" />
         </DesktopRailButton>
-        <DesktopRailLink href="/agent" label="对话" active={!worlds}>
+        <DesktopRailLink href="/agent" label="对话" active>
           <MessageSquare className="size-4" />
         </DesktopRailLink>
-        <DesktopRailLink href="/agent/worlds" label="创作" active={worlds}>
-          <Globe className="size-4" />
+        <DesktopRailLink href="/agent/creation" label="创作" active={false}>
+          <BookOpen className="size-4" />
         </DesktopRailLink>
-        {worlds ? (
-          <DesktopRailLink href={worldsWorksPath} label="新建创作">
-            <Plus className="size-4" />
-          </DesktopRailLink>
-        ) : (
-          <DesktopRailButton
-            label="新建对话"
-            onClick={() => createMutation.mutate(undefined)}
-            disabled={createMutation.isPending}
-          >
-            {createMutation.isPending ? (
-              <Loader2 className="size-4 animate-spin" />
-            ) : (
-              <MessageSquarePlus className="size-4" />
-            )}
-          </DesktopRailButton>
-        )}
+        <DesktopRailButton
+          label="新建对话"
+          onClick={() => createMutation.mutate(undefined)}
+          disabled={createMutation.isPending}
+        >
+          {createMutation.isPending ? (
+            <Loader2 className="size-4 animate-spin" />
+          ) : (
+            <MessageSquarePlus className="size-4" />
+          )}
+        </DesktopRailButton>
       </div>
 
       <div className="mt-auto flex w-full flex-col items-center">
@@ -554,22 +543,16 @@ type AgentSidebarProps = {
 export function AgentSidebar({ user }: AgentSidebarProps) {
   const pathname = usePathname();
   const isAgentRoute = pathname.startsWith("/agent");
-  const worlds = isWorldsPath(pathname);
+  const isCreation = isCreationPath(pathname);
   const [open, setOpen] = useState(false);
-  const [chatCollapsed, setChatCollapsed] = useState(false);
-  const [worldsCollapsed, setWorldsCollapsed] = useState(true);
-  if (worlds) {
+  const [collapsed, setCollapsed] = useState(false);
+  if (isCreation) {
     return null;
   }
-  const collapsed = worlds ? worldsCollapsed : chatCollapsed;
-  const setCollapsed = worlds ? setWorldsCollapsed : setChatCollapsed;
   const closeSheet = () => setOpen(false);
-  const listContent = (onItemClick?: () => void) =>
-    worlds ? (
-      <WorldsListContent onItemClick={onItemClick} className="flex-1" />
-    ) : (
-      <ThreadListContent onItemClick={onItemClick} className="flex-1" />
-    );
+  const listContent = (onItemClick?: () => void) => (
+    <ThreadListContent onItemClick={onItemClick} className="flex-1" />
+  );
 
   const desktopSidebar = (
     <aside
@@ -663,9 +646,7 @@ export function AgentSidebar({ user }: AgentSidebarProps) {
           </div>
         </SheetContent>
       </Sheet>
-      <span className="ml-2 text-sm font-semibold">
-        {worlds ? "创作" : "对话"}
-      </span>
+      <span className="ml-2 text-sm font-semibold">对话</span>
     </header>
   );
 

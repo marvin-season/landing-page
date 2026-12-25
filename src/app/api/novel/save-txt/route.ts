@@ -4,7 +4,7 @@ import {
   novelTxtRelativePath,
   readNovelTxt,
   saveNovelTxt,
-} from "@/lib/group-chat/save-novel-txt";
+} from "@/lib/creation/save-novel-txt";
 
 export const runtime = "nodejs";
 

@@ -9,14 +9,14 @@ import { isBookkeepingPath, locales, sourceLocale } from "@/lib/i18n/locales";
 import {
   getAuthorizationUrl,
   getProtectedPage,
-  isPublicWorldsHome,
+  isPublicCreationHome,
 } from "@/lib/page-auth";
 
 const defaultPrefix = `/${sourceLocale}`;
 
 export async function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
-  if (isPublicWorldsHome(pathname)) return NextResponse.next();
+  if (isPublicCreationHome(pathname)) return NextResponse.next();
   const protectedPage = getProtectedPage(pathname);
 
   if (protectedPage) {

@@ -21,11 +21,11 @@ describe("isProtectedPath", () => {
   });
 
   it("allows the worlds home while protecting the workspace below it", () => {
-    assert.equal(isProtectedPath("/agent/worlds"), false);
-    assert.equal(isProtectedPath("/agent/worlds/"), false);
-    assert.equal(getSafeReturnTo("/agent/worlds"), "/");
+    assert.equal(isProtectedPath("/agent/creation"), false);
+    assert.equal(isProtectedPath("/agent/creation/"), false);
+    assert.equal(getSafeReturnTo("/agent/creation"), "/");
     for (const path of ["works", "templates", "room-1"]) {
-      const pathname = `/agent/worlds/${path}`;
+      const pathname = `/agent/creation/${path}`;
       assert.equal(isProtectedPath(pathname), true);
       assert.equal(getSafeReturnTo(pathname), pathname);
     }

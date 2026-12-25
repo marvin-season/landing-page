@@ -82,8 +82,8 @@ AI 创建的 git 提交，说明末尾必须单独一行写 `AI提交：模型�
 
 Read `docs/architecture.md` before changing routing, API, tRPC, Mastra, or stream behavior. See `docs/design-system.md` before changing Figma tokens, icons, atomic components, or reusable blocks. See `docs/auth.md` before changing login, page gates, roles, or API auth. See `docs/i18n.md` before editing localized copy. Stream chat, admin, and Mastra details are documented in `src/lib/stream/README.md`, `src/app/[lang]/admin/README.md`, and `mastra-server/README.md`. The full index is `docs/README.md`.
 
-- **文档同步**：行为或接口变了，就在同一次改动里更新已经描述它的文档，不要等用户再提。用 `docs/README.md` 定位文档；开放世界看 `docs/open-world/`。只改与本次行为矛盾的句子，不新写文档，不重写无关章节，也不改 `docs/superpowers/` 里的历史规格和计划。
-- **小说模式迭代表**：改动 `docs/open-world/novel-*.md`、`src/app/agent/worlds/_components/novel/**`、`src/app/api/novel/**` 或 `src/lib/group-chat/novel.ts` 的功能或界面时，在同一次改动里更新 `docs/open-world/novel-iterations.md`（新增轮次补行，类型用「新特性」「功能优化」「UI优化」，状态只用「未开始」「已实现」「已交付」，原行改状态不重复新增；细节写在 `docs/open-world/novel-mode.md`）。
+- **文档同步**：行为或接口变了，就在同一次改动里更新已经描述它的文档，不要等用户再提。用 `docs/README.md` 定位文档；创作模块看 `docs/creation/`。只改与本次行为矛盾的句子，不新写文档，不重写无关章节，也不改 `docs/superpowers/` 里的历史规格和计划。
+- **小说模式迭代表**：改动 `docs/creation/novel-*.md`、`src/app/agent/creation/_components/novel/**`、`src/app/api/novel/**` 或 `src/lib/creation/novel.ts` 的功能或界面时，在同一次改动里更新 `docs/creation/novel-iterations.md`（新增轮次补行，类型用「新特性」「功能优化」「UI优化」，状态只用「未开始」「已实现」「已交付」，原行改状态不重复新增；细节写在 `docs/creation/novel-mode.md`）。
 - **新增约定与技能**：需要跨任务长期保留的项目约定统一记入本文件（`AGENTS.md`）；可复用的工作流或领域知识放在 `.agents/skills/<name>/SKILL.md`（不新建 `.cursor/`、`.codex/` 等工具专属目录）。
 - 必要时可以进行最小可行性的重构来简化既有代码和新需求。
 - 除非特别说明，否则不需要处理多语言相关改动。明确要求处理多语言时，仅处理中文（`zh`）和英文（`en`）。

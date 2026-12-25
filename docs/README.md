@@ -8,8 +8,8 @@
 | [AGENTS.md](../AGENTS.md) | Agent | 统一 Agent 开发规范、组件分层、Skills 与子系统入口 |
 | [docs/architecture.md](./architecture.md) | 人 / Agent | 架构总览、目录、tRPC、Mastra、路由 |
 | [docs/design-system.md](./design-system.md) | 人 / Agent | Figma 单一事实源设计系统：四层架构、同步命令、变量约定与门禁清单 |
-| [创作模块文档](./open-world/README.md) | 人 / Agent | 运行架构、小说创作与流程图 |
-| [小说模式迭代](./open-world/novel-iterations.md) | 人 / Agent | 小说模式的产品定位、迭代表与状态 |
+| [创作模块文档](./creation/README.md) | 人 / Agent | 运行架构、小说创作与流程图 |
+| [小说模式迭代](./creation/novel-iterations.md) | 人 / Agent | 小说模式的产品定位、迭代表与状态 |
 | [docs/auth.md](./auth.md) | 人 / Agent | 登录、页面门闩、角色与 API 鉴权 |
 | [docs/tech-stack.md](./tech-stack.md) | 人 | 技术栈表（版本以 package.json 为准） |
 | [docs/i18n.md](./i18n.md) | 人 / Agent | Lingui 与国际化流程 |

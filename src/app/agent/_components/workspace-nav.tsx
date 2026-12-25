@@ -4,11 +4,11 @@ import { cn } from "@landing-page/utils";
 import { BookOpen, MessageSquare } from "lucide-react";
 import { usePathname } from "next/navigation";
 import { Link } from "@/components/link/link";
-import { isWorldsPath } from "./agent-paths";
+import { isCreationPath } from "./agent-paths";
 
 const items = [
   { href: "/agent", label: "对话", worlds: false, icon: MessageSquare },
-  { href: "/agent/worlds", label: "创作", worlds: true, icon: BookOpen },
+  { href: "/agent/creation", label: "创作", worlds: true, icon: BookOpen },
 ] as const;
 
 export function WorkspaceNav({
@@ -19,7 +19,7 @@ export function WorkspaceNav({
   className?: string;
 }) {
   const pathname = usePathname();
-  const worlds = isWorldsPath(pathname);
+  const worlds = isCreationPath(pathname);
 
   return (
     <nav

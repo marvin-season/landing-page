@@ -1,8 +1,8 @@
 import type { MetadataRoute } from "next";
 import { getBookkeepingAlternates } from "@/lib/bookkeeping-seo";
+import { creationHomePath } from "@/lib/creation-paths";
 import { availableLocales } from "@/lib/i18n/locales";
 import { getSiteOrigin } from "@/lib/site-origin";
-import { worldsHomePath } from "@/lib/worlds-paths";
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const origin = await getSiteOrigin();
@@ -24,5 +24,5 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       };
     },
   );
-  return [...bookkeeping, { url: `${origin}${worldsHomePath}` }];
+  return [...bookkeeping, { url: `${origin}${creationHomePath}` }];
 }

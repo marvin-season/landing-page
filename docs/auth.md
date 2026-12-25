@@ -35,7 +35,7 @@ flowchart LR
 |---|---|---|---|
 | `/resume` | `true` | `/resume`，其他语言 `/{lang}/resume` | 简历；未登录不可看 |
 | `/admin` | `true` | `/admin`，其他语言 `/{lang}/admin` | 管理入口与子页，旧记账跳转地址除外 |
-| `/agent` | `false` | 只有 `/agent`，无语言前缀 | Agent 对话和工作区，开放世界首页 `/agent/worlds` 除外 |
+| `/agent` | `false` | 只有 `/agent`，无语言前缀 | Agent 对话和工作区，创作首页 `/agent/creation` 除外 |
 
 `locale: true` 会同时匹配无前缀和所有 `/{lang}` 前缀（含 `/en/...`）。`locale: false` 只匹配该 path 本身及其子路径。
 
@@ -53,7 +53,7 @@ Next.js 16 用 `src/proxy.ts` 拦截页面请求（不再需要根目录 `middle
 
 顺序：
 
-1. 公开的 `/agent/worlds` 首页直接放行，其余路径通过 `getProtectedPage(pathname)` 检查。
+1. 公开的 `/agent/creation` 首页直接放行，其余路径通过 `getProtectedPage(pathname)` 检查。
 2. 命中受保护页则 `await auth()`。
    - 没有 `session.user.id` → `302` 到 `getAuthorizationUrl(pathname)`。
    - 已登录且 `locale: false`（`/agent`）→ `next()`，不再做语言重写。
@@ -125,7 +125,7 @@ NextAuth `pages.signIn` 仍是 `/auth`（英文无前缀）。
 
 ### 4.5 登出
 
-Agent 侧边栏与开放世界大厅顶栏（首页 / 我的作品 / 预设模板）都用客户端 `signOut({ callbackUrl: "/auth" })`。登出后落到英文登录页。公开首页仅在已登录时显示该按钮；我的作品与预设模板本身需登录，顶栏始终可退。按钮见 [`WorldSignOutButton`](../src/app/agent/worlds/_components/world-sign-out-button.tsx)。
+Agent 侧边栏与创作大厅顶栏（首页 / 我的作品 / 预设模板）都用客户端 `signOut({ callbackUrl: "/auth" })`。登出后落到英文登录页。公开首页仅在已登录时显示该按钮；我的作品与预设模板本身需登录，顶栏始终可退。按钮见 [`CreationSignOutButton`](../src/app/agent/creation/_components/creation-sign-out-button.tsx)。
 
 ## 5. Session
 

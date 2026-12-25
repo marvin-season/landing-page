@@ -93,9 +93,9 @@ flowchart TB
 
 #### 创作（小说工作台）
 
-`/agent/worlds` 是可公开访问和索引的创作首页。`/agent/worlds/works`（我的作品）、`/agent/worlds/templates`（预设模板）与 `/agent/worlds/[roomId]`（作品详情）要求登录。创作模块专注于长篇小说模式：通过 `/api/group-chat` 管理作品云端设定与预设，通过 `/api/novel` 将续写、润色和剧情归档分配给对应的 Agent（`writer`、`editor`、`archivist`、`setting-extractor`）。开发环境走本地 Magpie 代理，生产环境直连 DeepSeek。
+`/agent/creation` 是可公开访问和索引的创作首页。`/agent/creation/works`（我的作品）、`/agent/creation/templates`（预设模板）与 `/agent/creation/[roomId]`（作品详情）要求登录。创作模块专注于长篇小说模式：通过 `/api/creation` 管理作品云端设定与预设，通过 `/api/novel` 将续写、润色和剧情归档分配给对应的 Agent（`writer`、`editor`、`archivist`、`setting-extractor`）。开发环境走本地 Magpie 代理，生产环境直连 DeepSeek。
 
-作品页可按名称查找作品、新建空白小说或导入 TXT/Markdown；模板页的「预设模板」展示 `data/novels/template/*.json`，「我的模板」展示账号保存的创作和角色预设。小说设定（书名、文风、大纲、字数）在详情页的「设定」中与背景设定一起编辑，和章节一起保存在浏览器 IndexedDB。完整模块关系、生命周期和当前限制见[创作模块文档](./open-world/README.md)。
+作品页可按名称查找作品、新建空白小说或导入 TXT/Markdown；模板页的「预设模板」展示 `data/novels/template/*.json`，「我的模板」展示账号保存的创作和角色预设。小说设定（书名、文风、大纲、字数）在详情页的「设定」中与背景设定一起编辑，和章节一起保存在浏览器 IndexedDB。完整模块关系、生命周期和当前限制见[创作模块文档](./creation/README.md)。
 
 ### 3.3 认证 `src/app/[lang]/auth/`
 
@@ -171,7 +171,7 @@ flowchart TB
 - [技术栈清单](./tech-stack.md)
 - [i18n](./i18n.md)
 - [Mastra 目录说明](../mastra-server/README.md)
-- [开放世界文档](./open-world/README.md)
+- [创作模块文档](./creation/README.md)
 - 根目录 [README](../README.md)
 
 版本与依赖以仓库内 `package.json` 为准；`docs/tech-stack.md` 中的版本号若与 `package.json` 不一致，以 **`package.json` 为权威**。
