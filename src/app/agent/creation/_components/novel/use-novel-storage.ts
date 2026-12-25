@@ -122,7 +122,15 @@ export function observeNovelList(roomIds: readonly string[]) {
     return new Map(
       rows.map(({ key, novel }) => [
         key.slice(key.lastIndexOf(":") + 1),
-        { title: novel.title, updatedAt: novel.updatedAt },
+        {
+          title: novel.title,
+          updatedAt: novel.updatedAt,
+          chapterCount: novel.chapters.length,
+          totalWords: novel.chapters.reduce(
+            (sum, chapter) => sum + chapter.text.length,
+            0,
+          ),
+        },
       ]),
     );
   });

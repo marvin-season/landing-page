@@ -46,6 +46,7 @@ export function CreationRoomView({ roomId }: { roomId: string }) {
   const [novelBusy, setNovelBusy] = useState(false);
   const [novelChapterStatus, setNovelChapterStatus] = useState<{
     count: number;
+    totalWords: number;
     saving: boolean;
   } | null>(null);
   const [novelEditing, setNovelEditing] = useState(false);
@@ -188,7 +189,7 @@ export function CreationRoomView({ roomId }: { roomId: string }) {
                     phase={novelBusy ? "正在创作章节…" : ""}
                     reason={
                       novelChapterStatus
-                        ? `已完成 ${novelChapterStatus.count} 章${novelChapterStatus.saving ? " · 正在保存…" : ""}`
+                        ? `已完成 ${novelChapterStatus.count} 章${novelChapterStatus.totalWords > 0 ? ` · ${novelChapterStatus.totalWords.toLocaleString("zh-CN")} 字` : ""}${novelChapterStatus.saving ? " · 正在保存…" : ""}`
                         : "章节创作"
                     }
                     actionPending={actionPending}

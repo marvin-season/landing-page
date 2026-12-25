@@ -95,7 +95,11 @@ export function NovelPanel({
   onEditingChange: (editing: boolean) => void;
   onScrollTopChange: (scrollTop: number) => void;
   onContext?: (value: NovelContextBridge | null) => void;
-  onChapterStatus?: (status: { count: number; saving: boolean }) => void;
+  onChapterStatus?: (status: {
+    count: number;
+    totalWords: number;
+    saving: boolean;
+  }) => void;
   onRoomUpdated?: (room: CreationRoom) => void;
 }) {
   const confirm = useNovelConfirm();
@@ -258,13 +262,24 @@ export function NovelPanel({
     onOpenGeneration: openGeneration,
     serverSynced: writer.serverSynced,
   });
+  const totalWords = useMemo(
+    () => novel.chapters.reduce((sum, item) => sum + item.text.length, 0),
+    [novel.chapters],
+  );
   useEffect(() => {
     if (!ready) return;
     onChapterStatus?.({
       count: novel.chapters.length,
+      totalWords,
       saving: writer.saving,
     });
-  }, [novel.chapters.length, onChapterStatus, ready, writer.saving]);
+  }, [
+    novel.chapters.length,
+    onChapterStatus,
+    ready,
+    totalWords,
+    writer.saving,
+  ]);
   const publishContext = useRef(onContext);
   const saveContext = useRef(writer.updateContext);
   publishContext.current = onContext;

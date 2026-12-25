@@ -36,6 +36,10 @@ import { BookVersionsDialog } from "./novel/book-versions-dialog";
 import { createImportedNovel, type ImportedNovel } from "./novel/import-novel";
 import { createNovel, type Novel } from "./novel/model";
 import {
+  NovelConfirmProvider,
+  useNovelConfirm,
+} from "./novel/novel-confirm-dialog";
+import {
   loadVersionedNovel,
   observeLocalBooks,
   readBookVersion,
@@ -47,13 +51,25 @@ import {
   purgeLocalBook,
 } from "./novel/use-novel-storage";
 
-export function CreationLobby({
+export function CreationLobby(props: {
+  defaultConfig?: CreationConfig;
+  ownerId?: string;
+}) {
+  return (
+    <NovelConfirmProvider>
+      <CreationLobbyContent {...props} />
+    </NovelConfirmProvider>
+  );
+}
+
+function CreationLobbyContent({
   defaultConfig,
   ownerId,
 }: {
   defaultConfig?: CreationConfig;
   ownerId?: string;
 }) {
+  const confirm = useNovelConfirm();
   const router = useRouter();
   const queryClient = useQueryClient();
   const [editing, setEditing] = useState<CreateWorkDraft | null>(null);
@@ -81,7 +97,15 @@ export function CreationLobby({
     queryFn: () => creationRequest<{ presets: CreationPreset[] }>("presets"),
   });
   const [localNovels, setLocalNovels] = useState<
-    ReadonlyMap<string, { title: string; updatedAt?: number }>
+    ReadonlyMap<
+      string,
+      {
+        title: string;
+        updatedAt?: number;
+        chapterCount: number;
+        totalWords: number;
+      }
+    >
   >(() => new Map());
   useEffect(() => {
     const ids = rooms.data?.rooms.map(({ id }) => id);
@@ -178,9 +202,12 @@ export function CreationLobby({
     if (actionsDisabled || !ownerId || !book.key.startsWith(`${ownerId}:`))
       return;
     if (
-      !window.confirm(
-        `彻底清除《${book.title || "未命名小说"}》的本机存档？正文、所有版本、创作历史和草稿都将永久删除，无法撤销。服务器上的作品和 TXT 仍会保留。`,
-      )
+      !(await confirm({
+        title: "彻底清除本机存档",
+        description: `彻底清除《${book.title || "未命名小说"}》的本机存档？正文、所有版本、创作历史和草稿都将永久删除，无法撤销。服务器上的作品和 TXT 仍会保留。`,
+        confirmLabel: "永久清除",
+        destructive: true,
+      }))
     )
       return;
     setPending(true);
@@ -196,9 +223,13 @@ export function CreationLobby({
 
   async function remove(room: RoomListItem) {
     if (
-      !window.confirm(
-        "删除这部作品的云端记录后将无法再从作品列表打开小说。本机已有的作品版本可从「本机存档」另存为新作品。请先导出需要保留的草稿。确定删除？",
-      )
+      !(await confirm({
+        title: "删除云端作品",
+        description:
+          "删除这部作品的云端记录后将无法再从作品列表打开小说。本机已有的作品版本可从「本机存档」另存为新作品。请先导出需要保留的草稿。确定删除？",
+        confirmLabel: "删除作品",
+        destructive: true,
+      }))
     )
       return;
     setPending(true);
@@ -383,48 +414,63 @@ export function CreationLobby({
                 </Button>
               </CreationCard>
             ) : null}
-            {visibleRooms?.map((room) => (
-              <CreationCard key={room.id}>
-                <div className="flex w-full items-start justify-between gap-2">
-                  <h3 className="min-w-0 line-clamp-2 font-(family-name:--board-script) text-xl leading-snug">
-                    <Link
-                      href={`/agent/creation/${room.id}`}
-                      className="after:absolute after:inset-0"
+            {visibleRooms?.map((room) => {
+              const local = localNovels.get(room.id);
+              return (
+                <CreationCard key={room.id}>
+                  <div className="flex w-full items-start justify-between gap-2">
+                    <h3 className="min-w-0 line-clamp-2 font-(family-name:--board-script) text-xl leading-snug">
+                      <Link
+                        href={`/agent/creation/${room.id}`}
+                        className="after:absolute after:inset-0"
+                      >
+                        {local?.title || room.title}
+                      </Link>
+                    </h3>
+                    <Button
+                      size="icon"
+                      variant="ghost"
+                      className="relative z-1 size-7 shrink-0 rounded-md text-muted-foreground hover:bg-destructive/10 hover:text-destructive"
+                      disabled={actionsDisabled}
+                      onClick={(event) => {
+                        event.stopPropagation();
+                        void remove(room);
+                      }}
+                      data-creation-danger=""
+                      aria-label={`删除${room.title}`}
                     >
-                      {localNovels.get(room.id)?.title || room.title}
-                    </Link>
-                  </h3>
-                  <Button
-                    size="icon"
-                    variant="ghost"
-                    className="relative z-1 size-7 shrink-0 rounded-md text-muted-foreground hover:bg-destructive/10 hover:text-destructive"
-                    disabled={actionsDisabled}
-                    onClick={(event) => {
-                      event.stopPropagation();
-                      void remove(room);
-                    }}
-                    data-creation-danger=""
-                    aria-label={`删除${room.title}`}
-                  >
-                    <DsIcon name="trash-2" size="sm" />
-                  </Button>
-                </div>
-                <div className="flex w-full items-center gap-2 text-xs text-muted-foreground">
-                  <Users />
-                  <span className="truncate">{room.characters.join("、")}</span>
-                </div>
-                <CreationCardFooter>
-                  <span className="ml-auto text-xs tabular-nums text-muted-foreground">
-                    {new Date(
-                      Math.max(
-                        Date.parse(room.updatedAt),
-                        localNovels.get(room.id)?.updatedAt ?? 0,
-                      ),
-                    ).toLocaleDateString("zh-CN")}
-                  </span>
-                </CreationCardFooter>
-              </CreationCard>
-            ))}
+                      <DsIcon name="trash-2" size="sm" />
+                    </Button>
+                  </div>
+                  <div className="flex w-full items-center gap-2 text-xs text-muted-foreground">
+                    <Users className="size-3.5 shrink-0" />
+                    <span className="truncate">
+                      {room.characters.join("、")}
+                    </span>
+                  </div>
+                  <CreationCardFooter>
+                    {local && local.chapterCount > 0 ? (
+                      <span className="text-xs tabular-nums text-muted-foreground">
+                        {local.chapterCount} 章 ·{" "}
+                        {local.totalWords.toLocaleString("zh-CN")} 字
+                      </span>
+                    ) : (
+                      <span className="text-xs text-muted-foreground/75">
+                        尚未开写
+                      </span>
+                    )}
+                    <span className="ml-auto text-xs tabular-nums text-muted-foreground">
+                      {new Date(
+                        Math.max(
+                          Date.parse(room.updatedAt),
+                          local?.updatedAt ?? 0,
+                        ),
+                      ).toLocaleDateString("zh-CN")}
+                    </span>
+                  </CreationCardFooter>
+                </CreationCard>
+              );
+            })}
           </CreationGrid>
         </section>
       </div>

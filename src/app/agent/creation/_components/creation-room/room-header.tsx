@@ -184,7 +184,7 @@ export function RoomHeader({
             onRename={onRename}
             disabled={renameDisabled}
           />
-          <p className="flex items-center gap-1.5 text-xs text-muted-foreground">
+          <p className="flex items-center gap-1.5 text-xs tabular-nums text-muted-foreground">
             {running ? <Spinner size="sm" /> : null}
             {ended ? "AI 创作已结束" : running ? phase : reason || "章节创作"}
           </p>
