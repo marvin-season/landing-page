@@ -50,23 +50,19 @@ export function GalleryImportDialogView({
 }: GalleryImportDialogViewProps) {
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-w-lg">
+      <DialogContent className="max-w-md">
         <DialogHeader className="pb-0">
-          <DialogTitle>导入媒体到相册集</DialogTitle>
+          <DialogTitle>添加媒体</DialogTitle>
           <DialogDescription>
-            本地导入与外链仅保存在当前浏览器的 IndexedDB 中，可随时删除。
+            仅保存于当前浏览器，可随时移除。
           </DialogDescription>
         </DialogHeader>
 
         <div className="flex flex-col gap-4 px-4 pb-2">
-          <Field
-            label="归属相册"
-            htmlFor="gallery-import-album"
-            description="留空将归入「本地导入」，也可用斜杠分层，例如：旅行 / 2026"
-          >
+          <Field label="相册名称" htmlFor="gallery-import-album">
             <Input
               id="gallery-import-album"
-              placeholder="本地导入"
+              placeholder="默认归入「本地导入」"
               value={albumName}
               onChange={(event) => onAlbumNameChange(event.target.value)}
             />
@@ -76,9 +72,9 @@ export function GalleryImportDialogView({
                   <Button
                     key={suggestion}
                     type="button"
-                    variant="soft"
+                    variant="ghost"
                     size="sm"
-                    className="h-6 px-2 text-xs"
+                    className="h-6 rounded-sm px-2 text-xs text-muted-foreground hover:text-foreground"
                     onClick={() => onAlbumNameChange(suggestion)}
                   >
                     {suggestion}
@@ -96,12 +92,10 @@ export function GalleryImportDialogView({
           >
             <TabsList className="w-full">
               <TabsTrigger value="file" className="flex-1">
-                <DsIcon name="upload" size="sm" />
-                <span>本地文件</span>
+                本地文件
               </TabsTrigger>
               <TabsTrigger value="url" className="flex-1">
-                <DsIcon name="globe" size="sm" />
-                <span>外部链接</span>
+                外部链接
               </TabsTrigger>
             </TabsList>
 
@@ -129,35 +123,33 @@ export function GalleryImportDialogView({
                   }
                 }}
                 className={cn(
-                  "flex cursor-pointer flex-col items-center justify-center gap-3 rounded-ds-card border border-dashed px-6 py-10 text-center transition-colors outline-none focus-visible:ring-2 focus-visible:ring-ring",
+                  "flex cursor-pointer flex-col items-center justify-center gap-2 rounded-md border border-dashed px-6 py-10 text-center transition-colors outline-none focus-visible:ring-2 focus-visible:ring-ring",
                   isDraggingFile
-                    ? "border-primary bg-primary/5"
-                    : "border-border bg-card hover:border-primary/50 hover:bg-muted/30",
+                    ? "border-foreground bg-muted/60"
+                    : "border-border bg-muted/20 hover:border-foreground/40 hover:bg-muted/40",
                 )}
               >
-                <div className="flex size-10 items-center justify-center rounded-full bg-muted text-primary">
-                  {busy ? (
-                    <Spinner size="md" />
-                  ) : (
-                    <DsIcon name="image-plus" size="lg" />
-                  )}
-                </div>
-                <div className="flex flex-col gap-1">
-                  <p className="text-sm font-medium text-foreground">
-                    {busy
-                      ? "正在读取并保存媒体..."
-                      : "点击选择或拖拽图片 / 视频到此区域"}
-                  </p>
-                  <p className="text-xs text-muted-foreground">
-                    支持 JPG、PNG、WebP、GIF、AVIF、MP4、WebM、MOV，可一次多选
-                  </p>
-                </div>
+                {busy ? (
+                  <Spinner size="md" />
+                ) : (
+                  <DsIcon
+                    name="upload"
+                    size="md"
+                    className="text-muted-foreground"
+                  />
+                )}
+                <p className="text-sm font-medium text-foreground">
+                  {busy ? "正在保存..." : "点击或拖拽图片、视频至此"}
+                </p>
+                <p className="text-xs text-muted-foreground">
+                  支持常见图片与视频格式，可多选
+                </p>
               </div>
             </TabsContent>
 
-            <TabsContent value="url" className="flex flex-col gap-4 pt-2">
+            <TabsContent value="url" className="flex flex-col gap-3.5 pt-2">
               <Field
-                label="媒体链接"
+                label="链接地址"
                 htmlFor="gallery-external-url"
                 required
                 error={urlError}
@@ -171,16 +163,16 @@ export function GalleryImportDialogView({
                 />
               </Field>
 
-              <Field label="标题（可选）" htmlFor="gallery-external-title">
+              <Field label="标题" htmlFor="gallery-external-title">
                 <Input
                   id="gallery-external-title"
-                  placeholder="留空则从链接文件名自动提取"
+                  placeholder="可选，留空自动提取"
                   value={urlTitle}
                   onChange={(event) => onUrlTitleChange(event.target.value)}
                 />
               </Field>
 
-              <Field label="媒体类型">
+              <Field label="类型">
                 <RadioGroup
                   value={urlKind}
                   onValueChange={(value) =>
@@ -190,7 +182,7 @@ export function GalleryImportDialogView({
                 >
                   <div className="flex items-center gap-2">
                     <RadioGroupItem value="auto" id="gallery-kind-auto" />
-                    <Label htmlFor="gallery-kind-auto">自动识别</Label>
+                    <Label htmlFor="gallery-kind-auto">自动</Label>
                   </div>
                   <div className="flex items-center gap-2">
                     <RadioGroupItem value="image" id="gallery-kind-image" />
@@ -211,34 +203,33 @@ export function GalleryImportDialogView({
             type="button"
             variant="ghost"
             size="sm"
+            className="rounded-md"
             onClick={() => onOpenChange(false)}
           >
-            关闭
+            取消
           </Button>
           {activeTab === "url" ? (
             <Button
               type="button"
               variant="default"
               size="sm"
+              className="rounded-md shadow-none"
               disabled={busy || !urlValue.trim()}
               onClick={onSubmitExternalUrl}
             >
-              {busy ? <Spinner size="sm" /> : <DsIcon name="plus" size="sm" />}
-              <span>添加到相册</span>
+              {busy ? <Spinner size="sm" /> : null}
+              <span>添加</span>
             </Button>
           ) : (
             <Button
               type="button"
               variant="default"
               size="sm"
+              className="rounded-md shadow-none"
               disabled={busy}
               onClick={onTriggerFilePicker}
             >
-              {busy ? (
-                <Spinner size="sm" />
-              ) : (
-                <DsIcon name="upload" size="sm" />
-              )}
+              {busy ? <Spinner size="sm" /> : null}
               <span>选择文件</span>
             </Button>
           )}

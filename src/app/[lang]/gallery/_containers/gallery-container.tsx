@@ -9,7 +9,10 @@ import {
 } from "@/lib/gallery/media-utils";
 import type { GalleryMediaItem } from "@/lib/gallery/types";
 import { useGalleryMedia } from "../_hooks/use-gallery-media";
-import { useMasonryColumns } from "../_hooks/use-masonry-columns";
+import {
+  type GalleryDensity,
+  useMasonryColumns,
+} from "../_hooks/use-masonry-columns";
 import type { ExternalKindChoice } from "../_types";
 import { GalleryImportDialogView } from "../_views/gallery-import-dialog-view";
 import { GalleryLightboxView } from "../_views/gallery-lightbox-view";
@@ -42,7 +45,8 @@ export function GalleryContainer({
     stats,
   } = useGalleryMedia(initialStaticItems);
 
-  const { containerRef, columnCount } = useMasonryColumns(3);
+  const [density, setDensity] = useState<GalleryDensity>("comfortable");
+  const { containerRef, columnCount } = useMasonryColumns(density, 3);
 
   const [zoomed, setZoomed] = useState(false);
   const [importOpen, setImportOpen] = useState(false);
@@ -100,15 +104,15 @@ export function GalleryContainer({
         if (result.imported > 0) {
           toast.success(
             result.skipped > 0
-              ? `已导入 ${result.imported} 项媒体，跳过 ${result.skipped} 个不支持的文件`
-              : `已导入 ${result.imported} 项媒体`,
+              ? `已添加 ${result.imported} 项，跳过 ${result.skipped} 个不支持的文件`
+              : `已添加 ${result.imported} 项`,
           );
           setImportOpen(false);
         } else {
           toast.error("未找到受支持的图片或视频文件");
         }
       } catch {
-        toast.error("导入失败，请重试");
+        toast.error("添加失败，请重试");
       }
     },
     [albumName, importFiles],
@@ -123,7 +127,7 @@ export function GalleryContainer({
         album: albumName.trim() || undefined,
         title: urlTitle.trim() || undefined,
       });
-      toast.success("已添加外链媒体");
+      toast.success("已添加外链");
       setUrlValue("");
       setUrlTitle("");
       setUrlKind("auto");
@@ -139,9 +143,9 @@ export function GalleryContainer({
     async (id: string) => {
       try {
         await removeLocalItem(id);
-        toast.success("已删除该本地媒体");
+        toast.success("已移除");
       } catch {
-        toast.error("删除失败，请重试");
+        toast.error("移除失败，请重试");
       }
     },
     [removeLocalItem],
@@ -173,7 +177,7 @@ export function GalleryContainer({
         backLinkSlot={
           <Link href="/" className="inline-flex items-center gap-1.5">
             <DsIcon name="arrow-left" size="sm" />
-            <span>返回首页</span>
+            <span>首页</span>
           </Link>
         }
         stats={stats}
@@ -182,6 +186,8 @@ export function GalleryContainer({
         onSelectAlbum={setSelectedAlbum}
         typeFilter={typeFilter}
         onTypeFilterChange={setTypeFilter}
+        density={density}
+        onDensityChange={setDensity}
         columns={columns}
         totalFilteredCount={filteredItems.length}
         masonryContainerRef={containerRef}

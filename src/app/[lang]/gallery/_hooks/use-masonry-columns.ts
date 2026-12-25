@@ -1,16 +1,29 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import type { GalleryDensity } from "../_types";
 
-function columnsForWidth(width: number): number {
-  if (width >= 1440) return 5;
-  if (width >= 1120) return 4;
-  if (width >= 768) return 3;
-  if (width >= 440) return 2;
+export type { GalleryDensity };
+
+function columnsForWidth(width: number, density: GalleryDensity): number {
+  if (density === "compact") {
+    if (width >= 1440) return 6;
+    if (width >= 1120) return 5;
+    if (width >= 768) return 4;
+    if (width >= 480) return 3;
+    return 2;
+  }
+
+  if (width >= 1440) return 4;
+  if (width >= 1024) return 3;
+  if (width >= 560) return 2;
   return 1;
 }
 
-export function useMasonryColumns(defaultColumns = 3) {
+export function useMasonryColumns(
+  density: GalleryDensity = "comfortable",
+  defaultColumns = 3,
+) {
   const containerRef = useRef<HTMLDivElement | null>(null);
   const [columnCount, setColumnCount] = useState(defaultColumns);
 
@@ -20,7 +33,7 @@ export function useMasonryColumns(defaultColumns = 3) {
 
     const update = (width: number) => {
       if (width <= 0) return;
-      const next = columnsForWidth(width);
+      const next = columnsForWidth(width, density);
       setColumnCount((prev) => (prev === next ? prev : next));
     };
 
@@ -39,7 +52,7 @@ export function useMasonryColumns(defaultColumns = 3) {
     observer.observe(node);
 
     return () => observer.disconnect();
-  }, []);
+  }, [density]);
 
   return { containerRef, columnCount };
 }

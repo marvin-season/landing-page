@@ -7,6 +7,8 @@ import type {
   GalleryTypeFilter,
 } from "@/lib/gallery/types";
 
+export type GalleryDensity = "comfortable" | "compact";
+
 export interface GalleryStats {
   totalCount: number;
   imageCount: number;
@@ -65,6 +67,8 @@ export interface GalleryViewProps {
   onSelectAlbum: (albumId: string) => void;
   typeFilter: GalleryTypeFilter;
   onTypeFilterChange: (filter: GalleryTypeFilter) => void;
+  density: GalleryDensity;
+  onDensityChange: (density: GalleryDensity) => void;
   columns: MasonryEntry[][];
   totalFilteredCount: number;
   masonryContainerRef: RefObject<HTMLDivElement | null>;

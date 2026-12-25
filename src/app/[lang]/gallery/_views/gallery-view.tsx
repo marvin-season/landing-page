@@ -1,17 +1,23 @@
 "use client";
 
 import { EmptyState } from "@landing-page/biz-ui";
-import {
-  Button,
-  DsIcon,
-  Tabs,
-  TabsList,
-  TabsTrigger,
-} from "@landing-page/design-system";
+import { Button, DsIcon } from "@landing-page/design-system";
+import { cn } from "@landing-page/utils";
 import { ALL_ALBUM_ID } from "@/lib/gallery/media-utils";
 import type { GalleryTypeFilter } from "@/lib/gallery/types";
-import type { GalleryViewProps } from "../_types";
+import type { GalleryDensity, GalleryViewProps } from "../_types";
 import { GalleryMediaCardView } from "./gallery-media-card-view";
+
+const TYPE_OPTIONS: Array<{ value: GalleryTypeFilter; label: string }> = [
+  { value: "all", label: "全部" },
+  { value: "image", label: "图片" },
+  { value: "video", label: "视频" },
+];
+
+const DENSITY_OPTIONS: Array<{ value: GalleryDensity; label: string }> = [
+  { value: "comfortable", label: "舒展" },
+  { value: "compact", label: "紧凑" },
+];
 
 export function GalleryView({
   backLinkSlot,
@@ -21,6 +27,8 @@ export function GalleryView({
   onSelectAlbum,
   typeFilter,
   onTypeFilterChange,
+  density,
+  onDensityChange,
   columns,
   totalFilteredCount,
   masonryContainerRef,
@@ -32,60 +40,74 @@ export function GalleryView({
   importDialogSlot,
 }: GalleryViewProps) {
   const hasFilters = selectedAlbum !== ALL_ALBUM_ID || typeFilter !== "all";
+  const currentAlbum = albums.find((album) => album.id === selectedAlbum);
+  const gridGapClass =
+    density === "compact" ? "gap-2 sm:gap-2.5" : "gap-3.5 sm:gap-5";
 
   return (
     <main
       data-figma-tokens="synced"
       className="min-h-dvh bg-background text-foreground"
     >
-      <div className="mx-auto flex w-full max-w-7xl flex-col gap-6 px-4 pt-6 pb-16 sm:px-6 lg:px-8">
-        <header className="flex flex-col gap-4 border-b border-border/60 pb-5">
-          <Button variant="text" size="sm" asChild className="w-fit px-0">
-            {backLinkSlot}
-          </Button>
-
-          <div className="flex flex-wrap items-end justify-between gap-4">
-            <div className="flex flex-col gap-1.5">
-              <div className="flex items-center gap-2.5">
-                <h1 className="text-2xl font-semibold tracking-tight text-foreground sm:text-3xl">
-                  相册集
-                </h1>
-                <span className="text-xs text-muted-foreground tabular-nums">
-                  {stats.totalCount} 项
-                  {stats.imageCount > 0 ? ` · ${stats.imageCount} 图` : ""}
-                  {stats.videoCount > 0 ? ` · ${stats.videoCount} 视频` : ""}
-                </span>
-              </div>
-              <p className="text-sm text-muted-foreground">
-                自动扫描静态资源目录并按子文件夹归类，支持导入本地文件或外链预览。
-              </p>
-            </div>
-
-            <Button
-              type="button"
-              variant="default"
-              size="sm"
-              onClick={onOpenImportDialog}
-            >
-              <DsIcon name="image-plus" size="sm" />
-              <span>导入 / 添加</span>
-            </Button>
-          </div>
-        </header>
-
-        <section
-          aria-label="相册筛选"
-          className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between"
+      <header className="mx-auto flex w-full max-w-screen-2xl flex-col gap-6 px-4 pt-8 pb-6 sm:px-8 sm:pt-12 sm:pb-8 lg:px-12">
+        <Button
+          variant="text"
+          size="sm"
+          asChild
+          className="h-auto w-fit rounded-none px-0 py-0 text-xs text-muted-foreground hover:text-foreground"
         >
-          <div className="flex flex-wrap items-center gap-1.5">
+          {backLinkSlot}
+        </Button>
+
+        <div className="flex flex-wrap items-baseline justify-between gap-4">
+          <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
+            <h1 className="text-3xl font-semibold tracking-tight text-foreground sm:text-4xl">
+              相册集
+            </h1>
+            {currentAlbum ? (
+              <span className="text-lg font-normal text-muted-foreground sm:text-xl">
+                / {currentAlbum.label}
+              </span>
+            ) : null}
+            <span className="text-xs text-muted-foreground tabular-nums">
+              {totalFilteredCount}
+              {hasFilters ? ` / ${stats.totalCount}` : ""}
+            </span>
+          </div>
+
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            onClick={onOpenImportDialog}
+            className="rounded-md shadow-none"
+          >
+            <DsIcon name="plus" size="sm" />
+            <span>添加媒体</span>
+          </Button>
+        </div>
+      </header>
+
+      <div className="sticky top-0 z-30 border-y border-border/60 bg-background/90 backdrop-blur-md">
+        <div className="mx-auto flex w-full max-w-screen-2xl flex-col gap-2 px-4 pr-24 sm:flex-row sm:items-center sm:justify-between sm:px-8 sm:pr-28 lg:px-12 lg:pr-32">
+          <nav
+            aria-label="相册分类"
+            className="-mb-px flex items-center gap-5 overflow-x-auto"
+          >
             <Button
               type="button"
-              variant={selectedAlbum === ALL_ALBUM_ID ? "default" : "outline"}
+              variant="text"
               size="sm"
               onClick={() => onSelectAlbum(ALL_ALBUM_ID)}
+              className={cn(
+                "h-11 shrink-0 rounded-none border-b-2 px-0 text-xs font-medium transition-colors",
+                selectedAlbum === ALL_ALBUM_ID
+                  ? "border-foreground text-foreground"
+                  : "border-transparent text-muted-foreground hover:text-foreground",
+              )}
             >
-              <span>全部相册</span>
-              <span className="opacity-75 tabular-nums">
+              <span>全部</span>
+              <span className="text-muted-foreground/80 tabular-nums">
                 {stats.totalCount}
               </span>
             </Button>
@@ -96,89 +118,146 @@ export function GalleryView({
                 <Button
                   key={album.id}
                   type="button"
-                  variant={active ? "default" : "outline"}
+                  variant="text"
                   size="sm"
                   onClick={() => onSelectAlbum(album.id)}
+                  className={cn(
+                    "h-11 shrink-0 rounded-none border-b-2 px-0 text-xs font-medium transition-colors",
+                    active
+                      ? "border-foreground text-foreground"
+                      : "border-transparent text-muted-foreground hover:text-foreground",
+                  )}
                 >
-                  <DsIcon name="folder" size="xs" />
                   <span>{album.label}</span>
-                  <span className="opacity-75 tabular-nums">{album.count}</span>
+                  <span className="text-muted-foreground/80 tabular-nums">
+                    {album.count}
+                  </span>
                 </Button>
               );
             })}
-          </div>
+          </nav>
 
-          <Tabs
-            value={typeFilter}
-            onValueChange={(value) =>
-              onTypeFilterChange(value as GalleryTypeFilter)
-            }
-            className="shrink-0"
-          >
-            <TabsList>
-              <TabsTrigger value="all">全部</TabsTrigger>
-              <TabsTrigger value="image">图片</TabsTrigger>
-              <TabsTrigger value="video">视频</TabsTrigger>
-            </TabsList>
-          </Tabs>
-        </section>
-
-        <section ref={masonryContainerRef} aria-label="瀑布流展览">
-          {totalFilteredCount === 0 ? (
-            <EmptyState
-              icon="images"
-              title={hasFilters ? "当前筛选条件下没有媒体" : "相册集还是空的"}
-              description={
-                hasFilters
-                  ? "切换相册或媒体类型查看其他内容。"
-                  : "可以将图片或视频放入 public/gallery 目录，或直接导入本地文件与外部链接。"
-              }
-              action={
-                hasFilters ? (
+          <div className="flex shrink-0 items-center gap-4 pb-2.5 sm:pb-0">
+            <div
+              className="flex items-center gap-3"
+              role="group"
+              aria-label="媒体类型"
+            >
+              {TYPE_OPTIONS.map((option) => {
+                const active = typeFilter === option.value;
+                return (
                   <Button
+                    key={option.value}
                     type="button"
-                    variant="outline"
+                    variant="text"
                     size="sm"
-                    onClick={onResetFilters}
+                    onClick={() => onTypeFilterChange(option.value)}
+                    className={cn(
+                      "h-auto rounded-none px-0 py-1 text-xs transition-colors",
+                      active
+                        ? "font-medium text-foreground"
+                        : "font-normal text-muted-foreground hover:text-foreground",
+                    )}
                   >
-                    查看全部
+                    {option.label}
                   </Button>
-                ) : (
-                  <Button
-                    type="button"
-                    variant="default"
-                    size="sm"
-                    onClick={onOpenImportDialog}
-                  >
-                    <DsIcon name="image-plus" size="sm" />
-                    <span>立即导入媒体</span>
-                  </Button>
-                )
-              }
-            />
-          ) : (
-            <div className="flex items-start gap-4">
-              {columns.map((column, colIndex) => (
-                <div
-                  key={colIndex}
-                  className="flex min-w-0 flex-1 flex-col gap-4"
-                >
-                  {column.map(({ item }) => (
-                    <GalleryMediaCardView
-                      key={item.id}
-                      item={item}
-                      onOpen={onOpenItem}
-                      onRemove={
-                        item.source !== "static" ? onRemoveItem : undefined
-                      }
-                    />
-                  ))}
-                </div>
-              ))}
+                );
+              })}
             </div>
-          )}
-        </section>
+
+            <span aria-hidden="true" className="h-3.5 w-px bg-border" />
+
+            <div
+              className="flex items-center gap-3"
+              role="group"
+              aria-label="排布密度"
+            >
+              {DENSITY_OPTIONS.map((option) => {
+                const active = density === option.value;
+                return (
+                  <Button
+                    key={option.value}
+                    type="button"
+                    variant="text"
+                    size="sm"
+                    onClick={() => onDensityChange(option.value)}
+                    className={cn(
+                      "h-auto rounded-none px-0 py-1 text-xs transition-colors",
+                      active
+                        ? "font-medium text-foreground"
+                        : "font-normal text-muted-foreground hover:text-foreground",
+                    )}
+                  >
+                    {option.label}
+                  </Button>
+                );
+              })}
+            </div>
+          </div>
+        </div>
       </div>
+
+      <section
+        ref={masonryContainerRef}
+        aria-label="瀑布流展览"
+        className="mx-auto w-full max-w-screen-2xl px-4 pt-6 pb-20 sm:px-8 sm:pt-8 lg:px-12"
+      >
+        {totalFilteredCount === 0 ? (
+          <EmptyState
+            icon="images"
+            title={hasFilters ? "没有匹配的媒体" : "暂无媒体"}
+            description={
+              hasFilters
+                ? "试试切换其他相册或重置筛选条件。"
+                : "可将图片与视频放入 public/gallery，或直接导入本地文件与外链。"
+            }
+            action={
+              hasFilters ? (
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  className="rounded-md shadow-none"
+                  onClick={onResetFilters}
+                >
+                  重置筛选
+                </Button>
+              ) : (
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  className="rounded-md shadow-none"
+                  onClick={onOpenImportDialog}
+                >
+                  <DsIcon name="plus" size="sm" />
+                  <span>添加媒体</span>
+                </Button>
+              )
+            }
+          />
+        ) : (
+          <div className={cn("flex items-start", gridGapClass)}>
+            {columns.map((column, colIndex) => (
+              <div
+                key={colIndex}
+                className={cn("flex min-w-0 flex-1 flex-col", gridGapClass)}
+              >
+                {column.map(({ item }) => (
+                  <GalleryMediaCardView
+                    key={item.id}
+                    item={item}
+                    onOpen={onOpenItem}
+                    onRemove={
+                      item.source !== "static" ? onRemoveItem : undefined
+                    }
+                  />
+                ))}
+              </div>
+            ))}
+          </div>
+        )}
+      </section>
 
       {lightboxSlot}
       {importDialogSlot}

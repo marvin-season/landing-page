@@ -1,6 +1,6 @@
 "use client";
 
-import { Button, DsIcon, Tag } from "@landing-page/design-system";
+import { Button, DsIcon } from "@landing-page/design-system";
 import { useRef } from "react";
 import { formatDuration } from "@/lib/gallery/media-utils";
 import type { GalleryMediaCardViewProps } from "../_types";
@@ -35,7 +35,7 @@ export function GalleryMediaCardView({
   };
 
   return (
-    <article className="group relative overflow-hidden rounded-ds-card border border-border/70 bg-card transition-all duration-300 hover:border-primary/40 hover:shadow-lg">
+    <figure className="group relative overflow-hidden rounded-sm bg-muted/50">
       <div
         role="button"
         tabIndex={0}
@@ -48,7 +48,7 @@ export function GalleryMediaCardView({
             onOpen(item.id);
           }
         }}
-        className="relative block w-full cursor-pointer overflow-hidden bg-muted/40 text-left outline-none focus-visible:ring-2 focus-visible:ring-ring"
+        className="relative block w-full cursor-zoom-in overflow-hidden text-left outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
         style={aspectStyle}
       >
         {item.kind === "image" ? (
@@ -60,7 +60,7 @@ export function GalleryMediaCardView({
             height={item.height}
             loading="lazy"
             decoding="async"
-            className="block h-auto w-full object-cover transition-transform duration-500 ease-out group-hover:scale-[1.03] motion-reduce:transform-none"
+            className="block h-auto w-full object-cover transition-opacity duration-200 group-hover:opacity-90 motion-reduce:transition-none"
           />
         ) : (
           <video
@@ -70,50 +70,37 @@ export function GalleryMediaCardView({
             loop
             playsInline
             preload="metadata"
-            className="block h-auto w-full object-cover transition-transform duration-500 ease-out group-hover:scale-[1.03] motion-reduce:transform-none"
+            className="block h-auto w-full object-cover transition-opacity duration-200 group-hover:opacity-90 motion-reduce:transition-none"
           />
         )}
 
         {item.kind === "video" ? (
-          <span className="pointer-events-none absolute top-2.5 left-2.5 inline-flex items-center gap-1 rounded-full border border-border/60 bg-background/80 px-2 py-0.5 text-xs font-medium text-foreground backdrop-blur-sm">
-            <DsIcon name="monitor" size="xs" className="text-primary" />
-            <span>{durationLabel ? `视频 · ${durationLabel}` : "视频"}</span>
+          <span className="pointer-events-none absolute top-2 left-2 rounded-xs bg-background/80 px-1.5 py-0.5 text-xs font-medium text-foreground backdrop-blur-xs tabular-nums">
+            {durationLabel ? `视频 ${durationLabel}` : "视频"}
           </span>
         ) : null}
 
         {item.source !== "static" ? (
-          <span className="pointer-events-none absolute top-2.5 right-2.5">
-            <Tag size="compact" className="bg-background/80 backdrop-blur-sm">
-              {item.source === "local-file" ? "本地" : "外链"}
-            </Tag>
+          <span className="pointer-events-none absolute top-2 right-2 rounded-xs bg-background/80 px-1.5 py-0.5 text-xs text-muted-foreground backdrop-blur-xs">
+            {item.source === "local-file" ? "本地" : "外链"}
           </span>
         ) : null}
 
-        <div className="pointer-events-none absolute inset-x-0 bottom-0 flex items-end justify-between gap-2 bg-linear-to-t from-background/95 via-background/60 to-transparent px-3 pt-10 pb-2.5 opacity-0 transition-opacity duration-200 group-hover:opacity-100 group-focus-within:opacity-100">
-          <div className="min-w-0">
-            <p className="truncate text-xs font-medium text-foreground">
-              {item.title}
-            </p>
-            <p className="truncate text-xs text-muted-foreground">
-              {item.albumLabel}
-            </p>
-          </div>
-          {item.width && item.height ? (
-            <span className="shrink-0 text-xs text-muted-foreground">
-              {item.width}×{item.height}
-            </span>
-          ) : null}
-        </div>
+        <figcaption className="pointer-events-none absolute right-2 bottom-2 left-2 flex items-center justify-between gap-2 opacity-0 transition-opacity duration-150 group-hover:opacity-100 group-focus-within:opacity-100">
+          <span className="max-w-full truncate rounded-xs bg-background/85 px-2 py-1 text-xs text-foreground backdrop-blur-sm">
+            {item.title}
+          </span>
+        </figcaption>
       </div>
 
       {isRemovable ? (
-        <div className="absolute right-2 bottom-2 z-10 opacity-0 transition-opacity duration-200 group-hover:opacity-100 group-focus-within:opacity-100">
+        <div className="absolute right-2 bottom-2 z-10 opacity-0 transition-opacity duration-150 group-hover:opacity-100 group-focus-within:opacity-100">
           <Button
             type="button"
-            variant="outline"
+            variant="ghost"
             size="icon"
-            aria-label="删除本地媒体"
-            className="size-7 bg-background/85 backdrop-blur-sm hover:text-destructive"
+            aria-label="移除本地媒体"
+            className="size-7 rounded-xs bg-background/85 text-foreground backdrop-blur-sm hover:bg-background hover:text-destructive"
             onClick={(event) => {
               event.stopPropagation();
               onRemove?.(item.id);
@@ -123,6 +110,6 @@ export function GalleryMediaCardView({
           </Button>
         </div>
       ) : null}
-    </article>
+    </figure>
   );
 }
