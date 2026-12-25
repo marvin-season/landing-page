@@ -18,6 +18,7 @@ export interface GalleryStats {
 
 export interface GalleryMediaCardViewProps {
   item: GalleryMediaItem;
+  masked: boolean;
   onOpen: (id: string) => void;
   onRemove?: (id: string) => void;
 }
@@ -69,6 +70,8 @@ export interface GalleryViewProps {
   onTypeFilterChange: (filter: GalleryTypeFilter) => void;
   density: GalleryDensity;
   onDensityChange: (density: GalleryDensity) => void;
+  masked: boolean;
+  onToggleMasked: () => void;
   columns: MasonryEntry[][];
   totalFilteredCount: number;
   masonryContainerRef: RefObject<HTMLDivElement | null>;

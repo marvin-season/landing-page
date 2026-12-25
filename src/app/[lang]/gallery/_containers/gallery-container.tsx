@@ -46,6 +46,7 @@ export function GalleryContainer({
   } = useGalleryMedia(initialStaticItems);
 
   const [density, setDensity] = useState<GalleryDensity>("comfortable");
+  const [masked, setMasked] = useState(true);
   const { containerRef, columnCount } = useMasonryColumns(density, 3);
 
   const [zoomed, setZoomed] = useState(false);
@@ -188,6 +189,8 @@ export function GalleryContainer({
         onTypeFilterChange={setTypeFilter}
         density={density}
         onDensityChange={setDensity}
+        masked={masked}
+        onToggleMasked={() => setMasked((prev) => !prev)}
         columns={columns}
         totalFilteredCount={filteredItems.length}
         masonryContainerRef={containerRef}

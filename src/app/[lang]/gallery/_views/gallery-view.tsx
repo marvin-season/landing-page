@@ -29,6 +29,8 @@ export function GalleryView({
   onTypeFilterChange,
   density,
   onDensityChange,
+  masked,
+  onToggleMasked,
   columns,
   totalFilteredCount,
   masonryContainerRef,
@@ -193,6 +195,23 @@ export function GalleryView({
                 );
               })}
             </div>
+            <span aria-hidden="true" className="h-3.5 w-px bg-border" />
+
+            <Button
+              type="button"
+              variant="text"
+              size="sm"
+              aria-pressed={masked}
+              onClick={onToggleMasked}
+              className={cn(
+                "h-auto rounded-none px-0 py-1 text-xs transition-colors",
+                masked
+                  ? "font-medium text-foreground"
+                  : "font-normal text-muted-foreground hover:text-foreground",
+              )}
+            >
+              蒙版
+            </Button>
           </div>
         </div>
       </div>
@@ -247,6 +266,7 @@ export function GalleryView({
                   <GalleryMediaCardView
                     key={item.id}
                     item={item}
+                    masked={masked}
                     onOpen={onOpenItem}
                     onRemove={
                       item.source !== "static" ? onRemoveItem : undefined
