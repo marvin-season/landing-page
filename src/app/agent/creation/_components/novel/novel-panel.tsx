@@ -9,7 +9,6 @@ import {
   useState,
 } from "react";
 import { useUnsavedNavigation } from "@/app/agent/_components/use-unsaved-navigation";
-import { downloadText } from "@/lib/creation/client";
 import type { CreationRoom } from "@/lib/creation/model";
 import { CreationRoomSkeleton } from "../creation-room-skeleton";
 import { ComposerDock, FloatingComposer } from "../floating-composer";
@@ -19,7 +18,6 @@ import {
   NovelReadingStatus,
 } from "./background-controls";
 import type { ChapterDraftBackup } from "./chapter-draft-backup";
-import { ChapterEditor } from "./chapter-editor";
 import {
   observeChapterEditorDrafts,
   readChapterEditorDraftRecord,
@@ -41,14 +39,18 @@ import {
   type Chapter,
   chapterTitle,
   continuationIndex,
-  exportNovel,
   firstChapterGoal,
   type Novel,
   type NovelWritingContext,
   removeChapter,
-  replaceChapter,
 } from "./model";
 import { NewChapterDraftActions } from "./new-chapter-draft-actions";
+import {
+  downloadNovelDraftsTxt,
+  downloadNovelTxt,
+  type EditingChapterState,
+  NovelEditingBridge,
+} from "./novel-editing-bridge";
 import { canStageHistoryPlan, type HistoryPlan } from "./novel-history-apply";
 import { NovelReadError } from "./novel-state";
 import { NovelComposerThinking } from "./novel-tool-trace";
@@ -97,15 +99,8 @@ export function NovelPanel({
     setSelected(readReadingChapterId(roomKey));
   }, [roomKey]);
   const [importing, setImporting] = useState(false);
-  const [editingChapter, setEditingChapter] = useState<{
-    chapter: Chapter;
-    mode: "manual" | "chapter" | "rewrite";
-    initialText?: string;
-    afterChapterId?: string | null;
-    rewriteRange?: ChapterTextRange;
-    manualNext?: boolean;
-    historySession?: string;
-  } | null>(null);
+  const [editingChapter, setEditingChapter] =
+    useState<EditingChapterState | null>(null);
   const [readingDuringGeneration, setReadingDuringGeneration] = useState(false);
   const [newChapterDraft, setNewChapterDraft] =
     useState<ChapterDraftBackup | null>(null);
@@ -589,29 +584,15 @@ export function NovelPanel({
       setSelected(next.chapters[Math.max(0, index - 1)]?.id ?? null);
   }
   function download() {
-    downloadText(
-      `${novel.title.replace(/[\\/:*?"<>|]/g, "_") || "小说"}.txt`,
-      exportNovel(novel),
-      "text/plain;charset=utf-8",
-    );
+    downloadNovelTxt(novel);
   }
   function downloadDrafts() {
-    const drafts = Array.from(draftTexts, ([id, text]) => ({
-      title:
-        novel.chapters.find((item) => item.id === id)?.title ?? `原章节 ${id}`,
-      text,
-    }));
-    drafts.push(...(writer.conflictedPlot ?? []));
-    if (newChapterDraft)
-      drafts.push({
-        title: newChapterDraft.chapter.title,
-        text: newChapterDraft.text,
-      });
-    downloadText(
-      `${novel.title.replace(/[\\/:*?"<>|]/g, "_")}-待确认草稿.txt`,
-      drafts.map(({ title, text }) => `${title}\n\n${text}`).join("\n\n"),
-      "text/plain;charset=utf-8",
-    );
+    downloadNovelDraftsTxt({
+      novel,
+      draftTexts,
+      conflictedPlot: writer.conflictedPlot,
+      newChapterDraft,
+    });
   }
   async function saveToServer() {
     if (
@@ -651,128 +632,34 @@ export function NovelPanel({
     );
   }
   if (editingChapter && isEditing) {
-    const {
-      chapter: base,
-      mode,
-      initialText,
-      afterChapterId,
-      rewriteRange,
-      manualNext,
-    } = editingChapter;
     return (
-      <ChapterEditor
-        key={JSON.stringify([roomKey, base.id, editingChapter.historySession])}
+      <NovelEditingBridge
         roomKey={roomKey}
-        base={base}
-        chapters={novel.chapters}
-        initialText={initialText}
-        generation={
-          mode === "chapter" && !manualNext
-            ? {
-                kind: mode,
-                onGenerate: () => writer.generateChapter(base, afterChapterId),
-                renderForm: (props) => (
-                  <ChapterGenerationForm
-                    {...props}
-                    options={generationOptions}
-                    skills={novel.skills}
-                    submitLabel="重新生成"
-                    onChange={updateGenerationOptions}
-                    onSkillsChange={updateWritingSkills}
-                  />
-                ),
-              }
-            : mode === "rewrite"
-              ? {
-                  kind: mode,
-                  range: rewriteRange,
-                }
-              : undefined
-        }
+        editingChapter={editingChapter}
+        novel={novel}
         writer={writer}
         ended={ended}
+        generationOptions={generationOptions}
         compactContext={compactContext}
-        onCompactContextChange={setCompactContext}
         minimalContext={minimalContext}
-        onMinimalContextChange={setMinimalContext}
-        onHistoryBlockedChange={setEditorHasDraft}
-        onSave={async (draft) => {
-          if (mode === "chapter") {
-            const saved = await writer.saveChapterContinuation(
-              draft,
-              afterChapterId,
-            );
-            if (!saved) return false;
-            await writer.clearDraftBackup();
-            setNewChapterDraft(null);
-            setEditingChapter({ chapter: saved, mode: "manual" });
-            setSelected(saved.id);
-            return true;
-          }
-          const saved =
-            mode === "rewrite"
-              ? await writer.saveChapterRewrite(draft)
-              : await writer.update(replaceChapter(novel, draft), {
-                  persistFirst: true,
-                  backupPrevious:
-                    Boolean(novel.checkpoint) ||
-                    Boolean(
-                      (await readChapterEditorDraftRecord(roomKey, draft.id))
-                        ?.history,
-                    ),
-                  expectedNovel: novel,
-                  archiveChapterId: draft.id,
-                  versionLabel: `保存章节 · ${draft.title}`,
-                });
-          if (saved) {
-            setEditingChapter({
-              chapter: draft,
-              mode: "manual",
-              historySession: editingChapter.historySession,
-            });
-            if (mode === "rewrite" && !rewriteRange)
-              setAppliedRewrite({
-                chapterId: draft.id,
-                length: draft.text.length,
-              });
-          }
-          return saved;
-        }}
-        onSelectChapter={(id) => {
-          const next = novel.chapters.find((item) => item.id === id);
-          if (!next) return;
-          writer.discardRewrite();
-          setSelected(id);
-          setEditingChapter({ chapter: next, mode: "manual" });
-        }}
-        onExit={async () => {
-          if (writer.busy) {
-            setReadingDuringGeneration(true);
-            return;
-          }
-          if (mode === "chapter") {
-            const pending = await writer.checkpointDraftBackup();
-            if (pending === undefined) return;
-            setNewChapterDraft(pending);
-            setSelected(pending?.chapter.id ?? afterChapterId ?? null);
-          }
-          writer.discardRewrite();
-          setPolishComposerRequest(0);
-          setEditingChapter(null);
-        }}
         rewriteRequirements={rewriteRequirements}
+        polishComposerRequest={polishComposerRequest}
+        onCompactContextChange={setCompactContext}
+        onMinimalContextChange={setMinimalContext}
         onRewriteRequirementsChange={setRewriteRequirements}
-        skills={novel.skills}
-        onSkillsChange={updateWritingSkills}
-        composerRequest={polishComposerRequest}
-        onRequestComposer={() => setPolishComposerRequest((count) => count + 1)}
-        onBeginChapterRewrite={(range, draftText) =>
-          beginChapterRewrite(base.id, range, draftText)
+        onUpdateGenerationOptions={updateGenerationOptions}
+        onUpdateWritingSkills={updateWritingSkills}
+        onHistoryBlockedChange={setEditorHasDraft}
+        onRequestPolishComposer={() =>
+          setPolishComposerRequest((count) => count + 1)
         }
-        onDiscardRewrite={() => {
-          writer.discardRewrite();
-          setEditingChapter({ chapter: base, mode: "manual" });
-        }}
+        onBeginChapterRewrite={beginChapterRewrite}
+        onSetEditingChapter={setEditingChapter}
+        onSetSelected={setSelected}
+        onSetNewChapterDraft={setNewChapterDraft}
+        onSetAppliedRewrite={setAppliedRewrite}
+        onSetReadingDuringGeneration={setReadingDuringGeneration}
+        onResetPolishComposerRequest={() => setPolishComposerRequest(0)}
       />
     );
   }

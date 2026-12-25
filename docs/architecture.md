@@ -159,7 +159,7 @@ flowchart TB
 
 - **Biome & Figma 约束门禁**：
   - `biome.json` 负责全仓 lint / format，对 `packages/design-system/src`、`src/components` 与 `src/app`（仅排除暂含写作专用图标的 `src/app/agent/creation`）禁用 `lucide-react`（统一走 Figma `<DsIcon />`），并对 `src/app/**/_views/**` 启用 `noRestrictedImports`（禁止直接引入 `next/navigation`、tRPC、React Query 等）。
-  - `nr check`、`pre-commit`（经 `simple-git-hooks`）与 GitHub Actions CI（`.github/workflows/ci.yml`）同步运行 `scripts/check-figma-pilot.ts`（`nr pilot:check`），强制校验：`[figma-tokens-in-sync]`、`[figma-icons-in-sync]`、`[no-project-color-definitions]`、`[figma-preset-color-only]`、`[no-ds-hardcoded-color]`、`[figma-variant-contract]` 与 7 个已迁移 `_views/` 目录的展示层边界。
+  - `nr check`、`pre-commit`（经 `simple-git-hooks`）与 GitHub Actions CI（`.github/workflows/ci.yml`）同步运行 `scripts/check-figma-pilot.ts`（`nr pilot:check`），强制校验：`[figma-tokens-in-sync]`、`[figma-icons-in-sync]`、`[no-project-color-definitions]`、`[figma-preset-color-only]`、`[no-ds-hardcoded-color]`、`[figma-variant-contract]` 与 9 个已迁移 `_views/` 目录（含 Agent 对话）的展示层边界。
   - **视觉变更规范**：Figma 内已建立 `Colors`（15 预设语义色）/ `Radius` / `Sizing` Local Variables 并与 18/18 原子原型组件绑定，另有独立 `Blocks` 子区维护可复用组合块；修改 Figma 后执行 `nr figma:pull`，完整规范与命令见 [设计系统](./design-system.md)。
 - **React Compiler**：`next.config.ts` 中 `reactCompiler: true`。
 - **包管理**：`pnpm`（`packageManager` 字段锁定版本）。
