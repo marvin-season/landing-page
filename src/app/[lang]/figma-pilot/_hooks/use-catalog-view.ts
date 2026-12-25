@@ -18,7 +18,7 @@ export function useCatalogView(
 
   const query = searchQuery.trim().toLowerCase();
 
-  const visibleComponents = catalog.components.filter((item) => {
+  const matchesItem = (item: DesignSystemCatalogData["components"][number]) => {
     const matchesFilter =
       filter === "all" ||
       (filter === "synced" && item.syncedFromFigma) ||
@@ -30,7 +30,10 @@ export function useCatalogView(
       item.description.toLowerCase().includes(query) ||
       item.category.toLowerCase().includes(query);
     return matchesFilter && matchesQuery;
-  });
+  };
+
+  const visibleComponents = catalog.components.filter(matchesItem);
+  const visibleBlocks = catalog.blocks.filter(matchesItem);
 
   const visibleIcons = catalog.icons.filter((icon) => {
     const matchesFilter =
@@ -61,9 +64,11 @@ export function useCatalogView(
   return {
     catalog,
     visibleComponents,
+    visibleBlocks,
     visibleIcons,
     syncedComponentCount: catalog.components.filter((c) => c.syncedFromFigma)
       .length,
+    syncedBlockCount: catalog.blocks.filter((b) => b.syncedFromFigma).length,
     syncedIconCount: catalog.icons.filter((i) => i.syncedFromFigma).length,
     filter,
     searchQuery,

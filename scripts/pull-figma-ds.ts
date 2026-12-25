@@ -103,6 +103,7 @@ export interface ComponentMapEntry {
   exportName: string;
   sourceFile?: string;
   importPath: string;
+  tier?: "atom" | "block";
 }
 
 export interface ComponentMapFile {
@@ -115,6 +116,7 @@ export interface PrototypeSnapshot {
   name: string;
   slug: string;
   nodeId: string;
+  tier?: "atom" | "block";
   matchedComponent: string | null;
   sourceFile: string | null;
   hash: string;
@@ -125,6 +127,7 @@ export interface PrototypeDiffEntry {
   name: string;
   slug: string;
   nodeId: string;
+  tier?: "atom" | "block";
   status: "added" | "modified" | "unchanged" | "removed";
   matchedComponent: string | null;
   sourceFile: string | null;
@@ -453,12 +456,12 @@ export function buildSnapshotsFromMasterFrame(
   const presetLightPalette = { ...mergedTokens.light };
 
   // Pass 2: Normalize all prototype nodes and extract component tokens mapped to preset color vars
-  for (const child of visibleChildren) {
-    const cleanName = child.name.trim();
+  const pushSnapshot = (node: FigmaRawNode, forcedTier?: "atom" | "block") => {
+    const cleanName = node.name.trim();
     const slug = slugifyPrototypeName(cleanName);
-    if (!slug) continue;
+    if (!slug) return;
 
-    const spec = normalizePrototypeNode(child);
+    const spec = normalizePrototypeNode(node);
     const componentTokens = extractComponentTokensFromSpec(
       slug,
       spec,
@@ -475,12 +478,31 @@ export function buildSnapshotsFromMasterFrame(
     snapshots.push({
       name: cleanName,
       slug,
-      nodeId: child.id,
+      nodeId: node.id,
+      tier: forcedTier ?? matched?.tier ?? "atom",
       matchedComponent: matched?.exportName ?? null,
       sourceFile: matched?.sourceFile ?? null,
       hash: hashSpec(spec),
       spec,
     });
+  };
+
+  for (const child of visibleChildren) {
+    const cleanName = child.name.trim();
+    if (/^(?:DS\/)?blocks?$/i.test(cleanName)) {
+      for (const blockChild of child.children ?? []) {
+        if (blockChild.visible === false) continue;
+        if (
+          blockChild.type === "COMPONENT" ||
+          blockChild.type === "COMPONENT_SET" ||
+          blockChild.type === "FRAME"
+        ) {
+          pushSnapshot(blockChild, "block");
+        }
+      }
+      continue;
+    }
+    pushSnapshot(child);
   }
 
   return {
@@ -513,6 +535,7 @@ export function diffSnapshots(
       name: snap.name,
       slug: snap.slug,
       nodeId: snap.nodeId,
+      tier: snap.tier,
       status,
       matchedComponent: snap.matchedComponent,
       sourceFile: snap.sourceFile,

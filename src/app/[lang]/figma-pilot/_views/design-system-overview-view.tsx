@@ -1,15 +1,16 @@
 "use client";
 
+import { EmptyState, SearchInput } from "@landing-page/biz-ui";
 import {
   Button,
   DsIcon,
-  Input,
   Switch,
   Tag,
   Toaster,
 } from "@landing-page/design-system";
 import type {
   CatalogFilter,
+  ComponentCatalogItem,
   DesignSystemOverviewViewProps,
   TokenSwatchItem,
 } from "../_types";
@@ -121,11 +122,64 @@ function ComponentTokenSpecGrid({ tokens }: { tokens: TokenSwatchItem[] }) {
   );
 }
 
+function CatalogComponentCard({ comp }: { comp: ComponentCatalogItem }) {
+  return (
+    <article
+      id={`comp-${comp.id}`}
+      className="scroll-mt-36 overflow-hidden rounded-xl border border-border bg-card"
+    >
+      <div className="flex flex-col gap-2 border-b border-border bg-muted/30 px-6 py-4 sm:flex-row sm:items-center sm:justify-between">
+        <div className="flex flex-col gap-1">
+          <div className="flex flex-wrap items-center gap-2">
+            <h3 className="text-base font-semibold text-foreground">
+              {comp.exportName}
+            </h3>
+            <Tag size="compact">
+              {comp.syncedFromFigma ? "Figma 已同步" : "待建 Figma 原型"}
+            </Tag>
+            <span className="text-xs text-muted-foreground">
+              {comp.category} · {comp.figmaName}
+            </span>
+          </div>
+          <p className="text-xs text-muted-foreground">{comp.description}</p>
+          {comp.variantAxes ? (
+            <div className="mt-1 flex flex-wrap items-center gap-1.5">
+              {Object.entries(comp.variantAxes).map(([axis, values]) => (
+                <Tag key={axis} size="compact">
+                  {axis}: {values.join(" | ")}
+                </Tag>
+              ))}
+            </div>
+          ) : null}
+        </div>
+
+        <div className="flex shrink-0 items-center gap-3 text-xs text-muted-foreground">
+          <span className="hidden md:inline">{comp.sourceFile}</span>
+          {comp.figmaNodeUrl ? (
+            <Button variant="ghost" size="sm" asChild>
+              <a href={comp.figmaNodeUrl} target="_blank" rel="noreferrer">
+                <span>Figma 节点</span>
+                <DsIcon name="arrow-up-right" size="sm" />
+              </a>
+            </Button>
+          ) : null}
+        </div>
+      </div>
+
+      <div className="p-6">
+        <ComponentLivePreview componentId={comp.id} />
+      </div>
+    </article>
+  );
+}
+
 export function DesignSystemOverviewView({
   catalog,
   visibleComponents,
+  visibleBlocks,
   visibleIcons,
   syncedComponentCount,
+  syncedBlockCount,
   syncedIconCount,
   filter,
   searchQuery,
@@ -191,18 +245,18 @@ export function DesignSystemOverviewView({
           <section className="grid grid-cols-2 divide-y divide-border rounded-xl border border-border bg-card sm:grid-cols-4 sm:divide-x sm:divide-y-0">
             <div className="flex flex-col gap-1 p-4">
               <span className="text-xs text-muted-foreground">
-                基础组件总数
+                原子组件（Atoms）
               </span>
               <span className="text-xl font-semibold tabular-nums text-foreground">
-                {catalog.components.length}
+                {syncedComponentCount} / {catalog.components.length}
               </span>
             </div>
             <div className="flex flex-col gap-1 p-4">
               <span className="text-xs text-muted-foreground">
-                已关联 Figma 原型
+                组合块（Blocks）
               </span>
               <span className="text-xl font-semibold tabular-nums text-foreground">
-                {syncedComponentCount} / {catalog.components.length}
+                {syncedBlockCount} / {catalog.blocks.length}
               </span>
             </div>
             <div className="flex flex-col gap-1 p-4">
@@ -242,19 +296,13 @@ export function DesignSystemOverviewView({
               </div>
 
               <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
-                <div className="relative w-full sm:w-64">
-                  <DsIcon
-                    name="search"
-                    size="sm"
-                    className="pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 text-muted-foreground"
-                  />
-                  <Input
-                    className="h-8 pl-8 text-xs"
-                    placeholder="筛选组件或图标名称..."
-                    value={searchQuery}
-                    onChange={(event) => onSearchChange(event.target.value)}
-                  />
-                </div>
+                <SearchInput
+                  containerClassName="w-full sm:w-64"
+                  className="h-8 text-xs"
+                  placeholder="筛选原子、组合块或图标..."
+                  value={searchQuery}
+                  onValueChange={onSearchChange}
+                />
 
                 <div className="flex items-center gap-1">
                   {FILTER_OPTIONS.map((option) => (
@@ -283,6 +331,18 @@ export function DesignSystemOverviewView({
                 className="rounded-md px-2 py-1 text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
               >
                 Icons
+              </a>
+              <a
+                href="#section-components"
+                className="rounded-md px-2 py-1 text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
+              >
+                Atoms
+              </a>
+              <a
+                href="#section-blocks"
+                className="rounded-md px-2 py-1 text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
+              >
+                Blocks
               </a>
               <span className="text-border">|</span>
               {visibleComponents.map((comp) => (
@@ -369,84 +429,56 @@ export function DesignSystemOverviewView({
           <section id="section-components" className="flex flex-col gap-6">
             <div className="flex items-baseline justify-between border-b border-border pb-2">
               <h2 className="text-lg font-semibold text-foreground">
-                3. 基础组件原型总览（{visibleComponents.length}）
+                3. 原子组件原型（Atoms · {visibleComponents.length}）
               </h2>
               <span className="text-xs text-muted-foreground">
-                Figma 已同步组件自动置顶
+                @landing-page/design-system · 不可再拆分的基础原语
               </span>
             </div>
 
             {visibleComponents.length === 0 ? (
-              <div className="flex flex-col items-center gap-3 rounded-xl border border-border bg-card p-12 text-center">
-                <p className="text-sm text-muted-foreground">
-                  没有匹配当前筛选条件的组件。
-                </p>
-                <Button variant="outline" size="sm" onClick={onResetFilters}>
-                  重置筛选
-                </Button>
-              </div>
+              <EmptyState
+                icon="search"
+                title="没有匹配当前筛选条件的原子组件"
+                action={
+                  <Button variant="outline" size="sm" onClick={onResetFilters}>
+                    重置筛选
+                  </Button>
+                }
+              />
             ) : (
               <div className="flex flex-col gap-6">
                 {visibleComponents.map((comp) => (
-                  <article
-                    key={comp.id}
-                    id={`comp-${comp.id}`}
-                    className="scroll-mt-36 overflow-hidden rounded-xl border border-border bg-card"
-                  >
-                    <div className="flex flex-col gap-2 border-b border-border bg-muted/30 px-6 py-4 sm:flex-row sm:items-center sm:justify-between">
-                      <div className="flex flex-col gap-1">
-                        <div className="flex flex-wrap items-center gap-2">
-                          <h3 className="text-base font-semibold text-foreground">
-                            {comp.exportName}
-                          </h3>
-                          <Tag size="compact">
-                            {comp.syncedFromFigma
-                              ? "Figma 已同步"
-                              : "待建 Figma 原型"}
-                          </Tag>
-                          <span className="text-xs text-muted-foreground">
-                            {comp.category} · {comp.figmaName}
-                          </span>
-                        </div>
-                        <p className="text-xs text-muted-foreground">
-                          {comp.description}
-                        </p>
-                        {comp.variantAxes ? (
-                          <div className="mt-1 flex flex-wrap items-center gap-1.5">
-                            {Object.entries(comp.variantAxes).map(
-                              ([axis, values]) => (
-                                <Tag key={axis} size="compact">
-                                  {axis}: {values.join(" | ")}
-                                </Tag>
-                              ),
-                            )}
-                          </div>
-                        ) : null}
-                      </div>
+                  <CatalogComponentCard key={comp.id} comp={comp} />
+                ))}
+              </div>
+            )}
+          </section>
 
-                      <div className="flex shrink-0 items-center gap-3 text-xs text-muted-foreground">
-                        <span className="hidden md:inline">
-                          {comp.sourceFile}
-                        </span>
-                        {comp.figmaNodeUrl ? (
-                          <Button variant="ghost" size="sm" asChild>
-                            <a
-                              href={comp.figmaNodeUrl}
-                              target="_blank"
-                              rel="noreferrer"
-                            >
-                              <span>Figma 节点</span>
-                              <DsIcon name="arrow-up-right" size="sm" />
-                            </a>
-                          </Button>
-                        ) : null}
-                      </div>
-                    </div>
+          <section id="section-blocks" className="flex flex-col gap-6">
+            <div className="flex items-baseline justify-between border-b border-border pb-2">
+              <h2 className="text-lg font-semibold text-foreground">
+                4. 组合块原型（Blocks · {visibleBlocks.length}）
+              </h2>
+              <span className="text-xs text-muted-foreground">
+                Figma Blocks 区域 · 基于 Atoms 拼装的通用组合块
+              </span>
+            </div>
 
-                    <div className="p-6">
-                      <ComponentLivePreview componentId={comp.id} />
-                    </div>
-                  </article>
+            {visibleBlocks.length === 0 ? (
+              <EmptyState
+                icon="layers"
+                title="没有匹配当前筛选条件的组合块"
+                action={
+                  <Button variant="outline" size="sm" onClick={onResetFilters}>
+                    重置筛选
+                  </Button>
+                }
+              />
+            ) : (
+              <div className="flex flex-col gap-6">
+                {visibleBlocks.map((block) => (
+                  <CatalogComponentCard key={block.id} comp={block} />
                 ))}
               </div>
             )}

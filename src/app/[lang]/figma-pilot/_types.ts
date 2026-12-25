@@ -7,7 +7,8 @@ export type ComponentCategory =
   | "表单输入"
   | "数据展示"
   | "反馈与浮层"
-  | "导航与容器";
+  | "导航与容器"
+  | "组合块";
 
 export interface TokenSwatchItem {
   name: string;
@@ -22,6 +23,7 @@ export interface IconCatalogItem {
 
 export interface ComponentCatalogItem {
   id: string;
+  tier: "atom" | "block";
   figmaName: string;
   exportName: string;
   description: string;
@@ -45,13 +47,16 @@ export interface DesignSystemCatalogData {
   darkTokens: TokenSwatchItem[];
   icons: IconCatalogItem[];
   components: ComponentCatalogItem[];
+  blocks: ComponentCatalogItem[];
 }
 
 export interface DesignSystemOverviewViewProps {
   catalog: DesignSystemCatalogData;
   visibleComponents: ComponentCatalogItem[];
+  visibleBlocks: ComponentCatalogItem[];
   visibleIcons: IconCatalogItem[];
   syncedComponentCount: number;
+  syncedBlockCount: number;
   syncedIconCount: number;
   filter: CatalogFilter;
   searchQuery: string;

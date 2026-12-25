@@ -1,5 +1,6 @@
 "use client";
 
+import { EmptyState, Field, SearchInput } from "@landing-page/biz-ui";
 import {
   Alert,
   AlertDescription,
@@ -33,6 +34,7 @@ import {
   DsIcon,
   Input,
   Label,
+  Pagination,
   Progress,
   RadioGroup,
   RadioGroupItem,
@@ -465,6 +467,69 @@ function SpinnerShowcase() {
   );
 }
 
+function PaginationShowcase() {
+  const [page, setPage] = useState(2);
+  return (
+    <div className="flex flex-col gap-2">
+      <Pagination count={12} page={page} onPageChange={setPage} />
+      <span className="text-xs text-muted-foreground">
+        当前页码：第 {page} / 12 页
+      </span>
+    </div>
+  );
+}
+
+function EmptyStateShowcase() {
+  return (
+    <EmptyState
+      icon="folder-open"
+      title="暂无匹配项"
+      description="该组合块由 DsIcon、语义排版与 Button 原子拼装而成，无需在 Figma 重复画原子样式。"
+      action={
+        <Button size="sm" variant="default">
+          新建条目
+        </Button>
+      }
+      className="max-w-md"
+    />
+  );
+}
+
+function SearchInputShowcase() {
+  const [value, setValue] = useState("Button");
+  return (
+    <div className="max-w-sm">
+      <SearchInput
+        value={value}
+        onValueChange={setValue}
+        placeholder="搜索组件或图标..."
+      />
+    </div>
+  );
+}
+
+function FieldShowcase() {
+  return (
+    <div className="grid max-w-xl grid-cols-1 gap-4 sm:grid-cols-2">
+      <Field
+        label="项目名称"
+        htmlFor="demo-field-name"
+        description="由 Label + Input 原子组合而成"
+        required
+      >
+        <Input id="demo-field-name" placeholder="例如：landing-page" />
+      </Field>
+      <Field
+        label="Figma 节点 ID"
+        htmlFor="demo-field-err"
+        error="节点格式应为 2003:2"
+      >
+        <Input id="demo-field-err" defaultValue="invalid" aria-invalid />
+      </Field>
+    </div>
+  );
+}
+
 export function ComponentLivePreview({ componentId }: { componentId: string }) {
   switch (componentId) {
     case "button":
@@ -503,6 +568,14 @@ export function ComponentLivePreview({ componentId }: { componentId: string }) {
       return <CollapsibleShowcase />;
     case "tabs":
       return <TabsShowcase />;
+    case "pagination":
+      return <PaginationShowcase />;
+    case "empty-state":
+      return <EmptyStateShowcase />;
+    case "search-input":
+      return <SearchInputShowcase />;
+    case "field":
+      return <FieldShowcase />;
     default:
       return null;
   }

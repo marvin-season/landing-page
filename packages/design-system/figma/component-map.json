@@ -192,6 +192,38 @@
       "importPath": "@landing-page/design-system"
     },
     {
+      "figmaName": "DS/Blocks/Pagination",
+      "aliases": ["Pagination", "pagination"],
+      "exportName": "Pagination",
+      "sourceFile": "packages/design-system/src/pagination.tsx",
+      "importPath": "@landing-page/design-system",
+      "tier": "block"
+    },
+    {
+      "figmaName": "DS/Blocks/EmptyState",
+      "aliases": ["EmptyState", "empty-state", "emptystate"],
+      "exportName": "EmptyState",
+      "sourceFile": "packages/biz-ui/src/empty-state.tsx",
+      "importPath": "@landing-page/biz-ui",
+      "tier": "block"
+    },
+    {
+      "figmaName": "DS/Blocks/SearchInput",
+      "aliases": ["SearchInput", "search-input", "searchinput"],
+      "exportName": "SearchInput",
+      "sourceFile": "packages/biz-ui/src/search-input.tsx",
+      "importPath": "@landing-page/biz-ui",
+      "tier": "block"
+    },
+    {
+      "figmaName": "DS/Blocks/Field",
+      "aliases": ["Field", "field"],
+      "exportName": "Field",
+      "sourceFile": "packages/biz-ui/src/field.tsx",
+      "importPath": "@landing-page/biz-ui",
+      "tier": "block"
+    },
+    {
       "figmaName": "DS/Icons",
       "aliases": ["Icons", "icons", "Icon", "icon"],
       "exportName": "DsIcon",

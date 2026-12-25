@@ -196,6 +196,49 @@ const DESIGN_SYSTEM_SPECS: BuiltinComponentSpec[] = [
   },
 ];
 
+const BLOCK_SPECS: BuiltinComponentSpec[] = [
+  {
+    id: "pagination",
+    figmaName: "DS/Blocks/Pagination",
+    exportName: "Pagination",
+    description:
+      "基于 Button 与 DropdownMenu 原子组合的分页块，超长页码支持下拉快跳。",
+    category: "组合块",
+    sourceFile: "packages/design-system/src/pagination.tsx",
+    slugs: ["pagination"],
+  },
+  {
+    id: "empty-state",
+    figmaName: "DS/Blocks/EmptyState",
+    exportName: "EmptyState",
+    description:
+      "基于 DsIcon、语义排版与 Button 原子组合的空状态块（@landing-page/biz-ui）。",
+    category: "组合块",
+    sourceFile: "packages/biz-ui/src/empty-state.tsx",
+    slugs: ["empty-state"],
+  },
+  {
+    id: "search-input",
+    figmaName: "DS/Blocks/SearchInput",
+    exportName: "SearchInput",
+    description:
+      "基于 Input、DsIcon(search/x) 与 Button 原子组合的可清空搜索框（@landing-page/biz-ui）。",
+    category: "组合块",
+    sourceFile: "packages/biz-ui/src/search-input.tsx",
+    slugs: ["search-input"],
+  },
+  {
+    id: "field",
+    figmaName: "DS/Blocks/Field",
+    exportName: "Field",
+    description:
+      "基于 Label 与表单控件原子组合的字段容器，统一辅助说明与错误态（@landing-page/biz-ui）。",
+    category: "组合块",
+    sourceFile: "packages/biz-ui/src/field.tsx",
+    slugs: ["field"],
+  },
+];
+
 function buildFigmaNodeUrl(
   fileKey: string | null,
   nodeId: string | null,
@@ -249,36 +292,45 @@ export function loadDesignSystemCatalog(
     (iconManifest?.icons ?? []).map((item) => [item.slug, item]),
   );
 
-  const components: ComponentCatalogItem[] = DESIGN_SYSTEM_SPECS.map((spec) => {
-    const matched = spec.slugs
-      .map((slug) => syncedBySlug.get(slug))
-      .find((entry) => entry && entry.status !== "removed");
-    const variantContract = variantsManifest?.components[spec.exportName];
+  const mapSpecs = (
+    specs: BuiltinComponentSpec[],
+    tier: "atom" | "block",
+  ): ComponentCatalogItem[] =>
+    specs
+      .map((spec) => {
+        const matched = spec.slugs
+          .map((slug) => syncedBySlug.get(slug))
+          .find((entry) => entry && entry.status !== "removed");
+        const variantContract = variantsManifest?.components[spec.exportName];
 
-    return {
-      id: spec.id,
-      figmaName: spec.figmaName,
-      exportName: spec.exportName,
-      description: spec.description,
-      category: spec.category,
-      sourceFile: spec.sourceFile,
-      syncedFromFigma: Boolean(matched),
-      syncStatus:
-        matched && matched.status !== "removed" ? matched.status : "unlinked",
-      nodeId: matched?.nodeId ?? null,
-      figmaNodeUrl: buildFigmaNodeUrl(fileKey, matched?.nodeId ?? null),
-      variantCount: variantContract?.variantCount ?? null,
-      variantAxes: variantContract?.axes ?? null,
-    };
-  });
+        return {
+          id: spec.id,
+          tier,
+          figmaName: spec.figmaName,
+          exportName: spec.exportName,
+          description: spec.description,
+          category: spec.category,
+          sourceFile: spec.sourceFile,
+          syncedFromFigma: Boolean(matched),
+          syncStatus:
+            matched && matched.status !== "removed"
+              ? matched.status
+              : ("unlinked" as const),
+          nodeId: matched?.nodeId ?? null,
+          figmaNodeUrl: buildFigmaNodeUrl(fileKey, matched?.nodeId ?? null),
+          variantCount: variantContract?.variantCount ?? null,
+          variantAxes: variantContract?.axes ?? null,
+        };
+      })
+      .sort((a, b) => {
+        if (a.syncedFromFigma !== b.syncedFromFigma) {
+          return a.syncedFromFigma ? -1 : 1;
+        }
+        return 0;
+      });
 
-  // Sort synced Figma components to the top so they mirror the active Figma Master Frame first
-  components.sort((a, b) => {
-    if (a.syncedFromFigma !== b.syncedFromFigma) {
-      return a.syncedFromFigma ? -1 : 1;
-    }
-    return 0;
-  });
+  const components = mapSpecs(DESIGN_SYSTEM_SPECS, "atom");
+  const blocks = mapSpecs(BLOCK_SPECS, "block");
 
   const icons: IconCatalogItem[] = DS_ICON_NAMES.map((name) => {
     const synced = iconManifestBySlug.get(name);
@@ -308,5 +360,6 @@ export function loadDesignSystemCatalog(
       : [],
     icons,
     components,
+    blocks,
   };
 }

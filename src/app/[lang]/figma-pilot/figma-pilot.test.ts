@@ -226,6 +226,7 @@ describe("Design system catalog loader", () => {
       catalog.components.filter((item) => item.syncedFromFigma).length,
       18,
     );
+    assert.equal(catalog.blocks.length, 4);
   });
 });
 
@@ -381,6 +382,45 @@ describe("Single-frame Figma prototype pull and diff", () => {
       "abcXYZ123#1:2",
     );
     assert.equal(contracts.components.Button?.nodeId, "1:10");
+
+    // Dedicated Blocks child area splits child block components with tier: "block"
+    const withBlocks: FigmaRawNode = {
+      id: "1:2",
+      name: "设计原型组件",
+      type: "FRAME",
+      children: [
+        {
+          id: "1:50",
+          name: "Blocks",
+          type: "FRAME",
+          children: [
+            {
+              id: "1:51",
+              name: "Pagination",
+              type: "COMPONENT",
+              absoluteBoundingBox: { x: 0, y: 0, width: 260, height: 36 },
+            },
+          ],
+        },
+      ],
+    };
+    const blockPull = buildSnapshotsFromMasterFrame(withBlocks, {
+      version: "1.1.0",
+      package: "@landing-page/design-system",
+      components: [
+        {
+          figmaName: "DS/Blocks/Pagination",
+          aliases: ["Pagination"],
+          exportName: "Pagination",
+          sourceFile: "packages/design-system/src/pagination.tsx",
+          importPath: "@landing-page/design-system",
+          tier: "block",
+        },
+      ],
+    });
+    assert.equal(blockPull.snapshots.length, 1);
+    assert.equal(blockPull.snapshots[0]?.tier, "block");
+    assert.equal(blockPull.snapshots[0]?.matchedComponent, "Pagination");
   });
 });
 
