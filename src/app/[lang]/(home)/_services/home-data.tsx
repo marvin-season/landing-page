@@ -108,8 +108,8 @@ export const navLinks: HomeNavLinkData[] = [
   {
     href: "/resume",
     analyticsId: "resume",
-    title: <Trans>About me in detail</Trans>,
-    description: <Trans>Experience, projects, and personal profile</Trans>,
+    title: "个人介绍",
+    description: "对 AI 前景的认知与对未来的看法",
     badge: "Profile",
     iconSlot: <DsIcon name="file-user" size="md" />,
   },
