@@ -1,3 +1,4 @@
+import { createHmac } from "node:crypto";
 import { closeSync, openSync, readFileSync, readSync, statSync } from "node:fs";
 import {
   AbortMultipartUploadCommand,
@@ -112,6 +113,37 @@ export const DEFAULT_READ_URL_TTL_SECONDS = 15 * 60;
 export const DEFAULT_UPLOAD_URL_TTL_SECONDS = 10 * 60;
 export const IMMUTABLE_CACHE_CONTROL = "public, max-age=31536000, immutable";
 
+export interface GalleryCdnConfig {
+  baseUrl: string;
+  signingSecret: string;
+}
+
+export function getGalleryCdnConfig(
+  env: Record<string, string | undefined> = process.env,
+): GalleryCdnConfig | null {
+  const baseUrl = normalizeEndpoint(env.GALLERY_CDN_BASE_URL);
+  const signingSecret = env.GALLERY_CDN_SIGNING_SECRET?.trim();
+  if (!baseUrl || !signingSecret) return null;
+  return { baseUrl, signingSecret };
+}
+
+export function createGalleryCdnReadUrl(
+  objectKey: string,
+  config: GalleryCdnConfig,
+  expiresInSeconds = DEFAULT_READ_URL_TTL_SECONDS,
+  nowSeconds = Math.floor(Date.now() / 1000),
+): string {
+  const exp = nowSeconds + expiresInSeconds;
+  const sig = createHmac("sha256", config.signingSecret)
+    .update(`${objectKey}:${exp}`)
+    .digest("hex");
+  const encodedPath = objectKey
+    .split("/")
+    .map((segment) => encodeURIComponent(segment))
+    .join("/");
+  return `${config.baseUrl}/${encodedPath}?exp=${exp}&sig=${sig}`;
+}
+
 const MULTIPART_THRESHOLD_BYTES = 20 * 1024 * 1024;
 const DEFAULT_PART_SIZE_BYTES = 10 * 1024 * 1024;
 
@@ -119,6 +151,11 @@ export async function createR2ReadUrl(
   objectKey: string,
   expiresInSeconds = DEFAULT_READ_URL_TTL_SECONDS,
 ): Promise<string> {
+  const cdnConfig = getGalleryCdnConfig();
+  if (cdnConfig) {
+    return createGalleryCdnReadUrl(objectKey, cdnConfig, expiresInSeconds);
+  }
+
   const { client, config } = getR2Client();
   const command = new GetObjectCommand({
     Bucket: config.bucketName,
