@@ -1,6 +1,14 @@
 "use client";
 
-import { Card, CardContent, Tag } from "@landing-page/design-system";
+import {
+  Card,
+  CardContent,
+  Tabs,
+  TabsContent,
+  TabsList,
+  TabsTrigger,
+  Tag,
+} from "@landing-page/design-system";
 import { Trans } from "@lingui/react/macro";
 import { CollapsibleList } from "@/app/[lang]/resume/_components/collapsible-list";
 import H2 from "@/app/[lang]/resume/_components/h2";
@@ -9,13 +17,6 @@ import {
   useExperience,
 } from "@/app/[lang]/resume/hooks/use-experience";
 import { MotionDiv } from "@/components/ui/motion/motion-div";
-import {
-  Tabs,
-  TabsContent,
-  TabsContents,
-  TabsList,
-  TabsTrigger,
-} from "@/components/ui/shadcn-io/tabs";
 
 function ProjectCard({ project }: { project: Project }) {
   return (
@@ -104,31 +105,27 @@ export default function Experience() {
         transition={{ delay: 0.55 }}
         className="w-full"
       >
-        <Tabs className="w-full">
-          <TabsList className="relative mb-6 justify-start max-w-full overflow-x-auto">
+        <Tabs defaultValue={experiences[0]?.period ?? ""} className="w-full">
+          <TabsList className="relative mb-6 max-w-full justify-start overflow-x-auto">
             {experiences.map((experience) => (
               <TabsTrigger
-                ref={(element) => {
-                  if (element) {
-                    element.addEventListener("click", () => {
-                      element.scrollIntoView({
-                        // @ts-ignore https://developer.mozilla.org/en-US/docs/Web/API/Element/scrollIntoView#container
-                        container: "nearest",
-                        behavior: "smooth",
-                        inline: "center",
-                      });
-                    });
-                  }
-                }}
                 key={experience.period}
                 value={experience.period}
                 className="rounded-full"
+                onClick={(event) => {
+                  event.currentTarget.scrollIntoView({
+                    // @ts-ignore https://developer.mozilla.org/en-US/docs/Web/API/Element/scrollIntoView#container
+                    container: "nearest",
+                    behavior: "smooth",
+                    inline: "center",
+                  });
+                }}
               >
                 {experience.period}
               </TabsTrigger>
             ))}
           </TabsList>
-          <TabsContents className="">{experienceContents}</TabsContents>
+          {experienceContents}
         </Tabs>
       </MotionDiv>
     </section>

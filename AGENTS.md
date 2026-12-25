@@ -40,8 +40,8 @@ Biome is the source of truth for formatting and linting. It uses 2-space indenta
 
 ## Implementation & Reuse
 
-- 组件化开发。优先使用 `@landing-page/design-system` 里已有的组件，例如 Button、Input、Select、DropdownMenu、DsIcon。不要用原生标签或另一套样式重做这些控件。
-- **Figma 单一事实源（禁止手改视觉资产）**：项目的全部明暗主题色值变量、基础组件原型变量（`--ds-*`）与 `<DsIcon />` 矢量图标均由 Figma 总 Frame 统一控制。**严禁**直接手动修改自动生成产物（`src/styles/themes/figma-pilot.generated.css`、`packages/design-system/src/icons/icons.generated.tsx`），也**严禁**在 `src/styles/globals.css`、`src/styles/themes/` 或 `_views/` 中手写色值字面量（`#hex`、`rgb()`、`hsl()`、`oklch()`）或定义额外色值变量；调整视觉请先修改 Figma 后执行 `nr figma:pull`。该约束已通过 `biome.json`（`_views/` 的 `noRestrictedImports`）与 `nr check` / `pre-commit`（`scripts/check-figma-pilot.ts`）强制拦截。
+- 组件化开发。优先使用 `@landing-page/design-system` 里的原子组件（如 `Button`、`Input`、`Textarea`、`Select`、`Tabs`、`RadioGroup`、`Label`、`Spinner`、`DsIcon`）与 `@landing-page/biz-ui` 里的通用组合块（`EmptyState`、`SearchInput`、`Field`、`AiInput`）。不要用原生标签或另一套样式重做这些控件。
+- **Figma 单一事实源（禁止手改视觉资产）**：项目的明暗 15 预设语义色、原子组件原型变量（`--ds-*`）、变体契约（`variants.json`）与 `<DsIcon />` 矢量图标均由 Figma 总 Frame 统一控制，完整规则见 `docs/design-system.md`。**严禁**手动修改自动生成产物（`src/styles/themes/figma-pilot.generated.css`、`packages/design-system/src/icons/icons.generated.tsx`、`packages/design-system/figma/variants.json`），**严禁**在 `src/styles/`、`packages/design-system/src/` 或 `_views/` 中手写色值字面量或新增 Figma 未声明的 `cva` 变体；新增 `--text-ds-*` 字号 Token 时需同步检查 `packages/utils/src/index.ts` 的 `extendTailwindMerge` 规则。该约束已由 `biome.json`、`nr check`、`pre-commit` 与 CI 强制拦截。
 - 尽可能使用已有组件，不要重复定义组件。先在 `packages/design-system`、`packages/biz-ui` 和当前路由的 `_components` 中查找，已有组件能覆盖需求时直接复用。
 - 复用样式不要通过定义或导出 Tailwind 类名变量（如 `xxxCls`）实现，而应采用无头组件、组合组件及明确的 `variant` 统一封装样式。调用处通过组件和插槽组合 UI，不再拼接共享类名；仅使用一次的样式直接写在对应元素上。
 - `cn()` / `cls()` 仅用于组件内部合并局部样式和条件类名，按普通函数传参，不使用带插值的模板标签写法，避免类名合并顺序覆盖圆角、背景等样式。
@@ -61,7 +61,7 @@ AI 创建的提交，说明末尾必须单独一行写 `AI提交：模型名`，
 
 ## Architecture & Agent Notes
 
-Read `docs/architecture.md` before changing routing, API, tRPC, Mastra, or stream behavior. See `docs/auth.md` before changing login, page gates, roles, or API auth. See `docs/i18n.md` before editing localized copy. Stream chat, admin, and Mastra details are documented in `src/lib/stream/README.md`, `src/app/[lang]/admin/README.md`, and `mastra-server/README.md`. The index is `docs/README.md`.
+Read `docs/architecture.md` before changing routing, API, tRPC, Mastra, or stream behavior. See `docs/design-system.md` before changing Figma tokens, icons, atomic components, or reusable blocks. See `docs/auth.md` before changing login, page gates, roles, or API auth. See `docs/i18n.md` before editing localized copy. Stream chat, admin, and Mastra details are documented in `src/lib/stream/README.md`, `src/app/[lang]/admin/README.md`, and `mastra-server/README.md`. The index is `docs/README.md`.
 
 行为或接口变了，就在同一次改动里更新已经描述它的文档，不要等用户再提。用 `docs/README.md` 定位文档；开放世界看 `docs/open-world/`。只改与本次行为矛盾的句子，不新写文档，不重写无关章节，也不改 `docs/superpowers/` 里的历史规格和计划。不确定有没有文档写到这块时，先查索引再决定。
 

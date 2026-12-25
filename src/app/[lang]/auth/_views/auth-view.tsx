@@ -1,3 +1,4 @@
+import { Field } from "@landing-page/biz-ui";
 import {
   Alert,
   AlertDescription,
@@ -8,7 +9,6 @@ import {
   CardTitle,
   DsIcon,
   Input,
-  Label,
 } from "@landing-page/design-system";
 import type { AuthViewProps } from "../_types";
 
@@ -37,8 +37,7 @@ export function AuthView({
         <CardContent>
           <form action={formAction} className="flex flex-col gap-4">
             {hiddenFieldsSlot}
-            <div className="flex flex-col gap-1.5">
-              <Label htmlFor="username">{usernameLabel}</Label>
+            <Field label={usernameLabel} htmlFor="username">
               <Input
                 id="username"
                 name="username"
@@ -49,9 +48,8 @@ export function AuthView({
                 aria-invalid={hasError}
                 aria-describedby={hasError ? "authorization-error" : undefined}
               />
-            </div>
-            <div className="flex flex-col gap-1.5">
-              <Label htmlFor="password">{passwordLabel}</Label>
+            </Field>
+            <Field label={passwordLabel} htmlFor="password">
               <Input
                 id="password"
                 name="password"
@@ -61,7 +59,7 @@ export function AuthView({
                 aria-invalid={hasError}
                 aria-describedby={hasError ? "authorization-error" : undefined}
               />
-            </div>
+            </Field>
             {hasError ? (
               <Alert
                 id="authorization-error"

@@ -1,11 +1,17 @@
 "use client";
 
-import { cn as cls } from "@landing-page/utils";
-import type { ReactNode } from "react";
+import type { ComponentProps, ReactNode } from "react";
 import { LocalLink as Link } from "@/app/[lang]/bookkeeping/_components/shared/local-link";
 import { bookkeepingPath } from "@/lib/bookkeeping-pwa/routes";
 
-const linkCls = cls`text-primary underline underline-offset-4 hover:text-primary/80`;
+function AnnouncementLink(props: ComponentProps<typeof Link>) {
+  return (
+    <Link
+      className="text-primary underline underline-offset-4 hover:text-primary/80"
+      {...props}
+    />
+  );
+}
 
 // Author rich built-in bodies here; builtin.ts retains plain text for search/API.
 export const builtinAnnouncementBodies: Record<string, ReactNode> = {
@@ -14,21 +20,19 @@ export const builtinAnnouncementBodies: Record<string, ReactNode> = {
       <p>数据仅存本机，不会云同步，可离线记账。</p>
       <p>
         换设备、卸载应用或清理浏览器前，请先到
-        <Link
+        <AnnouncementLink
           href={bookkeepingPath("settings", { section: "backup" })}
-          className={linkCls}
         >
           备份&amp;还原
-        </Link>
+        </AnnouncementLink>
         导出数据。
       </p>
       <p>
-        <Link
+        <AnnouncementLink
           href={bookkeepingPath("settings", { section: "companion-album" })}
-          className={linkCls}
         >
           自定义图集
-        </Link>
+        </AnnouncementLink>
         可上传图片或导入示例，需单独导出，不包含在账本备份中。
       </p>
     </div>

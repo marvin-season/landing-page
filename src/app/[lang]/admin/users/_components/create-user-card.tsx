@@ -1,5 +1,6 @@
 "use client";
 
+import { Field } from "@landing-page/biz-ui";
 import { Button, Input } from "@landing-page/design-system";
 import { cn } from "@landing-page/utils";
 import { useId, useState } from "react";
@@ -75,10 +76,7 @@ export function CreateUserForm({
           }
         }}
       >
-        <div className="flex flex-col gap-1.5">
-          <label htmlFor={usernameId} className="text-sm text-foreground">
-            用户名
-          </label>
+        <Field label="用户名" htmlFor={usernameId}>
           <Input
             id={usernameId}
             name="username"
@@ -94,7 +92,7 @@ export function CreateUserForm({
               setError("");
             }}
           />
-        </div>
+        </Field>
 
         <div className="flex flex-col gap-1.5">
           <p id={roleGroupId} className="text-sm text-foreground">
@@ -137,10 +135,7 @@ export function CreateUserForm({
         </div>
 
         <div className="grid gap-4 sm:grid-cols-2">
-          <div className="flex flex-col gap-1.5">
-            <label htmlFor={passwordId} className="text-sm text-foreground">
-              密码
-            </label>
+          <Field label="密码" htmlFor={passwordId}>
             <Input
               id={passwordId}
               name="new-password"
@@ -155,11 +150,8 @@ export function CreateUserForm({
                 setError("");
               }}
             />
-          </div>
-          <div className="flex flex-col gap-1.5">
-            <label htmlFor={confirmId} className="text-sm text-foreground">
-              确认密码
-            </label>
+          </Field>
+          <Field label="确认密码" htmlFor={confirmId}>
             <Input
               id={confirmId}
               name="confirm-password"
@@ -174,7 +166,7 @@ export function CreateUserForm({
                 setError("");
               }}
             />
-          </div>
+          </Field>
         </div>
 
         {error ? (

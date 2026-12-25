@@ -60,8 +60,9 @@ flowchart TB
 
 单向依赖：`src` → `biz-ui` → `design-system` → `utils`。`src` 也可以直接用 `design-system` 与 `utils`。
 
-- **design-system**：无业务语义的原子组件（Button、Input、Card）。
-- **biz-ui**：原子之上、页面之下的可复用组合件；数据、路由、鉴权全部通过 props/slots 注入。允许依赖 `design-system`、`utils`、`react`。禁止依赖 `next`、Lingui、tRPC、Zustand、NextAuth、`@/`、`~/server`、`mastra-server`。
+- **design-system**：无业务语义的原子组件（18 个 Figma 同步原子：`Button`、`Input`、`Textarea`、`Select`、`Switch`、`Tag`、`Card`、`Alert`、`Progress`、`Collapsible`、`Sheet`、`Dialog`、`DropdownMenu`、`Drawer`、`Tabs`、`RadioGroup`、`Label`、`Spinner`；以及 `<DsIcon />` 与因 `agent/` 兼容暂保留的 `Pagination`）。
+- **biz-ui**：原子之上、页面之下的可复用组合块（Blocks，如 `EmptyState`、`SearchInput`、`Field`、`AiInput`）；数据、路由、鉴权全部通过 props/slots 注入。允许依赖 `design-system`、`utils`、`react`。禁止依赖 `next`、Lingui、tRPC、Zustand、NextAuth、`@/`、`~/server`、`mastra-server`。
+- **utils**：共享工具，其中 `cn()` 在 `packages/utils/src/index.ts` 通过 `extendTailwindMerge` 注册了 `ds-*` 自定义字号/间距/圆角类，防止与标准 Tailwind 类合并冲突。
 - **src**：路由、tRPC、Zustand、Lingui、NextAuth，以及只服务单个页面的组件（`src/app/.../_components`）。
 
 新的可复用组合件直接写在 `packages/biz-ui`。从 `src` 抽取时：去掉 `@/` 依赖，把 hook/store/i18n 改成 props，再改 import。不要批量搬家。工作区包在 `pnpm-workspace.yaml` 的 `packages/*`。
@@ -158,13 +159,14 @@ flowchart TB
 
 - **Biome & Figma 约束门禁**：
   - `biome.json` 负责全仓 lint / format，对 `packages/design-system/src`、`src/components` 与 `src/app`（排除 `src/app/agent`）禁用 `lucide-react`（统一走 Figma `<DsIcon />`），并对 `src/app/**/_views/**` 启用 `noRestrictedImports`（禁止直接引入 `next/navigation`、tRPC、React Query 等）。
-  - `nr check`、`pre-commit`（经 `simple-git-hooks`）与 GitHub Actions CI（`.github/workflows/ci.yml`）同步运行 `scripts/check-figma-pilot.ts`（`nr pilot:check`），强制校验：禁止在 `src/styles/globals.css` 与 `src/styles/themes/` 定义手写色值、`figma-pilot.generated.css` / `icons.generated.tsx` 与 Figma 源同步无漂移、`packages/design-system/src/*.tsx` 变体严格遵守 Figma 原型契约（`packages/design-system/figma/variants.json`，代码不可私自新增未声明变体）、`_views/` 严禁硬编码色值/任意像素与原生表单控件。
-  - **视觉变更规范**：Figma 内已建立 `Colors` / `Radius` / `Sizing` Local Variables 并与 17/17 原型组件绑定；所有明暗色值、组件几何/圆角/变体与 `<DsIcon />` 均由 Figma 单一控制，不要直接修改项目里的生成文件或新增色值变量/不可控变体；修改 Figma 后执行 `nr figma:pull`。
+  - `nr check`、`pre-commit`（经 `simple-git-hooks`）与 GitHub Actions CI（`.github/workflows/ci.yml`）同步运行 `scripts/check-figma-pilot.ts`（`nr pilot:check`），强制校验：`[figma-tokens-in-sync]`、`[figma-icons-in-sync]`、`[no-project-color-definitions]`、`[figma-preset-color-only]`、`[no-ds-hardcoded-color]`、`[figma-variant-contract]` 与 7 个已迁移 `_views/` 目录的展示层边界。
+  - **视觉变更规范**：Figma 内已建立 `Colors`（15 预设语义色）/ `Radius` / `Sizing` Local Variables 并与 18/18 原子原型组件绑定，另有独立 `Blocks` 子区维护可复用组合块；修改 Figma 后执行 `nr figma:pull`，完整规范与命令见 [设计系统](./design-system.md)。
 - **React Compiler**：`next.config.ts` 中 `reactCompiler: true`。
 - **包管理**：`pnpm`（`packageManager` 字段锁定版本）。
 
 ## 9. 相关文档
 
+- [设计系统](./design-system.md)
 - [授权路径](./auth.md)
 - [技术栈清单](./tech-stack.md)
 - [i18n](./i18n.md)

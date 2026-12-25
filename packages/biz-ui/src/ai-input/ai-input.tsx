@@ -87,12 +87,31 @@ export type AiInputProps<T = unknown> = {
   ref?: Ref<AiInputHandle | null>;
 };
 
-const editorCls = cn(
-  "max-h-40 w-full bg-transparent",
-  "[&_.tiptap]:max-h-40 [&_.tiptap]:min-h-[var(--ai-input-min-height)] [&_.tiptap]:overflow-y-auto [&_.tiptap]:bg-transparent [&_.tiptap]:text-sm [&_.tiptap]:leading-6 [&_.tiptap]:outline-none",
-  "[&_.tiptap_p]:m-0",
-  "[&_.tiptap_.is-editor-empty:first-child::before]:pointer-events-none [&_.tiptap_.is-editor-empty:first-child::before]:float-left [&_.tiptap_.is-editor-empty:first-child::before]:h-0 [&_.tiptap_.is-editor-empty:first-child::before]:text-muted-foreground [&_.tiptap_.is-editor-empty:first-child::before]:content-[attr(data-placeholder)]",
-);
+function AiInputEditorFrame({
+  editor,
+  disabled,
+  style,
+}: {
+  editor: ReturnType<typeof useAiInput>["editor"];
+  disabled: boolean;
+  style: CSSProperties;
+}) {
+  const frameClass = cn(
+    "max-h-40 w-full bg-transparent",
+    "[&_.tiptap]:max-h-40 [&_.tiptap]:min-h-[var(--ai-input-min-height)] [&_.tiptap]:overflow-y-auto [&_.tiptap]:bg-transparent [&_.tiptap]:text-sm [&_.tiptap]:leading-6 [&_.tiptap]:outline-none",
+    "[&_.tiptap_p]:m-0",
+    "[&_.tiptap_.is-editor-empty:first-child::before]:pointer-events-none [&_.tiptap_.is-editor-empty:first-child::before]:float-left [&_.tiptap_.is-editor-empty:first-child::before]:h-0 [&_.tiptap_.is-editor-empty:first-child::before]:text-muted-foreground [&_.tiptap_.is-editor-empty:first-child::before]:content-[attr(data-placeholder)]",
+    disabled && "cursor-not-allowed opacity-50",
+  );
+  if (!editor) {
+    return <div aria-hidden className={frameClass} style={style} />;
+  }
+  return (
+    <Tiptap editor={editor}>
+      <Tiptap.Content className={frameClass} style={style} />
+    </Tiptap>
+  );
+}
 
 export function AiInput<T = unknown>({
   header,
@@ -178,19 +197,11 @@ export function AiInput<T = unknown>({
           ))}
         </div>
       ) : null}
-      {editor ? (
-        <Tiptap editor={editor}>
-          <Tiptap.Content
-            className={cn(
-              editorCls,
-              disabled && "cursor-not-allowed opacity-50",
-            )}
-            style={editorStyle}
-          />
-        </Tiptap>
-      ) : (
-        <div aria-hidden className={editorCls} style={editorStyle} />
-      )}
+      <AiInputEditorFrame
+        editor={editor}
+        disabled={disabled}
+        style={editorStyle}
+      />
       <div className="mt-2 flex items-center justify-between gap-3">
         <div className="min-w-0 text-[11px] text-muted-foreground">
           {footer ?? hint}

@@ -1,6 +1,6 @@
 "use client";
 
-import { Button, DsIcon, Input } from "@landing-page/design-system";
+import { SearchInput as BaseSearchInput } from "@landing-page/biz-ui";
 import { useLingui } from "@lingui/react/macro";
 
 export function SearchInput({
@@ -14,32 +14,15 @@ export function SearchInput({
 }) {
   const { t } = useLingui();
   return (
-    <div className="relative min-w-0">
-      <DsIcon
-        name="search"
-        className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground"
-        aria-hidden="true"
-      />
-      <Input
-        value={value}
-        onChange={(event) => onChange(event.target.value)}
-        aria-label={label}
-        placeholder={label}
-        autoComplete="off"
-        className="h-11 w-full rounded-lg bg-background pr-12 pl-9 text-base placeholder:text-sm border-border/60 shadow-none"
-      />
-      {value ? (
-        <Button
-          type="button"
-          variant="ghost"
-          size="icon"
-          className="absolute top-0 right-0 size-11 rounded-lg"
-          aria-label={t`清空搜索`}
-          onClick={() => onChange("")}
-        >
-          <DsIcon name="x" className="size-4" aria-hidden="true" />
-        </Button>
-      ) : null}
-    </div>
+    <BaseSearchInput
+      value={value}
+      onValueChange={onChange}
+      aria-label={label}
+      placeholder={label}
+      clearLabel={t`清空搜索`}
+      autoComplete="off"
+      containerClassName="min-w-0"
+      className="h-11 w-full rounded-lg border-border/60 bg-background pr-12 pl-9 text-base shadow-none placeholder:text-sm"
+    />
   );
 }

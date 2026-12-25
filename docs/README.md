@@ -7,6 +7,7 @@
 | [README.md](../README.md) | 人 / Agent | 项目简介、技术栈、快速开始 |
 | [AGENTS.md](../AGENTS.md) | Agent | Cursor 规则、Skills、文档与子系统入口 |
 | [docs/architecture.md](./architecture.md) | 人 / Agent | 架构总览、目录、tRPC、Mastra、路由 |
+| [docs/design-system.md](./design-system.md) | 人 / Agent | Figma 单一事实源设计系统：四层架构、同步命令、变量约定与门禁清单 |
 | [开放世界：剧本与小说](./open-world/README.md) | 人 / Agent | 运行架构、剧本调度、小说创作与流程图 |
 | [小说模式迭代](./open-world/novel-iterations.md) | 人 / Agent | 小说模式的产品定位、迭代表与状态 |
 | [docs/auth.md](./auth.md) | 人 / Agent | 登录、页面门闩、角色与 API 鉴权 |

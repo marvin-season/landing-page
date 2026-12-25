@@ -19,15 +19,16 @@ Next.js 全栈落地页与 Agent 演示项目。版本以根目录 `package.json
 ## Architecture
 
 - [架构说明](./docs/architecture.md)
+- [Figma 设计系统](./docs/design-system.md)
 - [文档索引](./docs/README.md)
 - [记账 PWA：离线使用、构建与验收](./docs/bbq-pwa.md)
 - [Cursor Agent 导航](./AGENTS.md)
 
 工作区包：
 
-- `packages/design-system` — 共享 UI 原语（`@landing-page/design-system`）
-- `packages/biz-ui` — 可复用业务组合件（`@landing-page/biz-ui`），按需抽取
-- `packages/utils` — 共享工具（`@landing-page/utils`）
+- `packages/design-system` — 18 个 Figma 同步原子组件与 `<DsIcon />` 图标系统（`@landing-page/design-system`）
+- `packages/biz-ui` — 可复用业务组合块（`@landing-page/biz-ui`，如 `EmptyState`、`SearchInput`、`Field`、`AiInput`），按需抽取
+- `packages/utils` — 共享工具与 `ds-*` 扩展 `tailwind-merge`（`@landing-page/utils`）
 
 ## Editor
 
@@ -39,15 +40,15 @@ Next.js 全栈落地页与 Agent 演示项目。版本以根目录 `package.json
 
 ## Quality & Figma Design System
 
-Biome 是唯一的 lint / format 工具，配置在 `biome.json`（含 `_views/` 目录的 `noRestrictedImports` 约束）。全站明暗色值变量、基础组件原型参数（`--ds-*`）与 `<DsIcon />` 图标均由 Figma 单一控制，**不要直接修改项目中的色值变量或自动生成产物**（`src/styles/themes/figma-pilot.generated.css`、`packages/design-system/src/icons/icons.generated.tsx`），也不要在 `src/styles/` 中新增手写色值定义。
+Biome 是唯一的 lint / format 工具，配置在 `biome.json`（含非 `agent/` 禁 `lucide-react` 与 `_views/` 目录的 `noRestrictedImports` 约束）。全站明暗 15 预设语义色、18 个原子组件原型参数（`--ds-*`）、变体契约（`variants.json`）与 72 个 `<DsIcon />` 图标均由 Figma 单一控制，**不要直接修改项目中的色值变量、变体契约或自动生成产物**，详见 [docs/design-system.md](./docs/design-system.md)（组件总览见 `/figma-pilot`）。
 
 ```bash
-nr check          # 全量检查（Biome + Figma 同步与颜色/视图门禁）
+nr check          # 全量检查（Biome + Figma 同步与颜色/变体/视图门禁，CI 同款）
 nr lint           # 检查并写入修复
 nr format         # 只格式化
 nr check:staged   # 只处理 git staged 文件
-nr figma:pull     # 从 Figma 总 Frame 同步颜色、组件快照与图标
-nr pilot:check    # 单独运行 Figma 同步漂移、禁止手写色值与 _views/ 边界检查
+nr figma:pull     # 从 Figma 总 Frame 同步颜色、组件快照、变体契约与图标
+nr pilot:check    # 单独运行 Figma 同步漂移、禁止手写色值、变体契约与 _views/ 边界检查
 ```
 
 `simple-git-hooks` 会在 `pre-commit` 自动跑 `pnpm check:staged && pnpm pilot:check`：格式化、校验暂存文件并拦截违规色值或未同步的 Figma 产物，修不掉的错误会拦截提交。临时跳过：

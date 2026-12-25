@@ -1,5 +1,6 @@
 "use client";
 
+import { Field } from "@landing-page/biz-ui";
 import { Button, Input } from "@landing-page/design-system";
 import { cn } from "@landing-page/utils";
 import { useEffect, useId, useState, useSyncExternalStore } from "react";
@@ -287,10 +288,7 @@ export function UserDetail({
           >
             <h3 className="text-sm font-medium text-foreground">修改密码</h3>
             <div className="grid gap-4 sm:grid-cols-2">
-              <div className="flex flex-col gap-1.5">
-                <label htmlFor={passwordId} className="text-sm text-foreground">
-                  新密码
-                </label>
+              <Field label="新密码" htmlFor={passwordId}>
                 <Input
                   id={passwordId}
                   name="new-password"
@@ -305,11 +303,8 @@ export function UserDetail({
                     setPasswordError("");
                   }}
                 />
-              </div>
-              <div className="flex flex-col gap-1.5">
-                <label htmlFor={confirmId} className="text-sm text-foreground">
-                  确认密码
-                </label>
+              </Field>
+              <Field label="确认密码" htmlFor={confirmId}>
                 <Input
                   id={confirmId}
                   name="confirm-password"
@@ -324,7 +319,7 @@ export function UserDetail({
                     setPasswordError("");
                   }}
                 />
-              </div>
+              </Field>
             </div>
             {passwordError ? (
               <p role="alert" className="text-sm text-destructive">

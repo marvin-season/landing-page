@@ -1,5 +1,6 @@
 "use client";
 
+import { Field, SearchInput } from "@landing-page/biz-ui";
 import {
   Alert,
   AlertDescription,
@@ -14,11 +15,10 @@ import {
   Switch,
   Textarea,
 } from "@landing-page/design-system";
-import { cn as cls } from "@landing-page/utils";
 import { Trans, useLingui } from "@lingui/react/macro";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useDebounce } from "ahooks";
-import { useEffect, useState } from "react";
+import { useEffect, useId, useState } from "react";
 import { AnnouncementTimeline } from "@/components/bookkeeping/announcement-timeline";
 import { Link } from "@/components/link/link";
 import { getBuiltinAnnouncements } from "@/lib/bookkeeping-announcements/builtin";
@@ -32,7 +32,6 @@ import type {
   AnnouncementInput,
 } from "@/lib/bookkeeping-announcements/model";
 
-const fieldCls = cls`flex min-w-0 flex-col gap-1.5 text-sm`;
 const endpoint = "/api/admin/bookkeeping/announcements";
 
 function localDateTime(iso: string) {
@@ -165,10 +164,10 @@ export function AnnouncementManager() {
             <h2 className="text-base font-semibold">
               <Trans>公告列表</Trans>
             </h2>
-            <Input
+            <SearchInput
               value={search}
               maxLength={100}
-              onChange={(event) => setSearch(event.target.value)}
+              onValueChange={setSearch}
               placeholder={t`搜索公告…`}
               aria-label={t`搜索公告…`}
             />
@@ -313,6 +312,9 @@ function AnnouncementForm({
   onCancel: () => void;
 }) {
   const { t } = useLingui();
+  const titleId = useId();
+  const bodyId = useId();
+  const timeId = useId();
   const [title, setTitle] = useState(item?.title ?? "");
   const [body, setBody] = useState(item?.body ?? "");
   const [published, setPublished] = useState(item?.published ?? false);
@@ -348,40 +350,34 @@ function AnnouncementForm({
       }}
     >
       <fieldset disabled={busy} className="flex flex-col gap-4">
-        <label className={fieldCls}>
-          <span>
-            <Trans>公告标题</Trans>
-          </span>
+        <Field label={<Trans>公告标题</Trans>} htmlFor={titleId}>
           <Input
+            id={titleId}
             value={title}
             onChange={(event) => setTitle(event.target.value)}
             required
             maxLength={120}
           />
-        </label>
-        <label className={fieldCls}>
-          <span>
-            <Trans>公告内容</Trans>
-          </span>
+        </Field>
+        <Field label={<Trans>公告内容</Trans>} htmlFor={bodyId}>
           <Textarea
+            id={bodyId}
             className="min-h-40 text-sm"
             value={body}
             onChange={(event) => setBody(event.target.value)}
             required
             maxLength={20000}
           />
-        </label>
-        <label className={fieldCls}>
-          <span>
-            <Trans>发布时间（本地时间）</Trans>
-          </span>
+        </Field>
+        <Field label={<Trans>发布时间（本地时间）</Trans>} htmlFor={timeId}>
           <Input
+            id={timeId}
             type="datetime-local"
             value={time}
             onChange={(event) => setTime(event.target.value)}
             required
           />
-        </label>
+        </Field>
         <div className="flex flex-wrap items-center justify-between gap-3">
           <label className="flex items-center gap-2 text-sm">
             <Switch
