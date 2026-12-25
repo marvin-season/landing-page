@@ -1,4 +1,5 @@
-import { PenLine, Trash2 } from "lucide-react";
+import { DsIcon } from "@landing-page/design-system";
+import { PenLine } from "lucide-react";
 import { localActionHint, NovelActionButton } from "./novel-action-tooltip";
 
 export function NewChapterDraftActions({
@@ -36,7 +37,7 @@ export function NewChapterDraftActions({
           disabled={disabled}
           onClick={onDiscard}
         >
-          <Trash2 data-icon="inline-start" />
+          <DsIcon name="trash-2" size="md" data-icon="inline-start" />
           丢弃草稿
         </NovelActionButton>
       </div>

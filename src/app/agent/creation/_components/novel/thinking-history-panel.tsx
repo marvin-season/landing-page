@@ -1,5 +1,6 @@
 "use client";
 
+import { EmptyState } from "@landing-page/biz-ui";
 import {
   Alert,
   AlertDescription,
@@ -15,15 +16,11 @@ import {
   DialogHeader,
   DialogTitle,
   DialogTrigger,
+  DsIcon,
+  Spinner,
 } from "@landing-page/design-system";
 import { cn } from "@landing-page/utils";
-import {
-  ChevronLeft,
-  ChevronRight,
-  Download,
-  History,
-  LoaderCircle,
-} from "lucide-react";
+import { Download } from "lucide-react";
 import { Fragment, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { downloadText } from "@/lib/creation/client";
 import { useReusePrompt } from "./chapter-prompt-reuse";
@@ -91,12 +88,7 @@ function HistoryRow({
         disabled={disabled}
         onClick={() => onOpen(saved)}
       >
-        {pending ? (
-          <LoaderCircle
-            data-icon="inline-start"
-            className="animate-spin motion-reduce:animate-none"
-          />
-        ) : null}
+        {pending ? <Spinner data-icon="inline-start" /> : null}
         查看结果
       </Button>
     ) : null;
@@ -307,7 +299,7 @@ export function NovelThinkingHistoryButton({
           title="创作历史"
           className={cn(className)}
         >
-          <History data-icon="inline-start" />
+          <DsIcon name="history" size="md" data-icon="inline-start" />
           <span className="hidden sm:inline">创作历史</span>
           {legacy.length && !roomKey ? (
             <span className="rounded-full bg-muted px-1.5 text-[10px] tabular-nums text-foreground">
@@ -351,10 +343,7 @@ export function NovelThinkingHistoryButton({
                   onClick={() => void downloadHistory()}
                 >
                   {request?.kind === "export" ? (
-                    <LoaderCircle
-                      data-icon="inline-start"
-                      className="animate-spin motion-reduce:animate-none"
-                    />
+                    <Spinner data-icon="inline-start" />
                   ) : (
                     <Download data-icon="inline-start" />
                   )}
@@ -387,7 +376,7 @@ export function NovelThinkingHistoryButton({
                   role="status"
                   className="flex items-center justify-center gap-2 py-12 text-sm text-muted-foreground"
                 >
-                  <LoaderCircle className="size-4 animate-spin motion-reduce:animate-none" />
+                  <Spinner size="md" />
                   正在读取历史…
                 </p>
               ) : entries.length ? (
@@ -423,13 +412,12 @@ export function NovelThinkingHistoryButton({
                   })}
                 </ul>
               ) : !error ? (
-                <div className="flex flex-col items-center gap-1.5 py-8 text-center">
-                  <History className="size-4 text-muted-foreground" />
-                  <p className="text-sm font-medium">还没有创作记录</p>
-                  <p className="text-xs text-muted-foreground">
-                    保存正文后，版本会记录在这里。
-                  </p>
-                </div>
+                <EmptyState
+                  icon="history"
+                  title="还没有创作记录"
+                  description="保存正文后，版本会记录在这里。"
+                  className="border-0 bg-transparent py-8"
+                />
               ) : null}
             </div>
 
@@ -474,7 +462,7 @@ export function NovelThinkingHistoryButton({
                         setPages((value) => value.slice(0, -1));
                       }}
                     >
-                      <ChevronLeft />
+                      <DsIcon name="chevron-left" size="md" />
                     </Button>
                     <span className="px-1 text-xs text-muted-foreground tabular-nums">
                       第 {pages.length + 1} 页
@@ -494,7 +482,7 @@ export function NovelThinkingHistoryButton({
                         setPages((value) => [...value, next]);
                       }}
                     >
-                      <ChevronRight />
+                      <DsIcon name="chevron-right" size="md" />
                     </Button>
                   </nav>
                 ) : null}

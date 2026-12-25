@@ -6,9 +6,10 @@ import {
   DropdownMenuItem,
   DropdownMenuSeparator,
   DropdownMenuTrigger,
+  DsIcon,
 } from "@landing-page/design-system";
 import { cn } from "@landing-page/utils";
-import { Combine, Ellipsis, PenLine, Square, Trash2 } from "lucide-react";
+import { Combine, Ellipsis, PenLine, Square } from "lucide-react";
 import { type RefObject, useRef } from "react";
 import { ChapterIndex, type ChapterIndexEntry } from "./chapter-index";
 import {
@@ -153,7 +154,7 @@ export function ChapterReadingToolbar({
                     disabled={deleteLocked}
                     onSelect={onDeleteChapter}
                   >
-                    <Trash2 />
+                    <DsIcon name="trash-2" size="md" />
                     删除本章
                   </DropdownMenuItem>
                 </DropdownMenuGroup>

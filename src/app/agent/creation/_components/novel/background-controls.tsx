@@ -10,21 +10,18 @@ import {
   DropdownMenuItem,
   DropdownMenuSeparator,
   DropdownMenuTrigger,
+  DsIcon,
+  Spinner,
   toast,
 } from "@landing-page/design-system";
 import { isDevelopment } from "@landing-page/utils";
 import {
   Download,
-  FileText,
-  FolderOpen,
   GitFork,
   HardDrive,
   HardDriveDownload,
-  History,
-  LoaderCircle,
   Minimize2,
   Square,
-  Upload,
 } from "lucide-react";
 import { useRouter } from "next/navigation";
 import {
@@ -250,12 +247,13 @@ export function NovelFileControls({
                   title="小说文件"
                 >
                   {importing ? (
-                    <LoaderCircle
-                      data-icon="inline-start"
-                      className="animate-spin motion-reduce:animate-none"
-                    />
+                    <Spinner data-icon="inline-start" />
                   ) : (
-                    <FolderOpen data-icon="inline-start" />
+                    <DsIcon
+                      name="folder-open"
+                      size="md"
+                      data-icon="inline-start"
+                    />
                   )}
                   <span className="hidden sm:inline">文件</span>
                 </Button>
@@ -274,7 +272,7 @@ export function NovelFileControls({
                 <DropdownMenuGroup>
                   {generationAction ? (
                     <DropdownMenuItem onSelect={generationAction.onSelect}>
-                      <FileText />
+                      <DsIcon name="file-text" size="md" />
                       {generationAction.label}
                     </DropdownMenuItem>
                   ) : null}
@@ -282,7 +280,7 @@ export function NovelFileControls({
                     disabled={disabled || importing || forking}
                     onSelect={() => fileRef.current?.click()}
                   >
-                    <Upload />
+                    <DsIcon name="upload" size="md" />
                     {importing ? "正在导入…" : "导入小说"}
                   </DropdownMenuItem>
                   <DropdownMenuItem
@@ -310,12 +308,12 @@ export function NovelFileControls({
                     disabled={!hasChapters}
                     onSelect={onDownload}
                   >
-                    <FileText />
+                    <DsIcon name="file-text" size="md" />
                     导出整本 TXT
                   </DropdownMenuItem>
                   {onDownloadDrafts ? (
                     <DropdownMenuItem onSelect={onDownloadDrafts}>
-                      <FileText />
+                      <DsIcon name="file-text" size="md" />
                       导出待确认草稿
                     </DropdownMenuItem>
                   ) : null}
@@ -351,7 +349,7 @@ export function NovelFileControls({
                   </>
                 ) : null}
                 <DropdownMenuItem onSelect={() => setVersionsOpen(true)}>
-                  <History />
+                  <DsIcon name="history" size="md" />
                   作品版本
                 </DropdownMenuItem>
                 {canRestoreLocal ? (
@@ -360,7 +358,7 @@ export function NovelFileControls({
                       disabled={disabled || forking || Boolean(pending)}
                       onSelect={() => run("restore", onRestoreLocal)}
                     >
-                      <History />
+                      <DsIcon name="history" size="md" />
                       {pending === "restore" ? "正在恢复…" : "恢复本地备份"}
                     </DropdownMenuItem>
                   </DropdownMenuGroup>
@@ -428,7 +426,7 @@ function NovelBackgroundSummaryStatus({ onStop }: { onStop: () => void }) {
         停止总结
       </NovelActionButton>
       <span className="flex items-center gap-2 text-sm text-muted-foreground">
-        <LoaderCircle className="size-4 animate-spin" />
+        <Spinner size="md" />
         正在总结剧情背景…
       </span>
     </div>

@@ -1,6 +1,6 @@
-import { Button, Input, Switch } from "@landing-page/design-system";
+import { Button, DsIcon, Input, Switch } from "@landing-page/design-system";
 import { cn } from "@landing-page/utils";
-import { ArrowUpRight, PenLine, Trash2, WandSparkles } from "lucide-react";
+import { PenLine, WandSparkles } from "lucide-react";
 import { type ReactNode, type Ref, useLayoutEffect, useRef } from "react";
 import {
   isChapterTargetValid,
@@ -80,7 +80,11 @@ export function EmptyNovelContinuation({
                 <span className="ml-auto text-xs font-normal text-muted-foreground">
                   {example.description}
                 </span>
-                <ArrowUpRight className="size-4 text-muted-foreground group-hover:text-(--board-ink)" />
+                <DsIcon
+                  name="arrow-up-right"
+                  size="md"
+                  className="text-muted-foreground group-hover:text-(--board-ink)"
+                />
               </Button>
             ))}
           </div>
@@ -362,7 +366,7 @@ export function ChapterRewriteForm({
               disabled={disabled}
               onClick={onDelete}
             >
-              <Trash2 className="size-4" />
+              <DsIcon name="trash-2" size="md" />
             </NovelActionButton>
           ) : null}
           {onCancel ? (

@@ -14,14 +14,9 @@ import {
   DialogDescription,
   DialogHeader,
   DialogTitle,
+  DsIcon,
 } from "@landing-page/design-system";
-import {
-  ArrowLeft,
-  BookOpen,
-  ChevronRight,
-  History,
-  SlidersHorizontal,
-} from "lucide-react";
+import { SlidersHorizontal } from "lucide-react";
 import { useEffect, useState } from "react";
 import type { Novel } from "./model";
 import { observeBookVersions, readBookVersion } from "./novel-local-store";
@@ -87,7 +82,11 @@ function ManuscriptPreview({ novel }: { novel: Novel }) {
         {novel.chapters.map((chapter) => (
           <Collapsible key={chapter.id}>
             <CollapsibleTrigger variant="flush" className="min-h-12 px-1">
-              <BookOpen className="size-4 text-muted-foreground" />
+              <DsIcon
+                name="book-open"
+                size="md"
+                className="text-muted-foreground"
+              />
               <CollapsibleTitle className="break-words font-serif text-base">
                 {chapter.title}
               </CollapsibleTitle>
@@ -192,10 +191,14 @@ export function BookVersionsDialog({
                   setError("");
                 }}
               >
-                <ArrowLeft className="size-4" />
+                <DsIcon name="arrow-left" size="md" />
               </Button>
             ) : (
-              <History className="size-5 shrink-0 text-muted-foreground" />
+              <DsIcon
+                name="history"
+                size="lg"
+                className="shrink-0 text-muted-foreground"
+              />
             )}
             <DialogTitle className="min-w-0 break-words font-serif text-xl">
               {selected ? selected.label : "作品版本"}
@@ -263,7 +266,11 @@ export function BookVersionsDialog({
                       <span className="font-mono text-xs text-muted-foreground">
                         V{row.number}
                       </span>
-                      <ChevronRight className="size-4 shrink-0 text-muted-foreground group-hover:text-(--board-ink)" />
+                      <DsIcon
+                        name="chevron-right"
+                        size="md"
+                        className="shrink-0 text-muted-foreground group-hover:text-(--board-ink)"
+                      />
                     </Button>
                   </div>
                 );

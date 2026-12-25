@@ -1,15 +1,13 @@
 "use client";
 
-import { SelectItem, Textarea } from "@landing-page/design-system";
-import { cn } from "@landing-page/utils";
 import {
-  ArrowLeft,
-  GitCompareArrows,
-  LoaderCircle,
-  PencilLine,
-  Save,
-  Square,
-} from "lucide-react";
+  DsIcon,
+  SelectItem,
+  Spinner,
+  Textarea,
+} from "@landing-page/design-system";
+import { cn } from "@landing-page/utils";
+import { GitCompareArrows, PencilLine, Square } from "lucide-react";
 import {
   type ReactNode,
   useCallback,
@@ -630,7 +628,7 @@ export function ChapterEditor({
                 }
               }}
             >
-              <ArrowLeft data-icon="inline-start" />
+              <DsIcon name="arrow-left" size="md" data-icon="inline-start" />
               返回阅读
             </NovelActionButton>
             <div className="flex min-w-0 items-center gap-2 text-sm">
@@ -701,9 +699,7 @@ export function ChapterEditor({
             </span>
             <div className="flex min-w-0 items-center gap-2 text-sm">
               <h2 className="flex items-center gap-1.5 font-medium">
-                {generation && editorBusy ? (
-                  <LoaderCircle className="size-3.5 animate-spin motion-reduce:animate-none" />
-                ) : null}
+                {generation && editorBusy ? <Spinner size="sm" /> : null}
               </h2>
               <span
                 className={cn(
@@ -781,7 +777,7 @@ export function ChapterEditor({
               disabled={cannotSave}
               onClick={() => void save()}
             >
-              <Save data-icon="inline-start" />
+              <DsIcon name="save" size="md" data-icon="inline-start" />
               {generation ? "应用草稿" : "保存章节"}
             </NovelActionButton>
           </div>

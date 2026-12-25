@@ -10,10 +10,10 @@ import {
   DialogFooter,
   DialogHeader,
   DialogTitle,
+  DsIcon,
   Textarea,
 } from "@landing-page/design-system";
 import {
-  Check,
   Combine,
   Link2,
   ListPlus,
@@ -587,7 +587,7 @@ export function PlotSheet({
                   }
                 }}
               >
-                <Check data-icon="inline-start" />
+                <DsIcon name="check" size="md" data-icon="inline-start" />
                 {applying
                   ? "正在保存…"
                   : draft.mode === "merge"
