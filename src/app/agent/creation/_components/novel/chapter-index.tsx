@@ -108,41 +108,60 @@ export function ChapterIndex({
 export function ChapterFooterNavigation({
   previousChapter,
   nextChapter,
+  currentPosition,
+  totalChapters,
   disabled,
   onSelect,
 }: {
   previousChapter?: ChapterIndexEntry;
   nextChapter?: ChapterIndexEntry;
+  currentPosition?: number;
+  totalChapters?: number;
   disabled: boolean;
   onSelect: (id: string) => void;
 }) {
   return (
     <nav
       aria-label="章节切换"
-      className="mx-auto flex w-full max-w-3xl xl:max-w-4xl items-center justify-between gap-3 border-t border-border pt-4"
+      className="mx-auto flex w-full max-w-3xl xl:max-w-4xl items-center justify-between gap-3 border-t border-border/70 pt-4"
     >
       <Button
         type="button"
         size="sm"
         variant="outline"
+        className="max-w-[42%] justify-start"
         disabled={disabled || !previousChapter}
+        title={
+          previousChapter ? `上一章：${previousChapter.title}` : "已是第一章"
+        }
         onClick={() => {
           if (previousChapter) onSelect(previousChapter.id);
         }}
       >
         <DsIcon name="chevron-left" size="md" data-icon="inline-start" />
-        上一章
+        <span className="truncate">
+          {previousChapter ? previousChapter.title : "上一章"}
+        </span>
       </Button>
+      {currentPosition && totalChapters ? (
+        <span className="hidden shrink-0 text-xs text-muted-foreground tabular-nums sm:inline">
+          {currentPosition} / {totalChapters}
+        </span>
+      ) : null}
       <Button
         type="button"
         size="sm"
         variant="outline"
+        className="max-w-[42%] justify-end"
         disabled={disabled || !nextChapter}
+        title={nextChapter ? `下一章：${nextChapter.title}` : "已是最后一章"}
         onClick={() => {
           if (nextChapter) onSelect(nextChapter.id);
         }}
       >
-        下一章
+        <span className="truncate">
+          {nextChapter ? nextChapter.title : "下一章"}
+        </span>
         <DsIcon name="chevron-right" size="md" data-icon="inline-end" />
       </Button>
     </nav>

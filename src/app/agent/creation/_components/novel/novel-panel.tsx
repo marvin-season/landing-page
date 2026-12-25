@@ -54,6 +54,7 @@ import { stageNovelHistoryDraft } from "./novel-history-staging";
 import { NovelSearchDialog } from "./novel-search-dialog";
 import { NovelReadError } from "./novel-state";
 import { NovelComposerThinking } from "./novel-tool-trace";
+import { useNovelTypography } from "./novel-typography";
 import { NovelChapterWait } from "./novel-waiting-dots";
 import { exportNovelWorkspace } from "./novel-workspace-snapshot";
 import type { PlotMode, PlotSelection } from "./plot-edit";
@@ -98,6 +99,7 @@ export function NovelPanel({
   onRoomUpdated?: (room: CreationRoom) => void;
 }) {
   const confirm = useNovelConfirm();
+  const { typography, updateTypography } = useNovelTypography();
   const roomKey = `${room.ownerId}:${room.id}`;
   const [selected, setSelected] = useState<string | null>(null);
   useLayoutEffect(() => {
@@ -862,6 +864,7 @@ export function NovelPanel({
                 chapter={chapter}
                 chapterEntries={chapterEntries}
                 chapterId={readingChapterId ?? ""}
+                readingIndex={readingIndex}
                 thinking={Boolean(showingThinkingChapter)}
                 showingNewDraft={showingNewDraft}
                 hasDraft={Boolean(chapter && hasDraft(chapter))}
@@ -875,6 +878,9 @@ export function NovelPanel({
                   newChapterDraft?.afterChapterId === chapter?.id
                 }
                 menuTrigger={chapterMenuTrigger}
+                typography={typography}
+                onTypographyChange={updateTypography}
+                onOpenSearch={() => setSearchOpen(true)}
                 onSelectChapter={goToChapter}
                 onStop={writer.stop}
                 onEditChapter={(chapter) => {
@@ -929,6 +935,9 @@ export function NovelPanel({
                     title={chapter.title}
                     text={chapter.text}
                     brief={chapter.brief}
+                    chapterPosition={chapterIndex + 1}
+                    totalChapters={novel.chapters.length}
+                    typography={typography}
                     reuseDisabled={continueLocked || Boolean(newChapterDraft)}
                     renameDisabled={chapterActionsLocked}
                     onRename={(title) => {
@@ -944,6 +953,10 @@ export function NovelPanel({
                   <ChapterFooterNavigation
                     previousChapter={previousChapter}
                     nextChapter={nextChapter}
+                    currentPosition={
+                      readingIndex >= 0 ? readingIndex + 1 : undefined
+                    }
+                    totalChapters={chapterEntries.length}
                     disabled={chapterSwitchLocked}
                     onSelect={goToChapter}
                   />
