@@ -41,6 +41,11 @@ export type Chapter = {
   brief?: string;
   targetWords?: string;
 };
+export type PlannedChapter = {
+  id: string;
+  title: string;
+  brief: string;
+};
 
 export function isChapterTargetValid(value: string) {
   const target = Number(value);
@@ -77,6 +82,8 @@ export type Novel = {
   chapterGoal: string;
   words: string;
   chapters: Chapter[];
+  /** 未来章节的细纲规划（尚未落为正文）。 */
+  plannedChapters?: PlannedChapter[];
   background?: ImportedNovelBackground;
   checkpoint?: { throughChapterId: string; summary: string };
   updatedAt?: number;
@@ -353,6 +360,33 @@ export function removeChapter(novel: Novel, chapterId: string): Novel {
         const title = numberedTitle(chapter.title, index);
         return title === chapter.title ? chapter : { ...chapter, title };
       }),
+  };
+}
+
+export function reorderChapters(
+  novel: Novel,
+  fromIndex: number,
+  toIndex: number,
+): Novel {
+  const count = novel.chapters.length;
+  if (
+    fromIndex === toIndex ||
+    fromIndex < 0 ||
+    toIndex < 0 ||
+    fromIndex >= count ||
+    toIndex >= count
+  ) {
+    return novel;
+  }
+  const next = [...novel.chapters];
+  const [moved] = next.splice(fromIndex, 1);
+  next.splice(toIndex, 0, moved);
+  return {
+    ...novel,
+    chapters: next.map((chapter, index) => {
+      const title = numberedTitle(chapter.title, index);
+      return title === chapter.title ? chapter : { ...chapter, title };
+    }),
   };
 }
 

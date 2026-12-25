@@ -19,6 +19,12 @@ const chapterSnapshotSchema = z.object({
   targetWords: z.string().max(16).optional(),
 });
 
+const plannedChapterSnapshotSchema = z.object({
+  id: z.string().trim().min(1).max(120),
+  title: z.string().max(120),
+  brief: z.string().max(4000),
+});
+
 const workspaceSnapshotSchema = z.object({
   format: z.literal("novel-workspace"),
   schemaVersion: z.literal(1),
@@ -31,6 +37,7 @@ const workspaceSnapshotSchema = z.object({
     chapterGoal: z.string().max(8000).default(""),
     words: z.string().default(String(defaultChapterTarget)),
     chapters: z.array(chapterSnapshotSchema).max(10000),
+    plannedChapters: z.array(plannedChapterSnapshotSchema).max(200).optional(),
     checkpoint: z
       .object({
         throughChapterId: z.string().min(1).max(120),
@@ -72,6 +79,9 @@ export function exportNovelWorkspace(novel: Novel): string {
           ...(targetWords ? { targetWords } : {}),
         }),
       ),
+      ...(novel.plannedChapters?.length
+        ? { plannedChapters: novel.plannedChapters }
+        : {}),
       ...(novel.checkpoint ? { checkpoint: novel.checkpoint } : {}),
       ...(novel.background ? { background: novel.background } : {}),
     },
@@ -123,6 +133,9 @@ export function parseNovelWorkspace(rawText: string): Novel {
       ? source.words
       : String(defaultChapterTarget),
     chapters,
+    ...(source.plannedChapters?.length
+      ? { plannedChapters: source.plannedChapters }
+      : {}),
     checkpoint,
     background: source.background,
     updatedAt: Date.now(),

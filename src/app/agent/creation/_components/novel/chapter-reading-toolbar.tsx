@@ -10,7 +10,14 @@ import {
   DsIcon,
 } from "@landing-page/design-system";
 import { cn } from "@landing-page/utils";
-import { Combine, Ellipsis, PenLine, Square, Type } from "lucide-react";
+import {
+  Combine,
+  Ellipsis,
+  ListOrdered,
+  PenLine,
+  Square,
+  Type,
+} from "lucide-react";
 import { type RefObject, useRef } from "react";
 import { ChapterIndex, type ChapterIndexEntry } from "./chapter-index";
 import {
@@ -44,6 +51,7 @@ export function ChapterReadingToolbar({
   typography,
   onTypographyChange,
   onOpenSearch,
+  onOpenOutline,
   onSelectChapter,
   onStop,
   onEditChapter,
@@ -65,6 +73,7 @@ export function ChapterReadingToolbar({
   typography: NovelTypography;
   onTypographyChange: (patch: Partial<NovelTypography>) => void;
   onOpenSearch: () => void;
+  onOpenOutline: () => void;
   onSelectChapter: (id: string) => void;
   onStop: () => void;
   onEditChapter: (chapter: Chapter) => void;
@@ -116,6 +125,17 @@ export function ChapterReadingToolbar({
         <div className="ml-auto flex shrink-0 items-center gap-1.5">
           {chapter && !thinking && !showingNewDraft ? (
             <>
+              <NovelActionButton
+                hint={localActionHint("拖拽调整章节顺序与规划未来分章细纲。")}
+                type="button"
+                size="icon"
+                variant="ghost"
+                className="size-9"
+                aria-label="目录与分章细纲"
+                onClick={onOpenOutline}
+              >
+                <ListOrdered className="size-4" />
+              </NovelActionButton>
               <NovelActionButton
                 hint={localActionHint(
                   "跨全部章节查找与批量替换（Cmd/Ctrl + Shift + F）。",

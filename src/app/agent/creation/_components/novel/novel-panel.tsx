@@ -31,7 +31,6 @@ import { useRegisterPromptReuse } from "./chapter-prompt-reuse";
 import { ChapterReadingToolbar } from "./chapter-reading-toolbar";
 import { ChapterReading } from "./chapter-rewrite";
 import { type ChapterTextRange, replaceTextRange } from "./chapter-text";
-import { ContextControls } from "./context-controls";
 import {
   type Chapter,
   chapterTitle,
@@ -51,16 +50,15 @@ import {
 } from "./novel-editing-bridge";
 import type { HistoryPlan } from "./novel-history-apply";
 import { stageNovelHistoryDraft } from "./novel-history-staging";
-import { NovelSearchDialog } from "./novel-search-dialog";
 import { NovelReadError } from "./novel-state";
 import { NovelComposerThinking } from "./novel-tool-trace";
 import { useNovelTypography } from "./novel-typography";
 import { NovelChapterWait } from "./novel-waiting-dots";
+import { NovelWorkspaceDialogs } from "./novel-workspace-dialogs";
 import { exportNovelWorkspace } from "./novel-workspace-snapshot";
 import type { PlotMode, PlotSelection } from "./plot-edit";
 import { PlotSheet } from "./plot-sheet";
 import { readReadingChapterId, writeReadingChapterId } from "./reading-chapter";
-import { StoryBibleSyncDialog } from "./story-bible-sync-dialog";
 import { usePublishThinkingHistory } from "./thinking-history-context";
 import { useChapterNavigation } from "./use-chapter-navigation";
 import { useNovel } from "./use-novel";
@@ -143,6 +141,7 @@ export function NovelPanel({
   const [plotOpen, setPlotOpen] = useState(false);
   const [contextOpen, setContextOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
+  const [outlineOpen, setOutlineOpen] = useState(false);
   const [storyBibleOpen, setStoryBibleOpen] = useState(false);
   const fileMenuTrigger = useRef<HTMLButtonElement>(null);
   const [composerRequest, setComposerRequest] = useState(0);
@@ -772,38 +771,29 @@ export function NovelPanel({
         onScroll={(event) => onScrollTopChange(event.currentTarget.scrollTop)}
       >
         <div className="mx-auto flex w-full max-w-5xl xl:max-w-7xl flex-col gap-6 px-5 py-6 sm:px-8 [--reading-bottom-padding:calc(var(--composer-dock-height,0px)+1.5rem)] pb-(--reading-bottom-padding)">
-          <ContextControls
+          <NovelWorkspaceDialogs
             room={room}
+            novel={novel}
             writer={writer}
-            open={contextOpen}
-            onOpenChange={setContextOpen}
-            onCloseAutoFocus={(event) => {
-              event.preventDefault();
-              fileMenuTrigger.current?.focus();
-            }}
-          />
-          <NovelSearchDialog
-            open={searchOpen}
-            onOpenChange={setSearchOpen}
-            novel={novel}
             draftChapterIds={draftChapterIds}
-            disabled={chapterActionsLocked || Boolean(newChapterDraft)}
+            chapterActionsLocked={chapterActionsLocked}
+            hasNewChapterDraft={Boolean(newChapterDraft)}
+            ended={ended}
+            fileMenuTrigger={fileMenuTrigger}
+            contextOpen={contextOpen}
+            onContextOpenChange={setContextOpen}
+            searchOpen={searchOpen}
+            onSearchOpenChange={setSearchOpen}
+            outlineOpen={outlineOpen}
+            onOutlineOpenChange={setOutlineOpen}
+            storyBibleOpen={storyBibleOpen}
+            onStoryBibleOpenChange={setStoryBibleOpen}
             onSelectChapter={goToChapter}
-            onReplace={(next, versionLabel) =>
-              writer.update(next, {
-                persistFirst: true,
-                backupPrevious: true,
-                expectedNovel: novel,
-                versionLabel,
-              })
-            }
-          />
-          <StoryBibleSyncDialog
-            open={storyBibleOpen}
-            onOpenChange={setStoryBibleOpen}
-            room={room}
-            novel={novel}
-            disabled={chapterActionsLocked || ended}
+            onUsePlanForNext={(plan) => {
+              reuseChapterGoal(
+                plan.title ? `【${plan.title}】\n${plan.brief}` : plan.brief,
+              );
+            }}
             onRoomUpdated={onRoomUpdated}
           />
           <NovelFileControls
@@ -899,6 +889,7 @@ export function NovelPanel({
                 typography={typography}
                 onTypographyChange={updateTypography}
                 onOpenSearch={() => setSearchOpen(true)}
+                onOpenOutline={() => setOutlineOpen(true)}
                 onSelectChapter={goToChapter}
                 onStop={writer.stop}
                 onEditChapter={(chapter) => {

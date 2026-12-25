@@ -11,6 +11,10 @@ import {
   templateToFile,
 } from "./extract-creation-template";
 import { CreationError, type CreationRoom, idSchema } from "./model";
+import {
+  generatePlannedOutline,
+  planOutlineInputSchema,
+} from "./novel-outline-planner";
 import type { Complete } from "./provider";
 import type { CreationStore } from "./store";
 import {
@@ -195,6 +199,25 @@ export function createCreationHandlers({
           request.signal,
         );
         return json({ suggestion });
+      }
+      if (request.method === "POST" && action === "plan-outline") {
+        const room = await store.get(ownerId, id);
+        if (room.kind !== "novel")
+          throw new CreationError(
+            "wrong_world_kind",
+            "请在小说存档中规划细纲",
+            409,
+          );
+        if (room.status === "ended")
+          throw new CreationError("ended", "小说已结束", 409);
+        const input = planOutlineInputSchema.parse(await body(request));
+        const chapters = await generatePlannedOutline(
+          room.config,
+          input,
+          complete,
+          request.signal,
+        );
+        return json({ chapters });
       }
       if (request.method === "PATCH" && !action) {
         const input = z
