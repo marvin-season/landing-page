@@ -68,21 +68,30 @@ One-way package dependencies: `src` → `biz-ui` → `design-system` → `utils`
 - 改前明确最小验收条件，改后优先跑该项检查；同一版本同一检查通过一次即可，不堆叠重复检查；连续两次同路径失败时切换假设而非继续叠补丁。
 - 汇报进展时区分已验证事实与推测；没跑过的检查不算通过。
 
-## Testing Guidelines
+## Testing & Verification Checklist
 
-Run `nr test` for the Node test runner (`node --import tsx --test` over `src/**/*.test.ts(x)` and `packages/**/*.test.ts(x)`). Run `nr check` and `nr lint` after every code edit. Do not run `nr build` unless specifically requested, required to verify high-risk changes, or needed to diagnose a build-only failure. Colocate tests near the module using `*.test.ts` / `*.test.tsx`, and avoid tests that merely duplicate implementation details.
+Every code change must pass before committing (do NOT skip hooks with `--no-verify` or `SKIP_SIMPLE_GIT_HOOKS=1`):
 
-## Commit & Pull Request Guidelines
+1. `nr lint` — Biome format, lint, and import organization.
+2. `nr check` — Biome strict check + `nr pilot:check` (Figma tokens/icons sync, zero hardcoded colors, variant contract, `_views/` boundaries).
+3. `./node_modules/.bin/tsc --noEmit` — TypeScript check. If routes under `src/app/` were added, moved, or deleted, run `rm -rf .next/types .next/dev/types && ./node_modules/.bin/next typegen` first so `.next/types/validator.ts` stays in sync.
+4. `nr test` — Node test runner (`node --import tsx --test` over `src/**/*.test.ts(x)` and `packages/**/*.test.ts(x)`).
 
-Recent commits use Conventional Commit prefixes such as `feat:`, `fix:`, `chore:`, and `refactor:`. Keep subjects short and imperative.
+Do not run `nr build` unless specifically requested, required to verify high-risk changes, or needed to diagnose a build-only failure. Keep non-test source files comfortably below Biome's 1000-line warning limit (`noExcessiveLinesPerFile`); split cohesive sub-components/hooks early. Colocate tests near the module using `*.test.ts` / `*.test.tsx`, and avoid tests that merely duplicate implementation details.
 
-AI 创建的 git 提交，说明末尾必须单独一行写 `AI提交：模型名`，例如 `AI提交：Grok 4.7`。
+## Commit, Security & Pull Request Guidelines
+
+- Recent commits use Conventional Commit prefixes such as `feat:`, `fix:`, `chore:`, and `refactor:`. Keep subjects short and imperative.
+- AI 创建的 git 提交，说明末尾必须单独一行写 `AI提交：模型名`，例如 `AI提交：Grok 4.7`。
+- **严禁提交密钥与本地状态**：绝不提交 `.env.local`、`.figma-token-cursor` 或任何 Token/密码，也不要在日志或回复中回显明文密钥。
+- **默认只提交不推送**：除非用户明确要求推送，否则只执行本地 `git commit`，不自动 `git push`。
 
 ## Architecture, Docs & Domain Rules
 
 Read `docs/architecture.md` before changing routing, API, tRPC, Mastra, or stream behavior. See `docs/design-system.md` before changing Figma tokens, icons, atomic components, or reusable blocks. See `docs/auth.md` before changing login, page gates, roles, or API auth. See `docs/i18n.md` before editing localized copy. Stream chat, admin, and Mastra details are documented in `src/lib/stream/README.md`, `src/app/[lang]/admin/README.md`, and `mastra-server/README.md`. The full index is `docs/README.md`.
 
 - **文档同步**：行为或接口变了，就在同一次改动里更新已经描述它的文档，不要等用户再提。用 `docs/README.md` 定位文档；创作模块看 `docs/creation/`。只改与本次行为矛盾的句子，不新写文档，不重写无关章节，也不改 `docs/superpowers/` 里的历史规格和计划。
+- **创作模块（`creation`）约定**：原「开放世界 / 剧本模式 / `group-chat`」已彻底移除并统一更名为「创作」（路由 `/agent/creation`、API `/api/creation`、领域代码 `src/lib/creation/`、文档 `docs/creation/`），仅保留小说模式。新增代码一律使用 `creation` / `Creation*` 命名，禁止重新引入剧本聊天室逻辑或 `World*` 导出（仅底层 SQLite 表名 `world_rooms`/`world_presets` 与本机 IndexedDB 名称 `world-novels` 保持不变以保留本机存档）。
 - **小说模式迭代表**：改动 `docs/creation/novel-*.md`、`src/app/agent/creation/_components/novel/**`、`src/app/api/novel/**` 或 `src/lib/creation/novel.ts` 的功能或界面时，在同一次改动里更新 `docs/creation/novel-iterations.md`（新增轮次补行，类型用「新特性」「功能优化」「UI优化」，状态只用「未开始」「已实现」「已交付」，原行改状态不重复新增；细节写在 `docs/creation/novel-mode.md`）。
 - **新增约定与技能**：需要跨任务长期保留的项目约定统一记入本文件（`AGENTS.md`）；可复用的工作流或领域知识放在 `.agents/skills/<name>/SKILL.md`（不新建 `.cursor/`、`.codex/` 等工具专属目录）。
 - 必要时可以进行最小可行性的重构来简化既有代码和新需求。
