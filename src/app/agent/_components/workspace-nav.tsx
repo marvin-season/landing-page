@@ -1,14 +1,14 @@
 "use client";
 
 import { cn } from "@landing-page/utils";
-import { Globe, MessageSquare } from "lucide-react";
+import { BookOpen, MessageSquare } from "lucide-react";
 import { usePathname } from "next/navigation";
 import { Link } from "@/components/link/link";
 import { isWorldsPath } from "./agent-paths";
 
 const items = [
   { href: "/agent", label: "对话", worlds: false, icon: MessageSquare },
-  { href: "/agent/worlds", label: "开放世界", worlds: true, icon: Globe },
+  { href: "/agent/worlds", label: "创作", worlds: true, icon: BookOpen },
 ] as const;
 
 export function WorkspaceNav({

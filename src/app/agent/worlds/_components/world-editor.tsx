@@ -28,7 +28,6 @@ import {
   configSchema,
   defaultWorldCharacterModel,
   type WorldConfig,
-  type WorldKind,
   type WorldPreset,
 } from "@/lib/group-chat/model";
 import { CharacterAvatar } from "./character-avatar";
@@ -115,11 +114,9 @@ export function WorldEditor({
   initial,
   onSave,
   onCancel,
-  lockedMembers = false,
   presets = [],
   onPresetSaved,
   submitLabel,
-  kind,
   initialNovelContext,
   plain = false,
   roomId,
@@ -130,11 +127,9 @@ export function WorldEditor({
     novelContext?: NovelWritingContext,
   ) => Promise<void>;
   onCancel: () => void;
-  lockedMembers?: boolean;
   presets?: WorldPreset[];
   onPresetSaved?: () => void;
   submitLabel?: string;
-  kind: WorldKind;
   initialNovelContext?: NovelWritingContext;
   plain?: boolean;
   /** 已有小说作品时，可从本机正文 AI 回填设定表单 */
@@ -146,7 +141,6 @@ export function WorldEditor({
   const [pending, setPending] = useState(false);
   const [importing, setImporting] = useState(false);
   const [filling, setFilling] = useState(false);
-  const novel = kind === "novel";
   const [models, setModels] = useState<string[]>([]);
   const [connection, setConnection] = useState("");
   const [presetId, setPresetId] = useState("");
@@ -154,18 +148,10 @@ export function WorldEditor({
     Record<string, string>
   >({});
   const [openSections, setOpenSections] = useState<Record<SectionKey, boolean>>(
-    () =>
-      lockedMembers
-        ? { world: false, story: true, cast: false, pace: false }
-        : { world: true, story: false, cast: true, pace: false },
+    () => ({ world: true, story: false, cast: true, pace: false }),
   );
   const [openCharacterIds, setOpenCharacterIds] = useState<Set<string>>(
-    () =>
-      new Set(
-        lockedMembers || !initial.characters[0]
-          ? []
-          : [initial.characters[0].id],
-      ),
+    () => new Set(initial.characters[0] ? [initial.characters[0].id] : []),
   );
   function setSection(key: SectionKey, open: boolean) {
     setOpenSections((sections) => ({ ...sections, [key]: open }));
@@ -227,7 +213,7 @@ export function WorldEditor({
     });
   }
   async function fillFromNovel() {
-    if (!roomId || !novel) return;
+    if (!roomId) return;
     setFilling(true);
     setError("");
     try {
@@ -290,7 +276,7 @@ export function WorldEditor({
         e.preventDefault();
         if (pending || importing) return;
         void action(async () => {
-          const writingContext = novel ? novelContext : undefined;
+          const writingContext = novelContext;
           if (writingContext && !writingContext.title.trim())
             throw new Error("请填写小说名称");
           const nextConfig = writingContext
@@ -316,11 +302,11 @@ export function WorldEditor({
           disabled={pending || importing}
           className="flex min-w-0 flex-col gap-3 disabled:opacity-60"
         >
-          {!lockedMembers && presets.some((p) => p.kind === "world") ? (
+          {presets.some((p) => p.kind === "world") ? (
             <div className="flex flex-col gap-2 px-1 text-sm font-medium">
-              <span>使用世界预设</span>
+              <span>使用创作预设</span>
               <WorldSelect
-                label="使用世界预设"
+                label="使用创作预设"
                 value={presetId || noPreset}
                 disabled={pending || importing}
                 onValueChange={(value) => {
@@ -335,7 +321,7 @@ export function WorldEditor({
                 }}
                 className="w-full"
               >
-                <SelectItem value={noPreset}>自定义世界</SelectItem>
+                <SelectItem value={noPreset}>自定义设定</SelectItem>
                 {presets
                   .filter((p) => p.kind === "world")
                   .map((p) => (
@@ -350,14 +336,14 @@ export function WorldEditor({
             id="world-section-world"
             open={openSections.world}
             onOpenChange={(open) => setSection("world", open)}
-            title="世界与规则"
-            summary={preview(config.title, "未命名世界")}
+            title="背景与规则"
+            summary={preview(config.title, "未命名作品")}
             icon={BookOpen}
             plain={plain}
           >
             <FieldGroup>
               <TextField
-                label="世界名称"
+                label="作品名称"
                 value={config.title}
                 onChange={(v) => update("title", v)}
                 maxLength={60}
@@ -389,7 +375,7 @@ export function WorldEditor({
                 value={config.rules}
                 onChange={(v) => update("rules", v)}
                 multiline
-                hint="例如：没有超自然力量、NPC 自主作出选择、使用简短对话。"
+                hint="例如：没有超自然力量、写实笔触、时间线严格连续。"
               />
               <TextField
                 label="已确认的公共事实"
@@ -404,18 +390,16 @@ export function WorldEditor({
             id="world-section-story"
             open={openSections.story}
             onOpenChange={(open) => setSection("story", open)}
-            title={
-              novel ? (novelContext ? "创作设定" : "小说大纲") : "故事推进要求"
-            }
+            title={novelContext ? "创作设定" : "小说大纲"}
             summary={preview(
-              novel && novelContext ? novelContext.outline : config.storyGoal,
-              !novel && config.narration ? "旁白已打开" : "未填写目标",
+              novelContext ? novelContext.outline : config.storyGoal,
+              "未填写目标",
             )}
             icon={ScrollText}
             plain={plain}
           >
             <FieldGroup>
-              {novel && novelContext ? (
+              {novelContext ? (
                 <>
                   <TextField
                     label="小说名称"
@@ -439,46 +423,25 @@ export function WorldEditor({
                     }
                     multiline
                     maxLength={12000}
-                    hint="沿用世界背景、规则与全部角色设定；角色秘密由作者统一掌握，按剧情逐步揭示。"
+                    hint="沿用背景、规则与全部角色设定；角色秘密由作者统一掌握，按剧情逐步揭示。"
                   />
                 </>
               ) : (
                 <TextField
-                  label={novel ? "大纲与创作要求" : "当前目标与节奏"}
+                  label="大纲与创作要求"
                   value={config.storyGoal}
                   onChange={(v) => update("storyGoal", v)}
                   multiline
                   maxLength={4000}
-                  hint={
-                    novel
-                      ? undefined
-                      : "例如：先让大家调查停电原因，再逐步揭露各自隐瞒的线索。你是系统操作者，所有登场角色都是 NPC。"
-                  }
                 />
               )}
-              {!novel ? (
-                <label className="flex items-center justify-between gap-4 rounded-md border border-border px-3 py-2.5 text-sm">
-                  <span>
-                    <span className="font-medium">旁白</span>
-                    <span className="mt-1 block text-xs leading-5 text-muted-foreground">
-                      打开后由旁白叙述场景和事件。对话角色只说自己的话。
-                    </span>
-                  </span>
-                  <Switch
-                    checked={config.narration}
-                    onCheckedChange={(narration) =>
-                      update("narration", narration)
-                    }
-                  />
-                </label>
-              ) : null}
             </FieldGroup>
           </EditorSection>
           <EditorSection
             id="world-section-cast"
             open={openSections.cast}
             onOpenChange={(open) => setSection("cast", open)}
-            title={`${novel ? "角色" : "NPC"} · ${config.characters.length}/7`}
+            title={`角色 · ${config.characters.length}/7`}
             summary={
               config.characters
                 .map(
@@ -488,34 +451,32 @@ export function WorldEditor({
             }
             icon={Users}
             actions={
-              !lockedMembers ? (
-                <Button
-                  type="button"
-                  variant="outline"
-                  size="sm"
-                  disabled={config.characters.length >= 7}
-                  onClick={() =>
-                    update("characters", [
-                      ...config.characters,
-                      {
-                        id: crypto.randomUUID(),
-                        name: "",
-                        identity: "",
-                        personality: "",
-                        goal: "",
-                        publicInfo: "",
-                        privateInfo: "",
-                        style: "",
-                        model: defaultWorldCharacterModel,
-                        enabled: true,
-                      },
-                    ])
-                  }
-                >
-                  <Plus data-icon="inline-start" />
-                  添加角色
-                </Button>
-              ) : null
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                disabled={config.characters.length >= 7}
+                onClick={() =>
+                  update("characters", [
+                    ...config.characters,
+                    {
+                      id: crypto.randomUUID(),
+                      name: "",
+                      identity: "",
+                      personality: "",
+                      goal: "",
+                      publicInfo: "",
+                      privateInfo: "",
+                      style: "",
+                      model: defaultWorldCharacterModel,
+                      enabled: true,
+                    },
+                  ])
+                }
+              >
+                <Plus data-icon="inline-start" />
+                添加角色
+              </Button>
             }
             plain={plain}
           >
@@ -549,7 +510,7 @@ export function WorldEditor({
                         {character.name || `角色 ${index + 1}`}
                         {character.enabled ? null : (
                           <span className="ml-2 text-xs font-normal text-muted-foreground">
-                            {novel ? "备用模型" : "已禁用"}
+                            备用模型
                           </span>
                         )}
                       </span>
@@ -637,11 +598,6 @@ export function WorldEditor({
                           }
                           maxLength={600}
                           required
-                          hint={
-                            novel
-                              ? undefined
-                              : "只提供给该角色。希望其他人知道的目标请写入公开背景。"
-                          }
                         />
                         <TextField
                           label="公开背景"
@@ -660,11 +616,7 @@ export function WorldEditor({
                           }
                           multiline
                           maxLength={1200}
-                          hint={
-                            novel
-                              ? "由作者掌握，按剧情逐步揭示。"
-                              : "房主可见；只发送给该角色，不提供给其他角色或调度器。"
-                          }
+                          hint="由作者掌握，按剧情逐步揭示。"
                         />
                         <TextField
                           label="说话风格"
@@ -703,7 +655,7 @@ export function WorldEditor({
                               updateCharacter(character.id, { enabled })
                             }
                           />
-                          {novel ? "候选写作模型" : "允许发言"}
+                          候选写作模型
                         </label>
                         <div className="flex items-center gap-1">
                           <Button
@@ -716,27 +668,25 @@ export function WorldEditor({
                               ? "更新角色预设"
                               : "保存角色预设"}
                           </Button>
-                          {!lockedMembers ? (
-                            <Button
-                              data-worlds-danger=""
-                              type="button"
-                              size="sm"
-                              variant="ghost"
-                              className="text-destructive"
-                              disabled={config.characters.length <= 2}
-                              onClick={() =>
-                                update(
-                                  "characters",
-                                  config.characters.filter(
-                                    (c) => c.id !== character.id,
-                                  ),
-                                )
-                              }
-                            >
-                              <Trash2 data-icon="inline-start" />
-                              移除
-                            </Button>
-                          ) : null}
+                          <Button
+                            data-worlds-danger=""
+                            type="button"
+                            size="sm"
+                            variant="ghost"
+                            className="text-destructive"
+                            disabled={config.characters.length <= 2}
+                            onClick={() =>
+                              update(
+                                "characters",
+                                config.characters.filter(
+                                  (c) => c.id !== character.id,
+                                ),
+                              )
+                            }
+                          >
+                            <Trash2 data-icon="inline-start" />
+                            移除
+                          </Button>
                         </div>
                       </div>
                     </div>
@@ -749,19 +699,11 @@ export function WorldEditor({
             id="world-section-pace"
             open={openSections.pace}
             onOpenChange={(open) => setSection("pace", open)}
-            title={novel ? "写作模型" : "对话节奏"}
-            summary={
-              novel ? "采用第一个启用的候选模型" : "自动推进，可改成旁白或角色"
-            }
+            title="写作模型"
+            summary="采用第一个启用的候选模型"
             icon={SlidersHorizontal}
             plain={plain}
           >
-            {!novel ? (
-              <p className="text-sm leading-6 text-muted-foreground">
-                进入新世界后，NPC
-                会依据设定和推进要求自动行动，逐条接话，不等待你回答。输入默认是系统干预，也可以改成旁白或某个角色；你还可以暂停、点名或使用“仅下一条”。
-              </p>
-            ) : null}
             <div className="flex flex-wrap gap-2">
               <Button
                 type="button"
@@ -789,10 +731,8 @@ export function WorldEditor({
                   void action(async () => {
                     await worldRequest("connection", "POST", {
                       model:
-                        (novel
-                          ? config.characters.find((c) => c.enabled)
-                          : undefined
-                        )?.model ?? config.characters[0].model,
+                        config.characters.find((c) => c.enabled)?.model ??
+                        config.characters[0].model,
                     });
                     setConnection("连接成功，纯文本流式响应正常。");
                   })
@@ -830,7 +770,7 @@ export function WorldEditor({
             取消
           </Button>
           <div className="flex min-w-0 flex-wrap justify-end gap-2">
-            {novel && roomId ? (
+            {roomId ? (
               <Button
                 type="button"
                 variant="outline"
@@ -846,12 +786,10 @@ export function WorldEditor({
               disabled={pending || importing}
               onClick={() => void savePreset()}
             >
-              {presetId ? "更新世界预设" : "保存为世界预设"}
+              {presetId ? "更新创作预设" : "保存为创作预设"}
             </Button>
             <Button type="submit" disabled={pending || importing}>
-              {pending
-                ? "正在保存…"
-                : submitLabel || (lockedMembers ? "保存设定" : "创建世界")}
+              {pending ? "正在保存…" : submitLabel || "创建作品"}
             </Button>
           </div>
         </div>

@@ -33,7 +33,7 @@ export function WorldLobbyNav({ signedIn }: { signedIn: boolean }) {
   return (
     <nav
       className="col-span-2 row-start-2 grid grid-cols-3 gap-1 sm:col-span-1 sm:col-start-2 sm:row-start-1"
-      aria-label="开放世界分区"
+      aria-label="创作分区"
     >
       {items.map((item) => {
         const active = item.href === pathname;

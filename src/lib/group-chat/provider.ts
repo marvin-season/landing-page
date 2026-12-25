@@ -68,7 +68,7 @@ export function createTextCompletion(
   ) => (await import("~/mastra-server")).mastra.getAgent(purpose),
 ): Complete {
   return async ({
-    purpose = "actor",
+    purpose = "setting-extractor",
     sessionId,
     model,
     messages,

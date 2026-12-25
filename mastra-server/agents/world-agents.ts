@@ -58,9 +58,6 @@ function worldAgent(
 }
 
 export const worldAgents = {
-  actor: worldAgent("actor", "World NPC"),
-  narrator: worldAgent("narrator", "World Narrator"),
-  summary: worldAgent("summary", "World Summary"),
   writer: worldAgent("writer", "World Novel Writer", writerInstructions),
   editor: worldAgent("editor", "World Novel Editor", rewriteInstructions),
   archivist: worldAgent(

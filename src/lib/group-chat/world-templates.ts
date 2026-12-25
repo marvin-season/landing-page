@@ -8,14 +8,13 @@ import {
 import { basename, join } from "node:path";
 import { z } from "zod";
 import {
-  backupSchema,
   configSchema,
   idSchema,
   type WorldConfig,
   WorldError,
   worldKindSchema,
 } from "./model";
-import { worldGradientFromSeed, worldGradients } from "./world-gradient";
+import { worldGradients } from "./world-gradient";
 import type { WorldTemplate, WorldTemplateFile } from "./world-template-model";
 
 export type { WorldTemplate, WorldTemplateFile } from "./world-template-model";
@@ -39,22 +38,20 @@ function jsonFiles(dir: string) {
 
 export function loadWorldTemplates(): WorldTemplate[] {
   const files = jsonFiles(templatesDir).sort((a, b) => a.localeCompare(b));
-  if (files.length === 0) throw new Error(`未找到世界模板：${templatesDir}`);
+  if (files.length === 0) throw new Error(`未找到创作模板：${templatesDir}`);
   const seen = new Set<string>();
   return files.map((file) => {
     const name = basename(file);
     const id = idSchema.parse(name.slice(0, -".json".length));
-    if (seen.has(id)) throw new Error(`世界模板 id 重复：${id}`);
+    if (seen.has(id)) throw new Error(`创作模板 id 重复：${id}`);
     seen.add(id);
     let raw: unknown;
     try {
       raw = JSON.parse(readFileSync(file, "utf8"));
     } catch (error) {
-      throw new Error(`世界模板无效：${name}`, { cause: error });
+      throw new Error(`创作模板无效：${name}`, { cause: error });
     }
-    return isWorldChat(raw)
-      ? templateFromBackup(id, name, raw)
-      : templateFromConfig(id, name, raw);
+    return templateFromConfig(id, name, raw);
   });
 }
 
@@ -62,18 +59,9 @@ export function listWorldTemplateIds() {
   return loadWorldTemplates().map((template) => template.id);
 }
 
-function isWorldChat(raw: unknown) {
-  return (
-    typeof raw === "object" &&
-    raw !== null &&
-    "format" in raw &&
-    raw.format === "world-chat"
-  );
-}
-
 function templateError(name: string, issues: { message: string }[]) {
   return new Error(
-    `世界模板无效：${name}：${issues.map((issue) => issue.message).join("；")}`,
+    `创作模板无效：${name}：${issues.map((issue) => issue.message).join("；")}`,
   );
 }
 
@@ -82,12 +70,7 @@ function requireAvatars(name: string, config: WorldConfig) {
     (character) => !character.avatar,
   );
   if (missingAvatar)
-    throw new Error(`世界模板缺少角色头像：${name} / ${missingAvatar.id}`);
-}
-
-function cardText(text: string, max: number) {
-  const value = text.trim();
-  return value.length <= max ? value : `${value.slice(0, max - 1)}…`;
+    throw new Error(`创作模板缺少角色头像：${name} / ${missingAvatar.id}`);
 }
 
 function templateFromConfig(
@@ -106,44 +89,11 @@ function templateFromConfig(
   requireAvatars(name, config.data);
   return {
     id,
-    kind: meta.data.kind ?? "script",
+    kind: "novel",
     description: meta.data.description,
     details: meta.data.details,
     gradient: meta.data.gradient,
     config: config.data,
-    sourceRoomId: meta.data.sourceRoomId,
-  };
-}
-
-function templateFromBackup(
-  id: string,
-  name: string,
-  raw: unknown,
-): WorldTemplate {
-  const backup = backupSchema.safeParse(raw);
-  const meta = templateMetaSchema.partial().safeParse(raw);
-  if (!backup.success || !meta.success) {
-    throw templateError(name, [
-      ...(backup.success ? [] : backup.error.issues),
-      ...(meta.success ? [] : meta.error.issues),
-    ]);
-  }
-  requireAvatars(name, backup.data.config);
-  return {
-    id,
-    kind: backup.data.kind,
-    description:
-      meta.data.description ?? cardText(backup.data.config.scene, 800),
-    details:
-      meta.data.details ??
-      cardText(
-        backup.data.config.characters
-          .map((character) => character.name)
-          .join(" · "),
-        120,
-      ),
-    gradient: meta.data.gradient ?? worldGradientFromSeed(id),
-    config: backup.data.config,
     sourceRoomId: meta.data.sourceRoomId,
   };
 }
@@ -159,7 +109,7 @@ export function saveWorldTemplate(template: WorldTemplate) {
     description: template.description,
     details: template.details,
     gradient: template.gradient,
-    kind: template.kind,
+    kind: "novel",
     ...(template.sourceRoomId ? { sourceRoomId: template.sourceRoomId } : {}),
     ...template.config,
   };

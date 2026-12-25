@@ -36,7 +36,7 @@ export function WorldTemplatesLobby({
   const myPresets = presets.data?.presets ?? [];
 
   async function removePreset(id: string) {
-    if (!window.confirm("删除这个预设？已有房间不受影响。")) return;
+    if (!window.confirm("删除这个预设？已有作品不受影响。")) return;
     setPending(true);
     setError("");
     try {
@@ -53,7 +53,6 @@ export function WorldTemplatesLobby({
     setEditing(
       startCreateWork(template.config, {
         derived: true,
-        kind: template.kind,
         sourceTemplateId: template.id,
       }),
     );
@@ -107,7 +106,6 @@ export function WorldTemplatesLobby({
                     <TemplateCard
                       key={world.id}
                       title={world.config.title}
-                      kind={world.kind}
                       details={world.details}
                       description={world.description}
                       characterCount={world.config.characters.length}
@@ -130,7 +128,7 @@ export function WorldTemplatesLobby({
               ) : null}
               {presets.isSuccess && !myPresets.length ? (
                 <p className="py-4 text-sm leading-5 text-muted-foreground">
-                  还没有世界 / 角色预设。可在创建或编辑作品时保存。
+                  还没有创作 / 角色预设。可在创建或编辑作品时保存。
                 </p>
               ) : null}
               {myPresets.length ? (
@@ -140,7 +138,7 @@ export function WorldTemplatesLobby({
                       <TemplateCard
                         key={preset.id}
                         title={preset.name}
-                        tag="世界"
+                        tag="设定"
                         details={preset.content.title}
                         description={preset.content.scene}
                         characterCount={preset.content.characters.length}
@@ -201,7 +199,6 @@ export function WorldTemplatesLobby({
 
 function TemplateCard({
   title,
-  kind,
   tag,
   details,
   description,
@@ -212,7 +209,6 @@ function TemplateCard({
   actions,
 }: {
   title: string;
-  kind?: WorldTemplate["kind"];
   tag?: string;
   details: string;
   description: string;
@@ -222,20 +218,18 @@ function TemplateCard({
   useLabel?: string;
   actions?: ReactNode;
 }) {
-  const label =
-    tag ?? (kind === "novel" ? "小说" : kind === "script" ? "剧本" : undefined);
   return (
     <WorldCard>
       <div className="flex w-full items-start justify-between gap-2">
         <h3 className="min-w-0 line-clamp-2 font-(family-name:--board-script) text-xl leading-snug">
           {title}
         </h3>
-        {label ? (
+        {tag ? (
           <Tag
             size="compact"
             className="shrink-0 bg-(--board-mint) text-foreground"
           >
-            {label}
+            {tag}
           </Tag>
         ) : null}
       </div>
@@ -254,7 +248,7 @@ function TemplateCard({
             <Button
               size="sm"
               variant="text"
-              className="gap-1.5 px-0 h-7"
+              className="h-7 gap-1.5 px-0"
               onClick={onUse}
             >
               {useLabel}

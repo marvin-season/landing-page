@@ -509,11 +509,11 @@ function DesktopCollapsedContent({
         <DesktopRailLink href="/agent" label="对话" active={!worlds}>
           <MessageSquare className="size-4" />
         </DesktopRailLink>
-        <DesktopRailLink href="/agent/worlds" label="开放世界" active={worlds}>
+        <DesktopRailLink href="/agent/worlds" label="创作" active={worlds}>
           <Globe className="size-4" />
         </DesktopRailLink>
         {worlds ? (
-          <DesktopRailLink href={worldsWorksPath} label="创建世界">
+          <DesktopRailLink href={worldsWorksPath} label="新建创作">
             <Plus className="size-4" />
           </DesktopRailLink>
         ) : (
@@ -664,7 +664,7 @@ export function AgentSidebar({ user }: AgentSidebarProps) {
         </SheetContent>
       </Sheet>
       <span className="ml-2 text-sm font-semibold">
-        {worlds ? "开放世界" : "对话"}
+        {worlds ? "创作" : "对话"}
       </span>
     </header>
   );

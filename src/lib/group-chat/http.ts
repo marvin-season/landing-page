@@ -1,21 +1,11 @@
 import { z } from "zod";
-import { abortRun, createWorldEngine } from "./engine";
 import {
   extractTemplateInputSchema,
   extractWorldTemplateFromNovel,
   saveTemplateInputSchema,
   templateToFile,
 } from "./extract-world-template";
-import {
-  exportMarkdown,
-  exportNarrationMarkdown,
-  idSchema,
-  runInputSchema,
-  WorldError,
-  type WorldEvent,
-  type WorldRoom,
-  worldKindSchema,
-} from "./model";
+import { idSchema, WorldError, type WorldRoom } from "./model";
 import type { Complete } from "./provider";
 import type { WorldStore } from "./store";
 import { allocateTemplateId } from "./world-template-model";
@@ -26,13 +16,24 @@ const json = (data: unknown, status = 200) =>
     status,
     headers: { "Cache-Control": "private, no-store" },
   });
-function view(room: WorldRoom) {
+
+function view(room: WorldRoom): WorldRoom {
   return {
-    ...room,
-    messages: room.messages.slice(-100),
-    runs: [],
+    id: room.id,
+    ownerId: room.ownerId,
+    kind: room.kind,
+    status: room.status,
+    config: room.config,
+    ...(room.sourceTemplateId
+      ? { sourceTemplateId: room.sourceTemplateId }
+      : {}),
+    version: room.version,
+    snapshots: room.snapshots,
+    createdAt: room.createdAt,
+    updatedAt: room.updatedAt,
   };
 }
+
 async function body(request: Request): Promise<unknown> {
   if (!request.headers.get("content-type")?.startsWith("application/json"))
     throw new WorldError("invalid_body", "请求必须为 JSON");
@@ -56,6 +57,7 @@ async function body(request: Request): Promise<unknown> {
     reader.releaseLock();
   }
 }
+
 export function createWorldHandlers({
   store,
   complete,
@@ -67,7 +69,6 @@ export function createWorldHandlers({
   getUser: () => Promise<string | null>;
   models: () => Promise<string[]>;
 }) {
-  const execute = createWorldEngine(store, complete);
   return async function handle(request: Request, path: string[]) {
     const requestId = crypto.randomUUID();
     try {
@@ -132,7 +133,7 @@ export function createWorldHandlers({
             description: input.description,
             details: input.details,
             gradient: input.gradient,
-            kind: input.kind,
+            kind: "novel",
             config: input.config,
             sourceRoomId: input.sourceRoomId,
           });
@@ -153,53 +154,19 @@ export function createWorldHandlers({
       if (!id && request.method === "GET")
         return json({ rooms: await store.list(ownerId) });
       if (!id && request.method === "POST") {
-        const input = z
-          .object({ kind: worldKindSchema })
-          .passthrough()
-          .parse(await body(request));
         return json(
-          { room: view(await store.create(ownerId, input, input.kind)) },
+          { room: view(await store.create(ownerId, await body(request))) },
           201,
         );
       }
       idSchema.parse(id);
       if (request.method === "GET") {
-        const room = await store.get(ownerId, id);
-        if (action === "export") {
-          const format = new URL(request.url).searchParams.get("format");
-          if (format === "markdown" || format === "narration")
-            return new Response(
-              format === "narration"
-                ? exportNarrationMarkdown(room)
-                : exportMarkdown(room),
-              {
-                headers: {
-                  "Content-Type": "text/markdown; charset=utf-8",
-                  "Cache-Control": "private, no-store",
-                  "Content-Disposition": 'attachment; filename="world-chat.md"',
-                },
-              },
-            );
-          throw new WorldError("not_found", "接口不存在", 404);
-        }
-        if (action === "messages") {
-          const before = z.coerce
-            .number()
-            .int()
-            .positive()
-            .parse(new URL(request.url).searchParams.get("before"));
-          const messages = room.messages
-            .filter((m) => m.seq < before)
-            .slice(-100);
-          return json({ messages, hasMore: (messages[0]?.seq ?? 1) > 1 });
-        }
         if (action) throw new WorldError("not_found", "接口不存在", 404);
-        return json({ room: view(room), hasMore: room.messages.length > 100 });
+        const room = await store.get(ownerId, id);
+        return json({ room: view(room) });
       }
       if (request.method === "DELETE" && !action) {
-        const room = await store.get(ownerId, id);
         await store.remove(ownerId, id);
-        abortRun(room.run?.id);
         return json({ ok: true });
       }
       if (request.method === "PATCH" && !action) {
@@ -232,83 +199,7 @@ export function createWorldHandlers({
           return json({
             room: view(await store.rename(ownerId, id, input.title)),
           });
-        const room = await store.end(ownerId, id);
-        abortRun(room.run?.id);
-        return json({ room: view(room) });
-      }
-      if (request.method === "POST" && action === "stop") {
-        const input = z
-          .object({
-            runId: idSchema.optional(),
-            clientRequestId: z.string().uuid().optional(),
-          })
-          .parse(await body(request));
-        const room = await store.stop(
-          ownerId,
-          id,
-          input.runId,
-          input.clientRequestId,
-        );
-        if (!input.runId || room.run?.id === input.runId)
-          abortRun(room.run?.id);
-        return json({ room: view(room) });
-      }
-      if (request.method === "POST" && action === "runs") {
-        const input = runInputSchema.parse(await body(request));
-        const { room, value } = await store.begin(ownerId, id, input);
-        if (!value.started)
-          return json({ room: view(room), duplicate: value.duplicate });
-        const disconnect = new AbortController();
-        const signal = AbortSignal.any([request.signal, disconnect.signal]);
-        const encoder = new TextEncoder();
-        let closed = false;
-        const stream = new ReadableStream<Uint8Array>({
-          start(controller) {
-            const emit = (event: WorldEvent) => {
-              if (closed) return;
-              const data =
-                event.type === "room"
-                  ? { ...event, room: view(event.room) }
-                  : event;
-              controller.enqueue(
-                encoder.encode(`data: ${JSON.stringify(data)}\n\n`),
-              );
-            };
-            const heartbeat = setInterval(() => {
-              if (!closed)
-                controller.enqueue(encoder.encode(": heartbeat\n\n"));
-            }, 10000);
-            void execute(ownerId, room, signal, emit, value.replacedRunId)
-              .catch(() => {
-                if (!closed)
-                  emit({
-                    type: "error",
-                    code: "internal",
-                    message: "运行中断，请刷新存档后继续",
-                    runId: room.run!.id,
-                    eventSeq: Number.MAX_SAFE_INTEGER,
-                  });
-              })
-              .finally(() => {
-                clearInterval(heartbeat);
-                if (!closed) {
-                  closed = true;
-                  controller.close();
-                }
-              });
-          },
-          cancel() {
-            closed = true;
-            disconnect.abort();
-          },
-        });
-        return new Response(stream, {
-          headers: {
-            "Content-Type": "text/event-stream",
-            "Cache-Control": "private, no-cache, no-transform",
-            "X-Accel-Buffering": "no",
-          },
-        });
+        return json({ room: view(await store.end(ownerId, id)) });
       }
       throw new WorldError("method_not_allowed", "不支持此操作", 405);
     } catch (error) {

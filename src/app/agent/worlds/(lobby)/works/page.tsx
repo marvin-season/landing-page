@@ -4,7 +4,7 @@ import { exampleWorld } from "@/lib/group-chat/world-templates";
 import { WorldLobby } from "../../_components/world-lobby";
 
 export const metadata: Metadata = {
-  title: "我的作品 · 开放世界",
+  title: "我的作品 · 创作",
   robots: { index: false, follow: false },
 };
 

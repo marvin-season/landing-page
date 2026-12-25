@@ -14,7 +14,7 @@ test("scans json world templates", () => {
     assert.ok(template.description);
     assert.ok(template.details);
     assert.ok(template.config.characters.length >= 2);
-    assert.ok(template.kind === "script" || template.kind === "novel");
+    assert.equal(template.kind, "novel");
     for (const character of template.config.characters)
       assert.ok(character.avatar);
   }

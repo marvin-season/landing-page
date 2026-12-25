@@ -91,11 +91,11 @@ flowchart TB
 - 挂载 `TankQueryClientProvider`（tRPC + React Query），侧边栏与 `ChatModeSwitcher`。
 - 动态线程页：`agent/[threadId]/page.tsx`。
 
-#### 开放世界与小说模式
+#### 创作（小说工作台）
 
-`/agent/worlds` 是可公开访问和索引的产品首页。`/agent/worlds/works`（我的作品）、`/agent/worlds/templates`（预设模板）与 `/agent/worlds/[roomId]`（作品详情）要求登录。群聊通过 `/api/group-chat` 调度角色与旁白并维护服务端房间存档。小说模式通过 `/api/novel` 将续写、润色和剧情归档分配给对应的 Agent。世界 Agent 在开发环境走本地 Magpie 代理，生产环境直连 DeepSeek。
+`/agent/worlds` 是可公开访问和索引的创作首页。`/agent/worlds/works`（我的作品）、`/agent/worlds/templates`（预设模板）与 `/agent/worlds/[roomId]`（作品详情）要求登录。创作模块专注于长篇小说模式：通过 `/api/group-chat` 管理作品云端设定与预设，通过 `/api/novel` 将续写、润色和剧情归档分配给对应的 Agent（`writer`、`editor`、`archivist`、`setting-extractor`）。开发环境走本地 Magpie 代理，生产环境直连 DeepSeek。
 
-作品页可按类型和名称查找作品；模板页的「预设模板」展示 `data/novels/template/*.json`，「我的模板」展示账号保存的世界和角色预设。选择模板后再决定创建剧本还是小说，作品卡片显示类型。房间类型在创建时写入服务端，详情中不能更改。两类房间均可编辑或导入前置剧情作为生成上下文。小说设定（书名、文风、大纲、字数）在详情页的「设定」中与世界设定一起编辑，和章节一起保存在浏览器 IndexedDB。完整模块关系、生命周期和当前限制见[开放世界文档](./open-world/README.md)。
+作品页可按名称查找作品、新建空白小说或导入 TXT/Markdown；模板页的「预设模板」展示 `data/novels/template/*.json`，「我的模板」展示账号保存的创作和角色预设。小说设定（书名、文风、大纲、字数）在详情页的「设定」中与背景设定一起编辑，和章节一起保存在浏览器 IndexedDB。完整模块关系、生命周期和当前限制见[创作模块文档](./open-world/README.md)。
 
 ### 3.3 认证 `src/app/[lang]/auth/`
 

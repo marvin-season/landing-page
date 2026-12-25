@@ -32,11 +32,6 @@ function room(): WorldRoom {
     status: "active",
     version: 1,
     snapshots: [],
-    messages: [],
-    summary: null,
-    run: null,
-    runs: [],
-    paused: true,
     createdAt: new Date().toISOString(),
     updatedAt: new Date().toISOString(),
   };
@@ -314,10 +309,10 @@ test("novel endpoint accepts only novel rooms that have not ended", async (t) =>
     mastra,
     ...ctx,
   });
-  saved.kind = "script";
-  const script = await handle(request(body));
-  assert.equal(script.status, 409);
-  assert.match((await script.json()).error, /小说存档/);
+  (saved as { kind: string }).kind = "legacy";
+  const nonNovel = await handle(request(body));
+  assert.equal(nonNovel.status, 409);
+  assert.match((await nonNovel.json()).error, /小说存档/);
   saved.kind = "novel";
   saved.status = "ended";
   const ended = await handle(request(body));

@@ -1,4 +1,4 @@
-import { createHash, randomUUID } from "node:crypto";
+import { randomUUID } from "node:crypto";
 import { mkdirSync } from "node:fs";
 import { dirname, resolve } from "node:path";
 import { type Client, createClient, type Transaction } from "@libsql/client";
@@ -7,17 +7,12 @@ import {
   idSchema,
   presetInputSchema,
   type RoomListItem,
-  type RunInput,
-  type RunStatus,
   WorldError,
-  type WorldKind,
-  type WorldMessage,
   type WorldPreset,
   type WorldRoom,
   worldKindSchema,
 } from "./model";
 
-export const LEASE_MS = 15000;
 export function roomListing(room: WorldRoom): RoomListItem {
   return {
     id: room.id,
@@ -25,73 +20,8 @@ export function roomListing(room: WorldRoom): RoomListItem {
     status: room.status,
     title: room.config.title,
     characters: room.config.characters.map((c) => c.name),
-    messageCount: room.messages.filter((m) => m.kind !== "system").length,
     updatedAt: room.updatedAt,
-    paused: room.paused,
   };
-}
-function inputLine(room: WorldRoom, input: RunInput) {
-  const speaker = input.speaker;
-  const text = input.text;
-  const character =
-    speaker === "system" || speaker === "narrator"
-      ? undefined
-      : room.config.characters.find(
-          (item) => item.id === speaker && item.enabled,
-        );
-  if (speaker !== "system" && speaker !== "narrator" && !character)
-    throw new WorldError("invalid_speaker", "当前输入角色不存在或已禁用");
-  if (speaker !== "system" && !text)
-    throw new WorldError(
-      "empty_message",
-      speaker === "narrator" ? "请输入旁白" : "请输入角色对白",
-    );
-  if (speaker === "narrator")
-    return {
-      speakerId: "system",
-      name: "旁白",
-      kind: "narrator" as const,
-      text,
-    };
-  if (character)
-    return {
-      speakerId: character.id,
-      name: character.name,
-      kind: "agent" as const,
-      text,
-    };
-  return {
-    speakerId: "user",
-    name: "系统干预",
-    kind: "intervention" as const,
-    text: text || "让指定 NPC 优先行动，随后继续自动推进。",
-  };
-}
-export function appendMessage(
-  room: WorldRoom,
-  input: Omit<WorldMessage, "id" | "seq" | "createdAt" | "configVersion">,
-) {
-  const message: WorldMessage = {
-    ...input,
-    id: randomUUID(),
-    seq: (room.messages.at(-1)?.seq ?? 0) + 1,
-    createdAt: new Date().toISOString(),
-    configVersion: room.version,
-  };
-  room.messages.push(message);
-  return message;
-}
-export function finishRun(room: WorldRoom, status: RunStatus, reason: string) {
-  if (room.run?.status === "running") {
-    room.run.status = status;
-    room.run.reason = reason;
-    room.run.phase = reason;
-    for (const message of room.messages) {
-      if (message.runId === room.run.id && message.status === "streaming")
-        message.status = "interrupted";
-    }
-  }
-  room.paused = status !== "completed";
 }
 
 export function createWorldStore(getClient: () => Client) {
@@ -116,7 +46,6 @@ export function createWorldStore(getClient: () => Client) {
         [
           "CREATE TABLE IF NOT EXISTS world_rooms (id TEXT PRIMARY KEY, owner_id TEXT NOT NULL, data TEXT NOT NULL, listing TEXT NOT NULL, updated_at TEXT NOT NULL)",
           "CREATE INDEX IF NOT EXISTS world_rooms_owner ON world_rooms(owner_id, updated_at DESC)",
-          "CREATE TABLE IF NOT EXISTS world_requests (room_id TEXT NOT NULL, request_id TEXT NOT NULL, hash TEXT NOT NULL, PRIMARY KEY(room_id, request_id))",
           "CREATE TABLE IF NOT EXISTS world_presets (id TEXT PRIMARY KEY, owner_id TEXT NOT NULL, data TEXT NOT NULL)",
         ],
         "write",
@@ -134,15 +63,10 @@ export function createWorldStore(getClient: () => Client) {
       args: [id, ownerId],
     });
     if (!result.rows[0])
-      throw new WorldError("not_found", "房间不存在或无权访问", 404);
+      throw new WorldError("not_found", "作品不存在或无权访问", 404);
     const room = JSON.parse(String(result.rows[0].data)) as WorldRoom;
     if (!worldKindSchema.safeParse(room.kind).success)
-      throw new WorldError("not_found", "房间不存在或无权访问", 404);
-    if (
-      room.run?.status === "running" &&
-      (room.run.leaseUntil < Date.now() || room.run.deadline < Date.now())
-    )
-      finishRun(room, "interrupted", "运行已中断，请手动继续");
+      throw new WorldError("not_found", "作品不存在或无权访问", 404);
     return room;
   }
   async function persist(tx: Transaction, room: WorldRoom) {
@@ -190,7 +114,7 @@ export function createWorldStore(getClient: () => Client) {
       return room;
     });
   }
-  function fresh(ownerId: string, input: unknown, kind: WorldKind): WorldRoom {
+  function fresh(ownerId: string, input: unknown): WorldRoom {
     const sourceTemplateId =
       typeof input === "object" &&
       input &&
@@ -202,31 +126,25 @@ export function createWorldStore(getClient: () => Client) {
     return {
       id: randomUUID(),
       ownerId,
-      kind,
+      kind: "novel",
       config,
       ...(sourceTemplateId ? { sourceTemplateId } : {}),
       version: 1,
       snapshots: [{ version: 1, config: structuredClone(config) }],
       status: "draft",
-      messages: [],
-      summary: null,
-      run: null,
-      runs: [],
-      paused: false,
       createdAt: new Date().toISOString(),
       updatedAt: new Date().toISOString(),
     };
   }
   return {
     change,
-    create: (ownerId: string, input: unknown, kind: WorldKind = "script") =>
-      insert(fresh(ownerId, input, kind)),
+    create: (ownerId: string, input: unknown) => insert(fresh(ownerId, input)),
     async get(ownerId: string, id: string) {
       return (await change(ownerId, id, () => {})).room;
     },
     async list(ownerId: string) {
       const result = await (await database()).execute({
-        sql: "SELECT listing FROM world_rooms WHERE owner_id = ? AND json_extract(listing, '$.kind') IN ('script', 'novel') ORDER BY updated_at DESC LIMIT 200",
+        sql: "SELECT listing FROM world_rooms WHERE owner_id = ? AND json_extract(listing, '$.kind') = 'novel' ORDER BY updated_at DESC LIMIT 200",
         args: [ownerId],
       });
       return result.rows.map(
@@ -245,38 +163,14 @@ export function createWorldStore(getClient: () => Client) {
           if (room.version !== expectedVersion)
             throw new WorldError("conflict", "设定已更新，请刷新后重试", 409);
           if (room.status === "ended")
-            throw new WorldError("ended", "故事已结束，复制为新世界后再编辑");
-          if (room.run?.status === "running")
-            throw new WorldError("running", "请先暂停对话再修改设定", 409);
-          if (
-            room.status !== "draft" &&
-            JSON.stringify(room.config.characters.map((c) => c.id)) !==
-              JSON.stringify(config.characters.map((c) => c.id))
-          )
-            throw new WorldError(
-              "members_locked",
-              "故事开始后不能增减成员，请复制为新世界",
-            );
+            throw new WorldError("ended", "作品已结束，复制为新作品后再编辑");
           room.config = config;
           room.version += 1;
           room.snapshots.push({
             version: room.version,
             config: structuredClone(config),
           });
-          room.summary = null;
           room.updatedAt = new Date().toISOString();
-          if (room.status !== "draft") {
-            room.paused = true;
-            appendMessage(room, {
-              speakerId: "system",
-              name: "世界设定",
-              kind: "system",
-              text: "房主更新了世界设定，后续对话使用新的设定。",
-              status: "complete",
-              runId: null,
-              mentions: [],
-            });
-          }
         })
       ).room;
     },
@@ -288,34 +182,9 @@ export function createWorldStore(getClient: () => Client) {
         })
       ).room;
     },
-    async stop(
-      ownerId: string,
-      id: string,
-      runId?: string,
-      clientRequestId?: string,
-    ) {
-      return (
-        await change(ownerId, id, async (room, tx) => {
-          // Fence a request that is still in flight, even if stop reaches us first.
-          if (clientRequestId)
-            await tx.execute({
-              sql: "INSERT OR IGNORE INTO world_requests VALUES (?, ?, ?)",
-              args: [id, clientRequestId, "cancelled"],
-            });
-          if (runId && room.run?.id !== runId) return;
-          finishRun(room, "paused", "已暂停");
-          if (room.run) {
-            room.run.reason = "已暂停";
-            room.run.phase = "已暂停";
-          }
-          room.updatedAt = new Date().toISOString();
-        })
-      ).room;
-    },
     async end(ownerId: string, id: string) {
       return (
         await change(ownerId, id, (room) => {
-          finishRun(room, "paused", "故事已结束");
           room.status = "ended";
           room.updatedAt = new Date().toISOString();
         })
@@ -324,167 +193,10 @@ export function createWorldStore(getClient: () => Client) {
     async remove(ownerId: string, id: string) {
       await change(ownerId, id, async (_room, tx) => {
         await tx.execute({
-          sql: "DELETE FROM world_requests WHERE room_id = ?",
-          args: [id],
-        });
-        await tx.execute({
           sql: "DELETE FROM world_rooms WHERE id = ? AND owner_id = ?",
           args: [id, ownerId],
         });
       });
-    },
-    async begin(ownerId: string, id: string, input: RunInput) {
-      return change(ownerId, id, async (room, tx) => {
-        if (room.kind === "novel")
-          throw new WorldError("wrong_world_kind", "小说不能发起剧本对话", 409);
-        const hash = createHash("sha256")
-          .update(JSON.stringify(input))
-          .digest("hex");
-        const previous = await tx.execute({
-          sql: "SELECT hash FROM world_requests WHERE room_id = ? AND request_id = ?",
-          args: [id, input.clientRequestId],
-        });
-        if (previous.rows[0]) {
-          if (previous.rows[0].hash === "cancelled")
-            throw new WorldError("stopped", "对话已暂停", 409);
-          if (previous.rows[0].hash !== hash)
-            throw new WorldError(
-              "idempotency_conflict",
-              "重复请求的内容不同",
-              409,
-            );
-          return { duplicate: true, started: false, replacedRunId: null };
-        }
-        if (room.version !== input.expectedVersion)
-          throw new WorldError("conflict", "设定已更新，请刷新后发送", 409);
-        if (room.status === "ended")
-          throw new WorldError("ended", "故事已结束");
-        if (
-          input.continueRunId &&
-          (input.mode !== "auto" ||
-            input.text ||
-            input.mentions.length ||
-            room.paused ||
-            room.run?.id !== input.continueRunId ||
-            room.run.status !== "completed" ||
-            room.run.mode !== "auto")
-        )
-          throw new WorldError("stopped", "剧情已暂停或更新，请手动继续", 409);
-        const mentions = [...new Set(input.mentions)];
-        for (const participantId of mentions) {
-          if (
-            !room.config.characters.some(
-              (c) => c.id === participantId && c.enabled,
-            )
-          )
-            throw new WorldError("invalid_mention", "点名的角色不存在或已禁用");
-        }
-        if (input.mode === "retry") {
-          const target = room.messages.find(
-            (m) => m.id === input.retryMessageId,
-          );
-          const latest = room.messages
-            .filter((m) => m.kind !== "system")
-            .at(-1);
-          if (
-            !target ||
-            target !== latest ||
-            !["agent", "narrator"].includes(target.kind) ||
-            !["failed", "interrupted", "truncated"].includes(target.status) ||
-            target.configVersion !== room.version
-          )
-            throw new WorldError(
-              "invalid_retry",
-              "上下文已变化，请重新点名该角色",
-            );
-          if (
-            target.kind === "agent" &&
-            !room.config.characters.some(
-              (c) => c.id === target.speakerId && c.enabled,
-            )
-          )
-            throw new WorldError("invalid_retry", "该角色已禁用");
-          mentions.splice(0, mentions.length, target.speakerId);
-        }
-        const hasMessage = Boolean(input.text || input.mentions.length);
-        if (input.mode === "save" && !hasMessage)
-          throw new WorldError("empty_message", "请输入内容或点名角色");
-        if (room.run?.status === "running" && !hasMessage)
-          throw new WorldError("running", "房间已有正在进行的对话", 409);
-        const started =
-          input.mode !== "save" &&
-          (!hasMessage || !room.paused || input.resume);
-        if (started && !room.config.characters.some((c) => c.enabled))
-          throw new WorldError("no_characters", "请至少启用一位角色");
-        const replacedRunId =
-          room.run?.status === "running" ? room.run.id : null;
-        if (replacedRunId)
-          finishRun(
-            room,
-            "interrupted",
-            input.speaker === "narrator"
-              ? "旁白插入，中止上一轮"
-              : input.speaker === "system"
-                ? "系统干预，中止上一轮"
-                : "角色对白插入，中止上一轮",
-          );
-        if (hasMessage) {
-          const line = inputLine(room, input);
-          appendMessage(room, {
-            ...line,
-            mentions: input.mentions,
-            status: "complete",
-            runId: null,
-            operator: true,
-          });
-        }
-        if (started) {
-          if (room.run) room.runs.push(structuredClone(room.run));
-          const now = Date.now();
-          room.run = {
-            id: randomUUID(),
-            status: "running",
-            phase: "正在选择发言者",
-            reason: "",
-            startedAt: now,
-            leaseUntil: now + LEASE_MS,
-            deadline: now + 180000,
-            calls: 0,
-            turns: 0,
-            limit:
-              input.mode === "step" || input.mode === "retry"
-                ? 1
-                : Math.max(mentions.length, room.config.maxTurns),
-            mentions,
-            configVersion: room.version,
-            mode: input.mode,
-            usage: { input: 0, output: 0, reportedCalls: 0 },
-          };
-          room.paused = false;
-        } else if (replacedRunId || input.mode === "save") room.paused = true;
-        room.status = "active";
-        room.updatedAt = new Date().toISOString();
-        await tx.execute({
-          sql: "INSERT INTO world_requests VALUES (?, ?, ?)",
-          args: [id, input.clientRequestId, hash],
-        });
-        return { duplicate: false, started, replacedRunId };
-      });
-    },
-    async during(
-      ownerId: string,
-      id: string,
-      runId: string,
-      work: (room: WorldRoom) => void,
-    ) {
-      return (
-        await change(ownerId, id, (room) => {
-          if (room.run?.id !== runId || room.run.status !== "running")
-            throw new WorldError("stopped", "对话已停止", 409);
-          room.run.leaseUntil = Date.now() + LEASE_MS;
-          work(room);
-        })
-      ).room;
     },
     async presets(ownerId: string) {
       const rows = await (await database()).execute({

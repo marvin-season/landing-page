@@ -5,7 +5,6 @@ import {
   AlertDescription,
   Button,
   Input,
-  Tag,
 } from "@landing-page/design-system";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import {
@@ -13,7 +12,6 @@ import {
   BookMarked,
   ChevronRight,
   LoaderCircle,
-  MessageSquare,
   Plus,
   Trash2,
   Users,
@@ -50,14 +48,6 @@ import {
   purgeLocalBook,
 } from "./novel/use-novel-storage";
 import { WorldCard, WorldCardFooter, WorldGrid } from "./world-card";
-import { WorldChoice } from "./world-choice";
-
-const workFilters = [
-  { value: "all", label: "全部" },
-  { value: "script", label: "剧本" },
-  { value: "novel", label: "小说" },
-] as const;
-type WorkFilter = (typeof workFilters)[number]["value"];
 
 export function WorldLobby({
   defaultConfig,
@@ -84,7 +74,6 @@ export function WorldLobby({
     return () => sub.unsubscribe();
   }, [ownerId, openArchives]);
   const actionsDisabled = pending || creatingBlank;
-  const [workFilter, setWorkFilter] = useState<WorkFilter>("all");
   const rooms = useQuery({
     queryKey: ["world-rooms"],
     queryFn: () => worldRequest<{ rooms: RoomListItem[] }>("rooms"),
@@ -97,9 +86,7 @@ export function WorldLobby({
     ReadonlyMap<string, { title: string; updatedAt?: number }>
   >(() => new Map());
   useEffect(() => {
-    const ids = rooms.data?.rooms
-      .filter(({ kind }) => kind === "novel")
-      .map(({ id }) => id);
+    const ids = rooms.data?.rooms.map(({ id }) => id);
     if (!ids?.length) return;
     const subscription = observeNovelList(ids).subscribe({
       next: setLocalNovels,
@@ -108,12 +95,9 @@ export function WorldLobby({
     return () => subscription.unsubscribe();
   }, [rooms.data]);
   const savedRooms = useMemo(() => {
-    const filtered =
-      workFilter === "all"
-        ? rooms.data?.rooms
-        : rooms.data?.rooms.filter((room) => room.kind === workFilter);
-    if (!filtered) return filtered;
-    return [...filtered].sort((a, b) => {
+    const list = rooms.data?.rooms;
+    if (!list) return list;
+    return [...list].sort((a, b) => {
       const aTime = Math.max(
         Date.parse(a.updatedAt) || 0,
         localNovels.get(a.id)?.updatedAt ?? 0,
@@ -124,7 +108,7 @@ export function WorldLobby({
       );
       return bTime - aTime;
     });
-  }, [localNovels, rooms.data?.rooms, workFilter]);
+  }, [localNovels, rooms.data?.rooms]);
 
   const [search, setSearch] = useState("");
   const query = search.trim().toLocaleLowerCase();
@@ -134,8 +118,7 @@ export function WorldLobby({
       .includes(query),
   );
 
-  const emptyShelf =
-    savedRooms?.length === 0 && workFilter !== "script" && !rooms.error;
+  const emptyShelf = savedRooms?.length === 0 && !rooms.error;
 
   async function createStandaloneNovel(
     imported?: ImportedNovel,
@@ -150,10 +133,11 @@ export function WorldLobby({
     const novel =
       recovered ??
       (imported ? createImportedNovel(config, imported) : createNovel(config));
-    const { room } = await worldRequest<{ room: WorldRoom }>("rooms", "POST", {
-      ...config,
-      kind: "novel",
-    });
+    const { room } = await worldRequest<{ room: WorldRoom }>(
+      "rooms",
+      "POST",
+      config,
+    );
     try {
       await addNovelCopy(
         `${room.ownerId}:${room.id}`,
@@ -213,11 +197,12 @@ export function WorldLobby({
   }
 
   async function remove(room: RoomListItem) {
-    const message =
-      room.kind === "novel"
-        ? "删除这部作品的世界记录后将无法再从作品列表打开小说。本机已有的作品版本可从「本机存档」另存为新作品。请先导出需要保留的草稿。确定删除？"
-        : "删除这个世界及其全部存档？此操作不能撤销。";
-    if (!window.confirm(message)) return;
+    if (
+      !window.confirm(
+        "删除这部作品的云端记录后将无法再从作品列表打开小说。本机已有的作品版本可从「本机存档」另存为新作品。请先导出需要保留的草稿。确定删除？",
+      )
+    )
+      return;
     setPending(true);
     setError("");
     try {
@@ -275,7 +260,7 @@ export function WorldLobby({
                     <div key={book.key} className="flex min-w-0 items-center">
                       <Button
                         variant="ghost"
-                        className="group h-12 min-w-0 justify-start gap-3 rounded-md px-3 flex-1"
+                        className="group h-12 min-w-0 flex-1 justify-start gap-3 rounded-md px-3"
                         disabled={actionsDisabled}
                         onClick={async () => {
                           try {
@@ -335,33 +320,18 @@ export function WorldLobby({
         ) : null}
         <section>
           <div className="mb-5 flex flex-wrap items-center gap-3 rounded-xl border border-(--board-line) bg-card p-2 shadow-sm">
-            <div
-              role="group"
-              aria-label="作品类型"
-              className="flex items-center gap-1"
-            >
-              {workFilters.map(({ value, label }) => (
-                <WorldChoice
-                  key={value}
-                  selected={workFilter === value}
-                  onSelect={() => setWorkFilter(value)}
-                >
-                  {label}
-                </WorldChoice>
-              ))}
-            </div>
             <Input
               type="search"
               aria-label="搜索作品名称"
               placeholder="搜索作品名称…"
-              className="h-8 w-44 max-w-full sm:ml-auto"
+              className="h-8 w-56 max-w-full"
               value={search}
               onChange={(event) => setSearch(event.target.value)}
             />
-            <span className="pr-2 text-xs text-muted-foreground">
+            <span className="ml-auto pr-2 text-xs text-muted-foreground">
               {rooms.isPending
                 ? "正在读取存档…"
-                : `${visibleRooms?.length ?? 0} 个存档`}
+                : `${visibleRooms?.length ?? 0} 部作品`}
             </span>
           </div>
           {rooms.error && (
@@ -385,25 +355,14 @@ export function WorldLobby({
                 {creatingBlank ? "正在创建…" : "新建第一部小说"}
               </Button>
             </NovelEmptyState>
-          ) : (
-            workFilter === "script" &&
-            savedRooms?.length === 0 && (
-              <p className="py-4 text-sm leading-5 text-muted-foreground">
-                还没有剧本。
-              </p>
-            )
-          )}
+          ) : null}
           {savedRooms?.length && !visibleRooms?.length ? (
             <p className="py-5 text-sm text-muted-foreground">
               没有找到匹配的作品。
             </p>
           ) : null}
           <WorldGrid>
-            {workFilter !== "script" &&
-            !emptyShelf &&
-            !query &&
-            !rooms.isPending &&
-            !rooms.error ? (
+            {!emptyShelf && !query && !rooms.isPending && !rooms.error ? (
               <WorldCard className="relative min-h-36 border-dashed bg-card">
                 <Button
                   type="button"
@@ -424,19 +383,14 @@ export function WorldLobby({
             {visibleRooms?.map((room) => (
               <WorldCard key={room.id}>
                 <div className="flex w-full items-start justify-between gap-2">
-                  <div className="flex min-w-0 items-start gap-2">
-                    <h3 className="min-w-0 line-clamp-2 font-(family-name:--board-script) text-xl leading-snug">
-                      <Link
-                        href={`/agent/worlds/${room.id}`}
-                        className="after:absolute after:inset-0"
-                      >
-                        {localNovels.get(room.id)?.title || room.title}
-                      </Link>
-                    </h3>
-                    <Tag size="compact" className="shrink-0">
-                      {room.kind === "novel" ? "小说" : "剧本"}
-                    </Tag>
-                  </div>
+                  <h3 className="min-w-0 line-clamp-2 font-(family-name:--board-script) text-xl leading-snug">
+                    <Link
+                      href={`/agent/worlds/${room.id}`}
+                      className="after:absolute after:inset-0"
+                    >
+                      {localNovels.get(room.id)?.title || room.title}
+                    </Link>
+                  </h3>
                   <Button
                     size="icon"
                     variant="ghost"
@@ -457,12 +411,6 @@ export function WorldLobby({
                   <span className="truncate">{room.characters.join("、")}</span>
                 </div>
                 <WorldCardFooter>
-                  {room.kind === "script" ? (
-                    <span className="flex items-center gap-1.5 text-xs text-muted-foreground">
-                      <MessageSquare className="size-3.5" />
-                      {room.messageCount} 条消息
-                    </span>
-                  ) : null}
                   <span className="ml-auto text-xs tabular-nums text-muted-foreground">
                     {new Date(
                       Math.max(

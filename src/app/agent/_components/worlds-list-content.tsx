@@ -15,11 +15,7 @@ dayjs.extend(relativeTime);
 dayjs.locale("zh-cn");
 
 function roomStatus(room: RoomListItem) {
-  if (room.status === "ended") return "已结束";
-  if (room.kind === "novel") return "小说";
-  if (room.status === "draft") return "未开始";
-  if (room.paused) return "已暂停";
-  return "进行中";
+  return room.status === "ended" ? "已结束" : "小说";
 }
 
 export function WorldsListContent({
@@ -52,7 +48,7 @@ export function WorldsListContent({
           </div>
         ) : rooms.data?.rooms.length === 0 ? (
           <div className="py-6 text-center text-xs text-muted-foreground">
-            暂无世界
+            暂无作品
           </div>
         ) : (
           <ul className="space-y-0.5">

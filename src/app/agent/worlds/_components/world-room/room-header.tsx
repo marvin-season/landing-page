@@ -148,7 +148,6 @@ export function RoomHeader({
   running,
   ended,
   phase,
-  paused,
   reason,
   actionPending,
   onOpenNotes,
@@ -156,7 +155,6 @@ export function RoomHeader({
   onToggleNotesSidebar,
   onEdit,
   fileToolbarRef,
-  showThinkingHistory = false,
 }: {
   title: string;
   onRename?: (title: string) => Promise<boolean>;
@@ -164,7 +162,6 @@ export function RoomHeader({
   running: boolean;
   ended: boolean;
   phase: string;
-  paused: boolean;
   reason?: string;
   actionPending: boolean;
   onOpenNotes: () => void;
@@ -172,9 +169,8 @@ export function RoomHeader({
   onToggleNotesSidebar: () => void;
   onEdit: () => void;
   fileToolbarRef?: Ref<HTMLDivElement>;
-  showThinkingHistory?: boolean;
 }) {
-  const notesSidebarLabel = notesSidebarOpen ? "收起世界侧栏" : "展开世界侧栏";
+  const notesSidebarLabel = notesSidebarOpen ? "收起设定侧栏" : "展开设定侧栏";
   return (
     <header className="flex shrink-0 flex-wrap items-center justify-between gap-2 px-3 py-2 sm:px-5">
       <div className="flex min-w-0 max-w-full items-center gap-2 rounded-xl border border-(--board-line) bg-card px-2 py-1.5 shadow-sm">
@@ -191,13 +187,7 @@ export function RoomHeader({
           />
           <p className="flex items-center gap-1.5 text-xs text-muted-foreground">
             {running ? <LoaderCircle className="size-3 animate-spin" /> : null}
-            {ended
-              ? "故事已结束"
-              : running
-                ? phase
-                : paused
-                  ? reason || "已暂停"
-                  : reason || "故事尚未开始"}
+            {ended ? "AI 创作已结束" : running ? phase : reason || "章节创作"}
           </p>
         </div>
       </div>
@@ -209,7 +199,7 @@ export function RoomHeader({
             inert={actionPending}
           />
         ) : null}
-        {showThinkingHistory ? <NovelThinkingHistoryButton /> : null}
+        <NovelThinkingHistoryButton />
         <Button
           variant="ghost"
           size="sm"
@@ -217,7 +207,7 @@ export function RoomHeader({
           className="xl:hidden"
         >
           <Users data-icon="inline-start" />
-          世界
+          角色
         </Button>
         <Button
           variant="ghost"

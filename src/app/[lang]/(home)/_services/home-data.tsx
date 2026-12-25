@@ -91,10 +91,10 @@ export const navLinks: HomeNavLinkData[] = [
   {
     href: "/agent/worlds",
     analyticsId: "worlds",
-    title: <Trans>开放世界</Trans>,
-    description: <Trans>设定一个世界，与多个角色一起展开故事</Trans>,
+    title: "创作",
+    description: "AI 长篇小说续写、润色与剧情整理工作台",
     badge: "NEW",
-    iconSlot: <DsIcon name="globe" size="md" />,
+    iconSlot: <DsIcon name="book-open" size="md" />,
   },
   {
     href: "/saltline-fable-5.2",
