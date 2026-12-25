@@ -1,7 +1,7 @@
 "use client";
 
-import { Button } from "@landing-page/design-system";
-import { ArrowRight, Paperclip } from "lucide-react";
+import { Button, DsIcon } from "@landing-page/design-system";
+import { Paperclip } from "lucide-react";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import Markdown from "@/components/markdown";
@@ -69,7 +69,8 @@ export function StoryBoard() {
         <div className="mt-7 flex flex-wrap items-center gap-2">
           <Button asChild size="lg">
             <Link href={creationWorksPath}>
-              我的作品 <ArrowRight data-icon="inline-end" />
+              我的作品{" "}
+              <DsIcon name="arrow-right" size="md" data-icon="inline-end" />
             </Link>
           </Button>
           <Button asChild variant="outline" size="lg">

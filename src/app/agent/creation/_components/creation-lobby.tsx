@@ -1,21 +1,15 @@
 "use client";
 
+import { SearchInput } from "@landing-page/biz-ui";
 import {
   Alert,
   AlertDescription,
   Button,
-  Input,
+  DsIcon,
+  Spinner,
 } from "@landing-page/design-system";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import {
-  Archive,
-  BookMarked,
-  ChevronRight,
-  LoaderCircle,
-  Plus,
-  Trash2,
-  Users,
-} from "lucide-react";
+import { Archive, BookMarked, Users } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
@@ -245,7 +239,7 @@ export function CreationLobby({
                 disabled={creatingBlank}
                 onClick={() => setEditing(startCreateWork(defaultConfig))}
               >
-                <Plus data-icon="inline-start" />
+                <DsIcon name="plus" size="md" data-icon="inline-start" />
                 创建作品
               </Button>
             ) : null}
@@ -279,7 +273,11 @@ export function CreationLobby({
                         <span className="min-w-0 flex-1 truncate text-left font-serif text-base">
                           {book.title || "未命名小说"}
                         </span>
-                        <ChevronRight className="size-4 shrink-0 text-muted-foreground group-hover:text-(--board-ink)" />
+                        <DsIcon
+                          name="chevron-right"
+                          size="md"
+                          className="shrink-0 text-muted-foreground group-hover:text-(--board-ink)"
+                        />
                       </Button>
                       <Button
                         variant="ghost"
@@ -291,7 +289,7 @@ export function CreationLobby({
                         disabled={actionsDisabled}
                         onClick={() => void purgeArchive(book)}
                       >
-                        <Trash2 className="size-4" />
+                        <DsIcon name="trash-2" size="md" />
                       </Button>
                     </div>
                   ))
@@ -324,13 +322,14 @@ export function CreationLobby({
         ) : null}
         <section>
           <div className="mb-5 flex flex-wrap items-center gap-3 rounded-xl border border-(--board-line) bg-card p-2 shadow-sm">
-            <Input
-              type="search"
+            <SearchInput
               aria-label="搜索作品名称"
               placeholder="搜索作品名称…"
-              className="h-8 w-56 max-w-full"
+              clearLabel="清空搜索"
+              containerClassName="w-56 max-w-full"
+              className="h-8"
               value={search}
-              onChange={(event) => setSearch(event.target.value)}
+              onValueChange={setSearch}
             />
             <span className="ml-auto pr-2 text-xs text-muted-foreground">
               {rooms.isPending
@@ -355,7 +354,7 @@ export function CreationLobby({
                 disabled={actionsDisabled}
                 onClick={() => void createBlankNovel()}
               >
-                <Plus data-icon="inline-start" />
+                <DsIcon name="plus" size="md" data-icon="inline-start" />
                 {creatingBlank ? "正在创建…" : "新建第一部小说"}
               </Button>
             </NovelEmptyState>
@@ -376,9 +375,9 @@ export function CreationLobby({
                   onClick={() => void createBlankNovel()}
                 >
                   {creatingBlank ? (
-                    <LoaderCircle className="size-8 animate-spin motion-reduce:animate-none" />
+                    <Spinner className="size-8" />
                   ) : (
-                    <Plus className="size-8" strokeWidth={1.75} />
+                    <DsIcon name="plus" className="size-8" />
                   )}
                   {creatingBlank ? "正在创建…" : "新建空白小说"}
                 </Button>
@@ -407,7 +406,7 @@ export function CreationLobby({
                     data-creation-danger=""
                     aria-label={`删除${room.title}`}
                   >
-                    <Trash2 className="size-3.5" />
+                    <DsIcon name="trash-2" size="sm" />
                   </Button>
                 </div>
                 <div className="flex w-full items-center gap-2 text-xs text-muted-foreground">

@@ -77,7 +77,7 @@
         "packages/design-system/src/**/*.{ts,tsx}",
         "src/components/**/*.{ts,tsx}",
         "src/app/**/*.{ts,tsx}",
-        "!src/app/agent/**"
+        "!src/app/agent/creation/**"
       ],
       "linter": {
         "rules": {

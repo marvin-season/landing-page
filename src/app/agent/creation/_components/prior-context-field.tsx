@@ -1,5 +1,4 @@
-import { Button } from "@landing-page/design-system";
-import { Upload } from "lucide-react";
+import { Button, DsIcon } from "@landing-page/design-system";
 import { useRef, useState } from "react";
 import { maxPriorContextLength } from "@/lib/creation/model";
 import { TextField } from "./fields";
@@ -34,7 +33,7 @@ export function PriorContextField({
         className="self-start"
         onClick={() => fileInput.current?.click()}
       >
-        <Upload data-icon="inline-start" />
+        <DsIcon name="upload" size="md" data-icon="inline-start" />
         导入前文
       </Button>
       <input

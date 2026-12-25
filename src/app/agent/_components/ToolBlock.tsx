@@ -8,9 +8,10 @@ import {
   Collapsible,
   CollapsibleContent,
   CollapsibleTrigger,
+  DsIcon,
+  Spinner,
 } from "@landing-page/design-system";
 import { cn } from "@landing-page/utils";
-import { ChevronDown, Loader2 } from "lucide-react";
 
 /** 流式工具调用的阶段：接收参数中 | 正在执行 | 已完成 */
 export type ToolStreamingPhase = "input-streaming" | "calling" | "done";
@@ -52,8 +53,10 @@ export function ToolBlock({
         <CollapsibleTrigger asChild>
           <CardHeader className="cursor-pointer select-none px-5 py-3 transition-colors hover:bg-muted/20">
             <CardTitle className="flex flex-wrap items-center gap-2 text-xs lg:text-sm font-medium uppercase tracking-wide text-primary">
-              <ChevronDown
-                className="size-4 shrink-0 transition-transform duration-200 group-data-[state=open]:rotate-180"
+              <DsIcon
+                name="chevron-down"
+                size="md"
+                className="shrink-0 transition-transform duration-200 group-data-[state=open]:rotate-180"
                 aria-hidden
               />
               {isStreaming ? (
@@ -67,7 +70,7 @@ export function ToolBlock({
               ) : null}
               {isCalling ? (
                 <span className="ml-1 flex items-center gap-1.5 text-xs font-normal normal-case tracking-normal text-primary">
-                  <Loader2 className="size-3.5 animate-spin" aria-hidden />
+                  <Spinner size="sm" aria-hidden />
                   正在执行…
                 </span>
               ) : null}
@@ -90,8 +93,9 @@ export function ToolBlock({
                 role="status"
                 aria-live="polite"
               >
-                <Loader2
-                  className="size-4 shrink-0 animate-spin text-primary"
+                <Spinner
+                  size="md"
+                  className="shrink-0 text-primary"
                   aria-hidden
                 />
                 <span className="text-muted-foreground">

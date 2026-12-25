@@ -8,15 +8,16 @@ import {
   DialogFooter,
   DialogHeader,
   DialogTitle,
+  DsIcon,
   Select,
   SelectContent,
   SelectGroup,
   SelectItem,
   SelectTrigger,
   SelectValue,
+  Spinner,
   Textarea,
 } from "@landing-page/design-system";
-import { ArrowLeft, LoaderCircle } from "lucide-react";
 import { useMemo, useState } from "react";
 import { ChapterDiffView } from "./chapter-diff-view";
 import { type ChapterTextRange, replaceTextRange } from "./chapter-text";
@@ -199,7 +200,7 @@ export function NovelHistoryDetail({
           aria-label="返回创作历史"
           title="返回创作历史"
         >
-          <ArrowLeft />
+          <DsIcon name="arrow-left" size="md" />
         </Button>
         <div className="min-w-0">
           <DialogTitle className="truncate text-base" title={entry.label}>
@@ -493,12 +494,7 @@ export function NovelHistoryDetail({
             }
             onClick={() => void stage()}
           >
-            {working ? (
-              <LoaderCircle
-                data-icon="inline-start"
-                className="animate-spin motion-reduce:animate-none"
-              />
-            ) : null}
+            {working ? <Spinner data-icon="inline-start" /> : null}
             {working ? "正在打开…" : "应用为草稿"}
           </Button>
         </DialogFooter>

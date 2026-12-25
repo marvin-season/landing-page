@@ -6,11 +6,11 @@ import {
   CollapsibleTrigger,
   Dialog,
   DialogContent,
+  DsIcon,
   SheetDescription,
   SheetHeader,
   SheetTitle,
 } from "@landing-page/design-system";
-import { ChevronDown } from "lucide-react";
 import type { ReactNode } from "react";
 import type { CreationRoom } from "@/lib/creation/model";
 import { CharacterAvatar } from "../character-avatar";
@@ -30,7 +30,11 @@ function NoteCard({
       >
         <CollapsibleTrigger className="group flex w-full items-center justify-between gap-2 py-3 text-left text-sm font-medium">
           {title}
-          <ChevronDown className="size-4 text-muted-foreground group-data-[state=open]:rotate-180" />
+          <DsIcon
+            name="chevron-down"
+            size="md"
+            className="text-muted-foreground group-data-[state=open]:rotate-180"
+          />
         </CollapsibleTrigger>
         <CollapsibleContent className="pb-3">{children}</CollapsibleContent>
       </Collapsible>

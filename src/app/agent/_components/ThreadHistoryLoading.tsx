@@ -1,13 +1,10 @@
-import { Loader2 } from "lucide-react";
+import { Spinner } from "@landing-page/design-system";
 
 export function ThreadHistoryLoading() {
   return (
     <div className="space-y-4 py-4" role="status" aria-live="polite">
       <div className="flex items-center gap-2 text-sm text-muted-foreground">
-        <Loader2
-          className="size-4 animate-spin text-primary motion-reduce:animate-none"
-          aria-hidden="true"
-        />
+        <Spinner size="md" className="text-primary" aria-hidden="true" />
         正在加载会话…
       </div>
       <div

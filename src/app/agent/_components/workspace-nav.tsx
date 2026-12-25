@@ -1,15 +1,20 @@
 "use client";
 
+import { DsIcon, type DsIconName } from "@landing-page/design-system";
 import { cn } from "@landing-page/utils";
-import { BookOpen, MessageSquare } from "lucide-react";
 import { usePathname } from "next/navigation";
 import { Link } from "@/components/link/link";
 import { isCreationPath } from "./agent-paths";
 
-const items = [
-  { href: "/agent", label: "对话", worlds: false, icon: MessageSquare },
-  { href: "/agent/creation", label: "创作", worlds: true, icon: BookOpen },
-] as const;
+const items: ReadonlyArray<{
+  href: string;
+  label: string;
+  creation: boolean;
+  icon: DsIconName;
+}> = [
+  { href: "/agent", label: "对话", creation: false, icon: "message-square" },
+  { href: "/agent/creation", label: "创作", creation: true, icon: "book-open" },
+];
 
 export function WorkspaceNav({
   onNavigate,
@@ -19,7 +24,7 @@ export function WorkspaceNav({
   className?: string;
 }) {
   const pathname = usePathname();
-  const worlds = isCreationPath(pathname);
+  const isCreation = isCreationPath(pathname);
 
   return (
     <nav
@@ -27,8 +32,7 @@ export function WorkspaceNav({
       aria-label="工作区"
     >
       {items.map((item) => {
-        const active = item.worlds === worlds;
-        const Icon = item.icon;
+        const active = item.creation === isCreation;
         return (
           <Link
             key={item.href}
@@ -42,7 +46,12 @@ export function WorkspaceNav({
                 : "text-muted-foreground hover:text-foreground",
             )}
           >
-            <Icon className="size-3.5 shrink-0" aria-hidden />
+            <DsIcon
+              name={item.icon}
+              size="sm"
+              className="shrink-0"
+              aria-hidden
+            />
             {item.label}
           </Link>
         );

@@ -5,6 +5,7 @@ import relativeTime from "dayjs/plugin/relativeTime";
 import "dayjs/locale/zh-cn";
 import {
   Button,
+  DsIcon,
   HoverCard,
   HoverCardContent,
   HoverCardTrigger,
@@ -12,24 +13,13 @@ import {
   Sheet,
   SheetContent,
   SheetTrigger,
+  Spinner,
   Tooltip,
   TooltipContent,
   TooltipTrigger,
 } from "@landing-page/design-system";
 import { cn } from "@landing-page/utils";
 import { useMutation, useQuery } from "@tanstack/react-query";
-import {
-  BookOpen,
-  ChevronsLeft,
-  ChevronsRight,
-  Loader2,
-  LogOut,
-  Menu,
-  MessageSquare,
-  MessageSquarePlus,
-  Pencil,
-  Trash2,
-} from "lucide-react";
 import { useLinkStatus } from "next/link";
 import { useParams, usePathname, useRouter } from "next/navigation";
 import { signOut } from "next-auth/react";
@@ -51,10 +41,7 @@ function HistoryLinkStatus({ children }: { children: React.ReactNode }) {
 
   return (
     <span className="flex items-center gap-1 text-primary" role="status">
-      <Loader2
-        className="size-3 animate-spin motion-reduce:animate-none"
-        aria-hidden="true"
-      />
+      <Spinner size="sm" aria-hidden="true" />
       正在打开…
     </span>
   );
@@ -164,9 +151,9 @@ function ThreadListContent({
           disabled={createMutation.isPending}
         >
           {createMutation.isPending ? (
-            <Loader2 className="size-4 animate-spin" />
+            <Spinner size="md" />
           ) : (
-            <MessageSquarePlus className="size-4" />
+            <DsIcon name="plus" size="md" />
           )}
           新建对话
         </Button>
@@ -181,7 +168,7 @@ function ThreadListContent({
       <div className="min-h-0 flex-1 overflow-y-auto px-2">
         {loading ? (
           <div className="flex items-center justify-center gap-2 py-8 text-sm text-muted-foreground">
-            <Loader2 className="size-4 animate-spin" />
+            <Spinner size="md" />
             加载中…
           </div>
         ) : threads.length === 0 ? (
@@ -223,7 +210,7 @@ function ThreadListContent({
                     >
                       {updateMutation.isPending &&
                       updateMutation.variables?.threadId === t.id ? (
-                        <Loader2 className="size-3.5 animate-spin" />
+                        <Spinner size="sm" />
                       ) : (
                         "保存"
                       )}
@@ -276,7 +263,7 @@ function ThreadListContent({
                         }}
                         aria-label="重命名"
                       >
-                        <Pencil className="size-3.5" />
+                        <DsIcon name="pencil" size="sm" />
                       </Button>
                       <Button
                         size="icon"
@@ -291,9 +278,9 @@ function ThreadListContent({
                       >
                         {deleteMutation.isPending &&
                         deleteMutation.variables?.threadId === t.id ? (
-                          <Loader2 className="size-3.5 animate-spin" />
+                          <Spinner size="sm" />
                         ) : (
-                          <Trash2 className="size-3.5" />
+                          <DsIcon name="trash-2" size="sm" />
                         )}
                       </Button>
                     </div>
@@ -478,7 +465,7 @@ function UserFooter({
           className="mt-3 w-full justify-start gap-2 text-muted-foreground hover:text-destructive"
           onClick={() => signOut({ callbackUrl: "/auth" })}
         >
-          <LogOut className="size-4" />
+          <DsIcon name="external-link" size="md" />
           退出登录
         </Button>
       </HoverCardContent>
@@ -499,13 +486,13 @@ function DesktopCollapsedContent({
     <div className="flex h-full w-full animate-in fade-in-0 flex-col items-center py-3 duration-200">
       <div className="flex w-full flex-col items-center gap-2">
         <DesktopRailButton label="展开侧边栏" onClick={onExpand}>
-          <ChevronsRight className="size-4" />
+          <DsIcon name="chevron-right" size="md" />
         </DesktopRailButton>
         <DesktopRailLink href="/agent" label="对话" active>
-          <MessageSquare className="size-4" />
+          <DsIcon name="message-square" size="md" />
         </DesktopRailLink>
         <DesktopRailLink href="/agent/creation" label="创作" active={false}>
-          <BookOpen className="size-4" />
+          <DsIcon name="book-open" size="md" />
         </DesktopRailLink>
         <DesktopRailButton
           label="新建对话"
@@ -513,9 +500,9 @@ function DesktopCollapsedContent({
           disabled={createMutation.isPending}
         >
           {createMutation.isPending ? (
-            <Loader2 className="size-4 animate-spin" />
+            <Spinner size="md" />
           ) : (
-            <MessageSquarePlus className="size-4" />
+            <DsIcon name="plus" size="md" />
           )}
         </DesktopRailButton>
       </div>
@@ -528,7 +515,7 @@ function DesktopCollapsedContent({
             label="退出登录"
             onClick={() => signOut({ callbackUrl: "/auth" })}
           >
-            <LogOut className="size-4" />
+            <DsIcon name="external-link" size="md" />
           </DesktopRailButton>
         )}
       </div>
@@ -578,7 +565,7 @@ export function AgentSidebar({ user }: AgentSidebarProps) {
               onClick={() => setCollapsed(true)}
               aria-label="收起侧边栏"
             >
-              <ChevronsLeft className="size-4" />
+              <DsIcon name="chevron-left" size="md" />
             </Button>
           </div>
           <div className="flex min-h-0 flex-1 flex-col">{listContent()}</div>
@@ -594,7 +581,7 @@ export function AgentSidebar({ user }: AgentSidebarProps) {
                 className="w-full justify-start gap-2 text-muted-foreground"
                 onClick={() => signOut({ callbackUrl: "/auth" })}
               >
-                <LogOut className="size-4" />
+                <DsIcon name="external-link" size="md" />
                 退出登录
               </Button>
             )}
@@ -614,7 +601,7 @@ export function AgentSidebar({ user }: AgentSidebarProps) {
             className="size-9"
             aria-label="打开菜单"
           >
-            <Menu className="size-5" />
+            <DsIcon name="layers" size="lg" />
           </Button>
         </SheetTrigger>
         <SheetContent
@@ -639,7 +626,7 @@ export function AgentSidebar({ user }: AgentSidebarProps) {
                 className="w-full justify-start gap-2 text-muted-foreground"
                 onClick={() => signOut({ callbackUrl: "/auth" })}
               >
-                <LogOut className="size-4" />
+                <DsIcon name="external-link" size="md" />
                 退出登录
               </Button>
             )}

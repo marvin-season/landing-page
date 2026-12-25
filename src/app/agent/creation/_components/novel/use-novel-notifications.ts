@@ -1,7 +1,6 @@
 "use client";
 
-import { toast } from "@landing-page/design-system";
-import { LoaderCircle } from "lucide-react";
+import { Spinner, toast } from "@landing-page/design-system";
 import { createElement, useEffect, useRef } from "react";
 
 import type { useNovel } from "./use-novel";
@@ -73,11 +72,7 @@ export function useNovelNotifications({
       closeButton: !generating,
       dismissible: !generating,
       description: generationTitle,
-      icon: generating
-        ? createElement(LoaderCircle, {
-            className: "animate-spin motion-reduce:animate-none",
-          })
-        : null,
+      icon: generating ? createElement(Spinner) : null,
       action: {
         label: generating ? "查看进度" : "打开草稿",
         onClick: (event) => {

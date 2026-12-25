@@ -1,6 +1,5 @@
-import { Button, Textarea } from "@landing-page/design-system";
+import { Button, DsIcon, Textarea } from "@landing-page/design-system";
 import { cn } from "@landing-page/utils";
-import { X } from "lucide-react";
 import {
   type ComponentProps,
   type KeyboardEvent,
@@ -168,7 +167,7 @@ export function WritingInstructions({
                 aria-label={`移除技法 ${skill.name}`}
                 onClick={() => removeSkill(skill.id)}
               >
-                <X className="size-3" aria-hidden />
+                <DsIcon name="x" className="size-3" aria-hidden />
               </Button>
             </span>
           ))}

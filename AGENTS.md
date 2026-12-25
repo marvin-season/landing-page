@@ -52,7 +52,7 @@ One-way package dependencies: `src` → `biz-ui` → `design-system` → `utils`
   - **严禁**手动修改自动生成产物（`src/styles/themes/figma-pilot.generated.css`、`packages/design-system/src/icons/icons.generated.tsx`、`packages/design-system/figma/variants.json`、`packages/design-system/figma/snapshots/**`），改视觉请先改 Figma 后执行 `nr figma:pull`。
   - **严禁**在 `src/styles/`、`packages/design-system/src/` 或 `_views/` 中手写色值字面量（`#hex`、`rgb()`、`hsl()`、`oklch()`）或新增 Figma 未声明的 `cva` 变体；组件颜色 Token 只允许引用 15 个预设语义色变量。
   - **纯 `_views/` 边界**：`src/app/**/_views/**` 仅作纯展示，数据/路由/回调通过 `../_types.ts` 的 props/slots 注入；基于新设计稿重写 `_views/` 时保持 `_types.ts` 契约稳定，避免牵动 `_containers/`。
-  - **图标与 `tailwind-merge`**：除 `src/app/agent/` 外禁止引入 `lucide-react`，统一使用 `<DsIcon />`；新增 `--text-ds-*` 字号 Token 时需同步检查 `packages/utils/src/index.ts` 的 `extendTailwindMerge` 规则。上述约束由 `biome.json`、`nr check`、`pre-commit` 与 CI 强制拦截。
+  - **图标与 `tailwind-merge`**：除暂含写作专用图标的 `src/app/agent/creation/` 外，全站（含 Agent 对话）禁止引入 `lucide-react`，统一使用 `<DsIcon />`；新增 `--text-ds-*` 字号 Token 时需同步检查 `packages/utils/src/index.ts` 的 `extendTailwindMerge` 规则。上述约束由 `biome.json`、`nr check`、`pre-commit` 与 CI 强制拦截。
 - 尽可能使用已有组件，不要重复定义组件。先在 `packages/design-system`、`packages/biz-ui` 和当前路由的 `_components` 中查找，已有组件能覆盖需求时直接复用。
 - 复用样式不要通过定义或导出 Tailwind 类名变量（如 `xxxCls`）实现，而应采用无头组件、组合组件及明确的 `variant` 统一封装样式。调用处通过组件和插槽组合 UI，不再拼接共享类名；仅使用一次的样式直接写在对应元素上。
 - `cn()` / `cls()` 仅用于组件内部合并局部样式和条件类名，按普通函数传参，不使用带插值的模板标签写法，避免类名合并顺序覆盖圆角、背景等样式。

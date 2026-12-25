@@ -1,16 +1,16 @@
 "use client";
 
-import { Alert, AlertDescription, Button } from "@landing-page/design-system";
+import {
+  Alert,
+  AlertDescription,
+  Button,
+  Card,
+  CardContent,
+  DsIcon,
+  type DsIconName,
+} from "@landing-page/design-system";
 import { useChatStreamState } from "@landing-page/utils/stream";
 import { useQuery } from "@tanstack/react-query";
-import {
-  Bot,
-  CloudSun,
-  Mail,
-  Sparkles,
-  TrendingUp,
-  WandSparkles,
-} from "lucide-react";
 import { useState } from "react";
 import {
   Conversation,
@@ -35,23 +35,27 @@ type AgentThreadContentProps = {
   threadId: string;
 };
 
-const capabilityItems = [
+const capabilityItems: ReadonlyArray<{
+  icon: DsIconName;
+  title: string;
+  description: string;
+}> = [
   {
-    icon: CloudSun,
+    icon: "search",
     title: "实时查询",
     description: "天气、指数、数据检索",
   },
   {
-    icon: WandSparkles,
+    icon: "sparkles",
     title: "内容生成",
     description: "拆解问题、整理方案",
   },
   {
-    icon: Mail,
+    icon: "wrench",
     title: "工具调用",
     description: "按需执行邮件等任务",
   },
-] as const;
+];
 
 export function AgentThreadContent({ threadId }: AgentThreadContentProps) {
   const trpc = useTRPC();
@@ -117,7 +121,7 @@ export function AgentThreadContent({ threadId }: AgentThreadContentProps) {
                   <div className="w-full max-w-3xl space-y-6">
                     <div className="text-center">
                       <div className="mx-auto mb-4 flex size-12 items-center justify-center rounded-lg border bg-muted text-muted-foreground">
-                        <Bot className="size-5" />
+                        <DsIcon name="bot" size="lg" />
                       </div>
                       <h1 className="text-2xl font-semibold tracking-tight md:text-3xl">
                         What can I help you work through?
@@ -130,28 +134,32 @@ export function AgentThreadContent({ threadId }: AgentThreadContentProps) {
 
                     <div className="grid gap-3 md:grid-cols-3">
                       {capabilityItems.map((item) => (
-                        <div
-                          key={item.title}
-                          className="rounded-lg border bg-card p-4"
-                        >
-                          <item.icon className="mb-3 size-5 text-muted-foreground" />
-                          <h2 className="text-sm font-medium">{item.title}</h2>
-                          <p className="mt-1 text-xs text-muted-foreground">
-                            {item.description}
-                          </p>
-                        </div>
+                        <Card key={item.title}>
+                          <CardContent className="p-4">
+                            <DsIcon
+                              name={item.icon}
+                              size="lg"
+                              className="mb-3 text-muted-foreground"
+                            />
+                            <h2 className="text-sm font-medium">
+                              {item.title}
+                            </h2>
+                            <p className="mt-1 text-xs text-muted-foreground">
+                              {item.description}
+                            </p>
+                          </CardContent>
+                        </Card>
                       ))}
                     </div>
 
-                    <div className="rounded-lg border bg-card p-3">
-                      <div className="mb-2 flex items-center gap-2 px-1 text-xs font-medium text-muted-foreground">
-                        <Sparkles className="size-3.5" />
-                        Try a prompt
-                      </div>
-                      <div className="grid gap-2 sm:grid-cols-3">
-                        {PRESET_QUESTIONS.map((preset, index) => {
-                          const Icon = index === 1 ? TrendingUp : Sparkles;
-                          return (
+                    <Card>
+                      <CardContent className="p-3">
+                        <div className="mb-2 flex items-center gap-2 px-1 text-xs font-medium text-muted-foreground">
+                          <DsIcon name="sparkles" size="sm" />
+                          Try a prompt
+                        </div>
+                        <div className="grid gap-2 sm:grid-cols-3">
+                          {PRESET_QUESTIONS.map((preset, index) => (
                             <Button
                               key={preset.text}
                               type="button"
@@ -160,15 +168,21 @@ export function AgentThreadContent({ threadId }: AgentThreadContentProps) {
                               onClick={() => handleSendText(preset.text)}
                               className="h-auto justify-start px-3 py-3 text-left text-xs"
                             >
-                              <Icon className="size-4 shrink-0" />
+                              <DsIcon
+                                name={
+                                  index === 1 ? "arrow-up-right" : "sparkles"
+                                }
+                                size="md"
+                                className="shrink-0"
+                              />
                               <span className="min-w-0 whitespace-normal">
                                 {preset.label}
                               </span>
                             </Button>
-                          );
-                        })}
-                      </div>
-                    </div>
+                          ))}
+                        </div>
+                      </CardContent>
+                    </Card>
                   </div>
                 </div>
               ) : (

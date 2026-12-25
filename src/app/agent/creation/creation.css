@@ -6,11 +6,11 @@
   --board-paper-shadow: 2px 3px 0 var(--board-line);
   --board-line: color-mix(in srgb, var(--foreground) 22%, transparent);
   --board-dot: color-mix(in srgb, var(--foreground) 14%, transparent);
-  --board-selected: light-dark(#e9e5ff, #393252);
-  --board-hover: color-mix(in srgb, var(--board-selected) 60%, var(--card));
-  --board-ink: light-dark(#55439a, #d4c8ff);
-  --board-note: light-dark(#fff1b8, #403922);
-  --board-mint: light-dark(#dcefe5, #283e37);
+  --board-selected: var(--accent);
+  --board-hover: color-mix(in oklab, var(--accent) 70%, var(--card));
+  --board-ink: var(--accent-foreground);
+  --board-note: color-mix(in oklab, var(--primary) 10%, var(--card));
+  --board-mint: var(--secondary);
   --board-script: "Kaiti SC", "STKaiti", KaiTi, "Songti SC", Georgia, serif;
   font-family: system-ui, sans-serif;
 }

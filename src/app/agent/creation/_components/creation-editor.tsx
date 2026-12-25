@@ -1,5 +1,6 @@
 "use client";
 
+import { Field } from "@landing-page/biz-ui";
 import {
   Alert,
   AlertDescription,
@@ -9,18 +10,12 @@ import {
   CollapsibleContent,
   CollapsibleTitle,
   CollapsibleTrigger,
+  DsIcon,
   Input,
   SelectItem,
   Switch,
 } from "@landing-page/design-system";
-import {
-  BookOpen,
-  Plus,
-  ScrollText,
-  SlidersHorizontal,
-  Trash2,
-  Users,
-} from "lucide-react";
+import { BookOpen, ScrollText, SlidersHorizontal, Users } from "lucide-react";
 import { type ReactNode, useState } from "react";
 import { creationRequest } from "@/lib/creation/client";
 import {
@@ -475,7 +470,7 @@ export function CreationEditor({
                   ])
                 }
               >
-                <Plus data-icon="inline-start" />
+                <DsIcon name="plus" size="md" data-icon="inline-start" />
                 添加角色
               </Button>
             }
@@ -627,9 +622,12 @@ export function CreationEditor({
                           }
                           maxLength={300}
                         />
-                        <label className="flex flex-col gap-2 text-sm font-medium">
-                          模型
+                        <Field
+                          label="模型"
+                          htmlFor={`character-model-${character.id}`}
+                        >
                           <Input
+                            id={`character-model-${character.id}`}
                             value={character.model}
                             onChange={(e) =>
                               updateCharacter(character.id, {
@@ -640,7 +638,7 @@ export function CreationEditor({
                             maxLength={160}
                             required
                           />
-                        </label>
+                        </Field>
                       </FieldGroup>
                       <div
                         className={
@@ -685,7 +683,11 @@ export function CreationEditor({
                               )
                             }
                           >
-                            <Trash2 data-icon="inline-start" />
+                            <DsIcon
+                              name="trash-2"
+                              size="md"
+                              data-icon="inline-start"
+                            />
                             移除
                           </Button>
                         </div>

@@ -4,10 +4,10 @@ import {
   Alert,
   AlertDescription,
   Button,
+  DsIcon,
   Tag,
 } from "@landing-page/design-system";
 import { useQuery } from "@tanstack/react-query";
-import { ArrowUpRight, Trash2 } from "lucide-react";
 import { type ReactNode, useState } from "react";
 import { creationRequest } from "@/lib/creation/client";
 import type { CreationTemplate } from "@/lib/creation/creation-template-model";
@@ -159,7 +159,7 @@ export function CreationTemplatesLobby({
                             data-creation-danger=""
                             aria-label="删除预设"
                           >
-                            <Trash2 />
+                            <DsIcon name="trash-2" size="md" />
                           </Button>
                         }
                       />
@@ -180,7 +180,7 @@ export function CreationTemplatesLobby({
                             data-creation-danger=""
                             aria-label="删除预设"
                           >
-                            <Trash2 />
+                            <DsIcon name="trash-2" size="md" />
                           </Button>
                         }
                       />
@@ -256,7 +256,7 @@ function TemplateCard({
               onClick={onUse}
             >
               {useLabel}
-              <ArrowUpRight className="size-3.5" />
+              <DsIcon name="arrow-up-right" size="sm" />
             </Button>
           ) : null}
           {actions}

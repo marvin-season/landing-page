@@ -1,16 +1,11 @@
 "use client";
 
-import { Button, Input } from "@landing-page/design-system";
+import { Button, DsIcon, Input, Spinner } from "@landing-page/design-system";
 import {
-  ArrowLeft,
-  Check,
-  LoaderCircle,
   PanelRightClose,
   PanelRightOpen,
-  Pencil,
   Settings2,
   Users,
-  X,
 } from "lucide-react";
 import Link from "next/link";
 import { type Ref, useState } from "react";
@@ -91,7 +86,7 @@ function RoomTitle({
             disabled={saving || disabled || !draft.trim()}
             onClick={() => void save()}
           >
-            {saving ? <LoaderCircle className="animate-spin" /> : <Check />}
+            {saving ? <Spinner size="md" /> : <DsIcon name="check" size="md" />}
           </Button>
           <Button
             type="button"
@@ -103,7 +98,7 @@ function RoomTitle({
             disabled={saving}
             onClick={() => setDraft(null)}
           >
-            <X />
+            <DsIcon name="x" size="md" />
           </Button>
         </div>
         {failed ? (
@@ -132,7 +127,11 @@ function RoomTitle({
           }}
         >
           <span className="truncate">{title}</span>
-          <Pencil className="size-3.5 shrink-0 text-muted-foreground" />
+          <DsIcon
+            name="pencil"
+            size="sm"
+            className="shrink-0 text-muted-foreground"
+          />
         </Button>
       ) : (
         title
@@ -176,7 +175,7 @@ export function RoomHeader({
       <div className="flex min-w-0 max-w-full items-center gap-2 rounded-xl border border-(--board-line) bg-card px-2 py-1.5 shadow-sm">
         <Button asChild variant="ghost" size="icon">
           <Link href={creationWorksPath} aria-label="返回我的作品">
-            <ArrowLeft />
+            <DsIcon name="arrow-left" size="md" />
           </Link>
         </Button>
         <div className="min-w-0">
@@ -186,7 +185,7 @@ export function RoomHeader({
             disabled={renameDisabled}
           />
           <p className="flex items-center gap-1.5 text-xs text-muted-foreground">
-            {running ? <LoaderCircle className="size-3 animate-spin" /> : null}
+            {running ? <Spinner size="sm" /> : null}
             {ended ? "AI 创作已结束" : running ? phase : reason || "章节创作"}
           </p>
         </div>

@@ -1,5 +1,6 @@
 "use client";
 
+import { Field } from "@landing-page/biz-ui";
 import { Input, Textarea } from "@landing-page/design-system";
 import type { ReactNode } from "react";
 import { useId } from "react";
@@ -7,6 +8,7 @@ import { useId } from "react";
 export function FieldGroup({ children }: { children: ReactNode }) {
   return <div className="flex flex-col gap-4">{children}</div>;
 }
+
 export function TextField({
   label,
   value,
@@ -26,11 +28,7 @@ export function TextField({
 }) {
   const id = useId();
   return (
-    <div className="flex flex-col gap-2">
-      <label htmlFor={id} className="text-sm font-medium">
-        {label}
-        {required ? " *" : ""}
-      </label>
+    <Field label={label} htmlFor={id} required={required} description={hint}>
       {multiline ? (
         <Textarea
           id={id}
@@ -50,9 +48,6 @@ export function TextField({
           required={required}
         />
       )}
-      {hint ? (
-        <p className="text-xs leading-5 text-muted-foreground">{hint}</p>
-      ) : null}
-    </div>
+    </Field>
   );
 }

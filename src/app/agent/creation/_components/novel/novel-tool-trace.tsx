@@ -4,9 +4,10 @@ import {
   Collapsible,
   CollapsibleContent,
   CollapsibleTrigger,
+  DsIcon,
+  Spinner,
 } from "@landing-page/design-system";
 import { cn } from "@landing-page/utils";
-import { Check, ChevronDown, LoaderCircle, Sparkles } from "lucide-react";
 import { useEffect, useState } from "react";
 import { ToolBlock } from "@/app/agent/_components/ToolBlock";
 import type {
@@ -82,14 +83,19 @@ function AppliedSkillChips({
     >
       <span>已挂技法</span>
       {applied.map((skill) => {
-        const Icon =
-          writingSkills.find(({ id }) => id === skill.id)?.icon ?? Sparkles;
+        const Icon = writingSkills.find(({ id }) => id === skill.id)?.icon;
         return (
           <span
             key={skill.id || skill.name}
             className="inline-flex items-center gap-1 rounded-md border border-border bg-muted/60 px-2 py-0.5"
           >
-            {skill.id ? <Icon className="size-3.5" aria-hidden /> : null}
+            {skill.id ? (
+              Icon ? (
+                <Icon className="size-3.5" aria-hidden />
+              ) : (
+                <DsIcon name="sparkles" size="sm" aria-hidden />
+              )
+            ) : null}
             {skill.name}
           </span>
         );
@@ -171,9 +177,9 @@ function TimelineStep({
         )}
       >
         {state === "done" ? (
-          <Check className="size-2.5" />
+          <DsIcon name="check" className="size-2.5" />
         ) : state === "active" ? (
-          <LoaderCircle className="size-2.5 animate-spin motion-reduce:animate-none" />
+          <Spinner className="size-2.5" />
         ) : (
           <span className="size-1 rounded-full bg-current opacity-40" />
         )}
@@ -307,15 +313,17 @@ export function NovelComposerThinking({
         {active ? (
           !hasProse && <NovelWaitingDots />
         ) : (
-          <Check className="size-3.5 shrink-0 text-primary" />
+          <DsIcon name="check" size="sm" className="shrink-0 text-primary" />
         )}
         <span className="min-w-0 flex-1 truncate">{label}</span>
         <span className="hidden max-w-[40%] truncate text-xs font-normal text-muted-foreground sm:inline">
           {phaseSummary({ phase: current, tools, active })}
         </span>
-        <ChevronDown
+        <DsIcon
+          name="chevron-down"
+          size="md"
           className={cn(
-            "size-4 shrink-0 text-muted-foreground transition-transform duration-200",
+            "shrink-0 text-muted-foreground transition-transform duration-200",
             open && "rotate-180",
           )}
         />

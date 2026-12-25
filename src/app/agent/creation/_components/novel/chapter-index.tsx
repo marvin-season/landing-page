@@ -1,8 +1,11 @@
 "use client";
 
-import { Button, Pagination, SelectItem } from "@landing-page/design-system";
-
-import { ChevronLeft, ChevronRight } from "lucide-react";
+import {
+  Button,
+  DsIcon,
+  Pagination,
+  SelectItem,
+} from "@landing-page/design-system";
 
 import { CreationSelect } from "../creation-select";
 
@@ -127,7 +130,7 @@ export function ChapterFooterNavigation({
           if (previousChapter) onSelect(previousChapter.id);
         }}
       >
-        <ChevronLeft data-icon="inline-start" />
+        <DsIcon name="chevron-left" size="md" data-icon="inline-start" />
         上一章
       </Button>
       <Button
@@ -140,7 +143,7 @@ export function ChapterFooterNavigation({
         }}
       >
         下一章
-        <ChevronRight data-icon="inline-start" />
+        <DsIcon name="chevron-right" size="md" data-icon="inline-end" />
       </Button>
     </nav>
   );

@@ -1,5 +1,4 @@
-import { Button } from "@landing-page/design-system";
-import { MessageSquarePlus } from "lucide-react";
+import { Button, DsIcon } from "@landing-page/design-system";
 import { BrandStatusPage } from "@/components/brand-status-page";
 import { Link } from "@/components/link/link";
 
@@ -13,7 +12,7 @@ export default function AgentNotFound() {
       actions={
         <Button asChild>
           <Link href="/agent">
-            <MessageSquarePlus className="size-4" />
+            <DsIcon name="plus" size="md" />
             开一场新对话
           </Link>
         </Button>

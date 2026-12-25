@@ -1,7 +1,6 @@
 "use client";
 
-import { Button, Input } from "@landing-page/design-system";
-import { Check } from "lucide-react";
+import { Button, DsIcon, Input } from "@landing-page/design-system";
 import { useLayoutEffect, useMemo, useRef, useState } from "react";
 import { MarkdownProse } from "@/components/ui/unified-markdown";
 import { renderChapterMarkdown } from "./chapter-markdown";
@@ -102,7 +101,7 @@ export function ChapterReading({
         )}
         {appliedLength !== undefined ? (
           <span className="flex items-center gap-1.5 text-xs text-muted-foreground">
-            <Check className="size-3.5 text-emerald-500" />
+            <DsIcon name="check" size="sm" className="text-primary" />
             已应用润色
           </span>
         ) : null}
