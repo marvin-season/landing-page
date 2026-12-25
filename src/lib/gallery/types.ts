@@ -16,6 +16,7 @@ export interface GalleryMediaItem {
   kind: GalleryMediaKind;
   source: GalleryMediaSource;
   src: string;
+  posterSrc?: string;
   objectKey?: string;
   mimeType?: string;
   width?: number;

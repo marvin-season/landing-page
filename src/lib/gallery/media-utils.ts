@@ -96,20 +96,23 @@ export function buildAlbumSummaries(
   const map = new Map<string, GalleryAlbumSummary>();
 
   for (const item of items) {
+    const coverCandidate = item.kind === "image" ? item.src : item.posterSrc;
     const existing = map.get(item.album);
     if (existing) {
       existing.count += 1;
       if (item.kind === "image") {
         existing.imageCount += 1;
+      } else {
+        existing.videoCount += 1;
+      }
+      if (coverCandidate) {
         if (!existing.coverSrc || existing.coverKind === "video") {
-          existing.coverSrc = item.src;
+          existing.coverSrc = coverCandidate;
           existing.coverKind = "image";
         }
         if (existing.previewSrcs.length < 4) {
-          existing.previewSrcs.push(item.src);
+          existing.previewSrcs.push(coverCandidate);
         }
-      } else {
-        existing.videoCount += 1;
       }
     } else {
       map.set(item.album, {
@@ -118,9 +121,9 @@ export function buildAlbumSummaries(
         count: 1,
         imageCount: item.kind === "image" ? 1 : 0,
         videoCount: item.kind === "video" ? 1 : 0,
-        coverSrc: item.src,
-        coverKind: item.kind,
-        previewSrcs: item.kind === "image" ? [item.src] : [],
+        coverSrc: coverCandidate ?? item.src,
+        coverKind: coverCandidate ? "image" : item.kind,
+        previewSrcs: coverCandidate ? [coverCandidate] : [],
       });
     }
   }

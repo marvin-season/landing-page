@@ -30,10 +30,8 @@ export function GalleryContainer({
   r2Enabled,
 }: GalleryContainerProps) {
   const {
-    allItems,
     albums,
     filteredItems,
-    selectedAlbum,
     setSelectedAlbum,
     typeFilter,
     setTypeFilter,
@@ -103,15 +101,6 @@ export function GalleryContainer({
   const albumSuggestions = useMemo(
     () => albums.map((album) => album.id),
     [albums],
-  );
-
-  const allCoverPreviewSrcs = useMemo(
-    () =>
-      allItems
-        .filter((item) => item.kind === "image")
-        .slice(0, 4)
-        .map((item) => item.src),
-    [allItems],
   );
 
   const handleFilesSelected = useCallback(
@@ -213,10 +202,6 @@ export function GalleryContainer({
           </Link>
         }
         stats={stats}
-        albums={albums}
-        allCoverPreviewSrcs={allCoverPreviewSrcs}
-        selectedAlbum={selectedAlbum}
-        onSelectAlbum={setSelectedAlbum}
         typeFilter={typeFilter}
         onTypeFilterChange={setTypeFilter}
         density={density}

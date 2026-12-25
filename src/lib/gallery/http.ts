@@ -100,6 +100,12 @@ export function createGalleryHttpHandlers(deps: GalleryHttpDeps) {
   async function toSignedItem(
     record: GalleryAssetRecord,
   ): Promise<GalleryMediaItem> {
+    const [src, posterSrc] = await Promise.all([
+      deps.createReadUrl(record.objectKey),
+      record.posterKey
+        ? deps.createReadUrl(record.posterKey)
+        : Promise.resolve(undefined),
+    ]);
     return {
       id: record.id,
       title: record.title,
@@ -107,7 +113,8 @@ export function createGalleryHttpHandlers(deps: GalleryHttpDeps) {
       albumLabel: formatAlbumLabel(record.album),
       kind: record.kind,
       source: "r2",
-      src: await deps.createReadUrl(record.objectKey),
+      src,
+      posterSrc,
       objectKey: record.objectKey,
       mimeType: record.mimeType,
       width: record.width ?? undefined,
@@ -229,6 +236,9 @@ export function createGalleryHttpHandlers(deps: GalleryHttpDeps) {
 
         if (deps.isR2Configured()) {
           await deps.deleteObject(removed.objectKey);
+          if (removed.posterKey) {
+            await deps.deleteObject(removed.posterKey);
+          }
         }
 
         return json({ success: true });

@@ -22,6 +22,7 @@ function createTestHarness(initialActor: GalleryActor, r2Enabled = true) {
         const record: GalleryAssetRecord = {
           id: input.id ?? "asset-1",
           objectKey: input.objectKey,
+          posterKey: input.posterKey ?? null,
           album: input.album,
           title: input.title,
           kind: input.kind,

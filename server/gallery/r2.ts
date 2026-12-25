@@ -1,8 +1,14 @@
+import { closeSync, openSync, readFileSync, readSync, statSync } from "node:fs";
 import {
+  AbortMultipartUploadCommand,
+  CompleteMultipartUploadCommand,
+  CreateMultipartUploadCommand,
   DeleteObjectCommand,
   GetObjectCommand,
+  HeadObjectCommand,
   PutObjectCommand,
   S3Client,
+  UploadPartCommand,
 } from "@aws-sdk/client-s3";
 import { getSignedUrl } from "@aws-sdk/s3-request-presigner";
 
@@ -92,7 +98,7 @@ export function getR2Client(): { client: S3Client; config: R2Config } {
       accessKeyId: config.accessKeyId,
       secretAccessKey: config.secretAccessKey,
     },
-    // Avoid appending extra checksum query params that break browser direct PUTs to R2.
+    // Avoid appending extra checksum query params that break browser direct PUTs.
     requestChecksumCalculation: "WHEN_REQUIRED",
     responseChecksumValidation: "WHEN_REQUIRED",
   });
@@ -104,6 +110,10 @@ export function getR2Client(): { client: S3Client; config: R2Config } {
 
 export const DEFAULT_READ_URL_TTL_SECONDS = 15 * 60;
 export const DEFAULT_UPLOAD_URL_TTL_SECONDS = 10 * 60;
+export const IMMUTABLE_CACHE_CONTROL = "public, max-age=31536000, immutable";
+
+const MULTIPART_THRESHOLD_BYTES = 20 * 1024 * 1024;
+const DEFAULT_PART_SIZE_BYTES = 10 * 1024 * 1024;
 
 export async function createR2ReadUrl(
   objectKey: string,
@@ -131,10 +141,34 @@ export async function createR2UploadUrl(
   return getSignedUrl(client, command, { expiresIn: expiresInSeconds });
 }
 
+export async function headR2Object(
+  objectKey: string,
+): Promise<{ contentLength: number } | null> {
+  const { client, config } = getR2Client();
+  try {
+    const res = await client.send(
+      new HeadObjectCommand({
+        Bucket: config.bucketName,
+        Key: objectKey,
+      }),
+    );
+    return { contentLength: res.ContentLength ?? 0 };
+  } catch (error) {
+    const status = (error as { $metadata?: { httpStatusCode?: number } })
+      ?.$metadata?.httpStatusCode;
+    const name = (error as { name?: string })?.name;
+    if (status === 404 || name === "NotFound" || name === "NoSuchKey") {
+      return null;
+    }
+    throw error;
+  }
+}
+
 export async function uploadR2Object(input: {
   objectKey: string;
   body: Buffer | Uint8Array;
   contentType: string;
+  cacheControl?: string;
 }): Promise<void> {
   const { client, config } = getR2Client();
   await client.send(
@@ -143,8 +177,118 @@ export async function uploadR2Object(input: {
       Key: input.objectKey,
       Body: input.body,
       ContentType: input.contentType,
+      ...(input.cacheControl ? { CacheControl: input.cacheControl } : {}),
     }),
   );
+}
+
+/**
+ * Uploads a local file to S3/B2/R2. Files larger than 20 MB automatically use
+ * S3 Multipart Upload streamed in 10 MB parts to keep memory bounded and
+ * reliably handle >100 MB video files.
+ */
+export async function uploadR2File(input: {
+  objectKey: string;
+  filePath: string;
+  contentType: string;
+  cacheControl?: string;
+  partSizeBytes?: number;
+}): Promise<{ sizeBytes: number; multipart: boolean }> {
+  const sizeBytes = statSync(input.filePath).size;
+  if (sizeBytes <= MULTIPART_THRESHOLD_BYTES) {
+    const body = readFileSync(input.filePath);
+    await uploadR2Object({
+      objectKey: input.objectKey,
+      body,
+      contentType: input.contentType,
+      cacheControl: input.cacheControl,
+    });
+    return { sizeBytes, multipart: false };
+  }
+
+  const { client, config } = getR2Client();
+  const partSize = Math.max(
+    5 * 1024 * 1024,
+    input.partSizeBytes ?? DEFAULT_PART_SIZE_BYTES,
+  );
+
+  const created = await client.send(
+    new CreateMultipartUploadCommand({
+      Bucket: config.bucketName,
+      Key: input.objectKey,
+      ContentType: input.contentType,
+      ...(input.cacheControl ? { CacheControl: input.cacheControl } : {}),
+    }),
+  );
+
+  const uploadId = created.UploadId;
+  if (!uploadId) {
+    throw new Error(
+      `Failed to initiate multipart upload for ${input.objectKey}`,
+    );
+  }
+
+  const fd = openSync(input.filePath, "r");
+  const parts: Array<{ ETag: string; PartNumber: number }> = [];
+
+  try {
+    let offset = 0;
+    let partNumber = 1;
+    const buffer = Buffer.allocUnsafe(partSize);
+
+    while (offset < sizeBytes) {
+      const toRead = Math.min(partSize, sizeBytes - offset);
+      const bytesRead = readSync(fd, buffer, 0, toRead, offset);
+      if (bytesRead <= 0) break;
+
+      const chunk = buffer.subarray(0, bytesRead);
+      const uploadedPart = await client.send(
+        new UploadPartCommand({
+          Bucket: config.bucketName,
+          Key: input.objectKey,
+          UploadId: uploadId,
+          PartNumber: partNumber,
+          Body: chunk,
+        }),
+      );
+
+      if (!uploadedPart.ETag) {
+        throw new Error(
+          `Missing ETag for part ${partNumber} of ${input.objectKey}`,
+        );
+      }
+
+      parts.push({ ETag: uploadedPart.ETag, PartNumber: partNumber });
+      offset += bytesRead;
+      partNumber += 1;
+    }
+
+    await client.send(
+      new CompleteMultipartUploadCommand({
+        Bucket: config.bucketName,
+        Key: input.objectKey,
+        UploadId: uploadId,
+        MultipartUpload: { Parts: parts },
+      }),
+    );
+
+    return { sizeBytes, multipart: true };
+  } catch (error) {
+    try {
+      await client.send(
+        new AbortMultipartUploadCommand({
+          Bucket: config.bucketName,
+          Key: input.objectKey,
+          UploadId: uploadId,
+        }),
+      );
+    } catch {
+      // Best-effort abort of failed multipart upload.
+    }
+    throw error;
+  } finally {
+    closeSync(fd);
+  }
 }
 
 export async function deleteR2Object(objectKey: string): Promise<void> {

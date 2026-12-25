@@ -10,7 +10,13 @@ export async function signGalleryAssetRecord(
   record: GalleryAssetRecord,
   signReadUrl: (objectKey: string) => Promise<string> = createR2ReadUrl,
 ): Promise<GalleryMediaItem> {
-  const src = await signReadUrl(record.objectKey);
+  const [src, posterSrc] = await Promise.all([
+    signReadUrl(record.objectKey),
+    record.posterKey
+      ? signReadUrl(record.posterKey)
+      : Promise.resolve(undefined),
+  ]);
+
   return {
     id: record.id,
     title: record.title,
@@ -19,6 +25,7 @@ export async function signGalleryAssetRecord(
     kind: record.kind,
     source: "r2",
     src,
+    posterSrc,
     objectKey: record.objectKey,
     mimeType: record.mimeType,
     width: record.width ?? undefined,

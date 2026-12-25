@@ -1,7 +1,6 @@
 import type { ReactNode, RefObject } from "react";
 import type { MasonryEntry } from "@/lib/gallery/media-utils";
 import type {
-  GalleryAlbumSummary,
   GalleryMediaItem,
   GalleryMediaKind,
   GalleryTypeFilter,
@@ -69,10 +68,6 @@ export interface GalleryImportDialogViewProps {
 export interface GalleryViewProps {
   backLinkSlot: ReactNode;
   stats: GalleryStats;
-  albums: GalleryAlbumSummary[];
-  allCoverPreviewSrcs: string[];
-  selectedAlbum: string;
-  onSelectAlbum: (albumId: string) => void;
   typeFilter: GalleryTypeFilter;
   onTypeFilterChange: (filter: GalleryTypeFilter) => void;
   density: GalleryDensity;

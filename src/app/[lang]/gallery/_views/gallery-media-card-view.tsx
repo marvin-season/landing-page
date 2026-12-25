@@ -7,17 +7,17 @@ import { useRef, useState } from "react";
 import { formatDuration } from "@/lib/gallery/media-utils";
 import type { GalleryMediaCardViewProps } from "../_types";
 
-// Inverted alpha mask for sharp image spotlight layer: opaque inside the beam, transparent outside.
-const IMAGE_SPOTLIGHT_MASK =
+// Inverted alpha mask for sharp spotlight layer: opaque inside the beam, transparent outside.
+const SPOTLIGHT_REVEAL_MASK =
   "radial-gradient(circle var(--spot-r, 130px) at var(--spot-x, 50%) var(--spot-y, 50%), black 0%, black 42%, transparent 100%)";
 
-// Cutout alpha mask for video veil overlay: transparent inside the beam, opaque outside.
+// Cutout alpha mask for video veil overlay when no poster is available.
 const VIDEO_VEIL_MASK =
   "radial-gradient(circle var(--spot-r, 130px) at var(--spot-x, 50%) var(--spot-y, 50%), transparent 0%, transparent 40%, black 100%)";
 
-const IMAGE_REVEAL_STYLE: CSSProperties = {
-  maskImage: IMAGE_SPOTLIGHT_MASK,
-  WebkitMaskImage: IMAGE_SPOTLIGHT_MASK,
+const SPOTLIGHT_REVEAL_STYLE: CSSProperties = {
+  maskImage: SPOTLIGHT_REVEAL_MASK,
+  WebkitMaskImage: SPOTLIGHT_REVEAL_MASK,
 };
 
 const VIDEO_VEIL_STYLE: CSSProperties = {
@@ -38,6 +38,7 @@ export function GalleryMediaCardView({
 
   const durationLabel = formatDuration(item.duration);
   const isRemovable = item.source !== "static" && Boolean(onRemove);
+  const hasPosterVideo = item.kind === "video" && Boolean(item.posterSrc);
 
   const aspectStyle =
     item.width && item.height
@@ -63,7 +64,7 @@ export function GalleryMediaCardView({
   const handleMouseEnter = (event: MouseEvent<HTMLDivElement>) => {
     updateSpotlight(event);
     setHovered(true);
-    if (item.kind === "video") {
+    if (item.kind === "video" && !hasPosterVideo) {
       videoRef.current?.play().catch(() => {
         // Ignore autoplay blocks on hover.
       });
@@ -76,13 +77,16 @@ export function GalleryMediaCardView({
 
   const handleMouseLeave = () => {
     setHovered(false);
-    if (item.kind === "video") {
+    if (item.kind === "video" && !hasPosterVideo) {
       const video = videoRef.current;
       if (!video) return;
       video.pause();
       video.currentTime = 0;
     }
   };
+
+  const posterOrImageSrc =
+    item.kind === "image" ? item.src : (item.posterSrc ?? "");
 
   return (
     <figure className="group relative overflow-hidden rounded-lg bg-muted/60 shadow-xs transition-shadow duration-300 hover:shadow-md">
@@ -103,12 +107,12 @@ export function GalleryMediaCardView({
         className="relative block w-full cursor-zoom-in overflow-hidden text-left outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
         style={aspectStyle}
       >
-        {item.kind === "image" ? (
+        {item.kind === "image" || hasPosterVideo ? (
           <>
-            {/* Base image: crisp when unmasked; lush soft-focus color veil when masked */}
-            {/* biome-ignore lint/performance/noImgElement: supports dynamic scanned paths, IndexedDB blob URLs, and arbitrary external URLs. */}
+            {/* Base visual: lightweight image or WebP video poster; translucent Gaussian blur when masked */}
+            {/* biome-ignore lint/performance/noImgElement: supports dynamic scanned paths, IndexedDB blob URLs, and signed cloud URLs. */}
             <img
-              src={item.src}
+              src={posterOrImageSrc}
               alt={item.title}
               width={item.width}
               height={item.height}
@@ -120,6 +124,20 @@ export function GalleryMediaCardView({
               )}
             />
 
+            {/* Unmasked video hover preview: streams only while hovered */}
+            {!masked && hasPosterVideo && hovered ? (
+              <video
+                src={item.src}
+                poster={item.posterSrc}
+                autoPlay
+                muted
+                loop
+                playsInline
+                preload="metadata"
+                className="pointer-events-none absolute inset-0 block h-full w-full object-cover"
+              />
+            ) : null}
+
             {masked ? (
               <>
                 {/* Whisper-thin tint over Gaussian blur for a translucent, faintly-glimpsed veil */}
@@ -128,26 +146,39 @@ export function GalleryMediaCardView({
                   className="pointer-events-none absolute inset-0 bg-background/15 ring-1 ring-inset ring-border/30"
                 />
 
-                {/* Sharp image revealed exclusively inside the cursor searchlight cone */}
+                {/* Sharp image or live muted video revealed exclusively inside the cursor searchlight cone */}
                 <div
                   ref={spotlightLayerRef}
                   aria-hidden="true"
-                  style={IMAGE_REVEAL_STYLE}
+                  style={SPOTLIGHT_REVEAL_STYLE}
                   className={cn(
                     "pointer-events-none absolute inset-0 transition-opacity duration-300 ease-out motion-reduce:transition-none",
                     hovered ? "opacity-100" : "opacity-0",
                   )}
                 >
-                  {/* biome-ignore lint/performance/noImgElement: shares cached bitmap with base image for spotlight reveal. */}
-                  <img
-                    src={item.src}
-                    alt=""
-                    width={item.width}
-                    height={item.height}
-                    loading="lazy"
-                    decoding="async"
-                    className="block h-full w-full object-cover"
-                  />
+                  {hasPosterVideo && hovered ? (
+                    <video
+                      src={item.src}
+                      poster={item.posterSrc}
+                      autoPlay
+                      muted
+                      loop
+                      playsInline
+                      preload="metadata"
+                      className="block h-full w-full object-cover"
+                    />
+                  ) : (
+                    /* biome-ignore lint/performance/noImgElement: shares cached bitmap with base image for spotlight reveal. */
+                    <img
+                      src={posterOrImageSrc}
+                      alt=""
+                      width={item.width}
+                      height={item.height}
+                      loading="lazy"
+                      decoding="async"
+                      className="block h-full w-full object-cover"
+                    />
+                  )}
                 </div>
               </>
             ) : null}

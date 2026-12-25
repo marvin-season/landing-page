@@ -12,6 +12,7 @@ export class GalleryAssetNotFound extends Error {
 export interface GalleryAssetRecord {
   id: string;
   objectKey: string;
+  posterKey: string | null;
   album: string;
   title: string;
   kind: GalleryMediaKind;
@@ -27,6 +28,7 @@ export interface GalleryAssetRecord {
 export interface CreateGalleryAssetInput {
   id?: string;
   objectKey: string;
+  posterKey?: string | null;
   album: string;
   title: string;
   kind: GalleryMediaKind;
@@ -42,6 +44,7 @@ export interface CreateGalleryAssetInput {
 function toRecord(row: {
   id: string;
   objectKey: string;
+  posterKey: string | null;
   album: string;
   title: string;
   kind: string;
@@ -56,6 +59,7 @@ function toRecord(row: {
   return {
     id: row.id,
     objectKey: row.objectKey,
+    posterKey: row.posterKey,
     album: row.album,
     title: row.title,
     kind: row.kind === "video" ? "video" : "image",
@@ -86,6 +90,7 @@ async function ensureGalleryAssetsSchema(prisma: PrismaClient): Promise<void> {
         CREATE TABLE IF NOT EXISTS gallery_assets (
           id TEXT PRIMARY KEY NOT NULL,
           object_key TEXT NOT NULL UNIQUE,
+          poster_key TEXT,
           album TEXT NOT NULL,
           title TEXT NOT NULL,
           kind TEXT NOT NULL,
@@ -98,6 +103,14 @@ async function ensureGalleryAssetsSchema(prisma: PrismaClient): Promise<void> {
           created_by TEXT NOT NULL
         )
       `);
+      const columns = await prisma.$queryRawUnsafe<Array<{ name: string }>>(
+        "PRAGMA table_info(gallery_assets)",
+      );
+      if (!columns.some((col) => col.name === "poster_key")) {
+        await prisma.$executeRawUnsafe(
+          "ALTER TABLE gallery_assets ADD COLUMN poster_key TEXT",
+        );
+      }
       await prisma.$executeRawUnsafe(
         "CREATE INDEX IF NOT EXISTS gallery_assets_album_created ON gallery_assets (album, created_at DESC)",
       );
@@ -143,6 +156,7 @@ export function createGalleryAssetStore(
         data: {
           id: input.id ?? crypto.randomUUID(),
           objectKey: input.objectKey,
+          posterKey: input.posterKey ?? null,
           album: input.album,
           title: input.title,
           kind: input.kind,
@@ -167,6 +181,7 @@ export function createGalleryAssetStore(
         create: {
           id: input.id ?? crypto.randomUUID(),
           objectKey: input.objectKey,
+          posterKey: input.posterKey ?? null,
           album: input.album,
           title: input.title,
           kind: input.kind,
@@ -179,6 +194,7 @@ export function createGalleryAssetStore(
           createdBy: input.createdBy,
         },
         update: {
+          posterKey: input.posterKey ?? null,
           album: input.album,
           title: input.title,
           kind: input.kind,

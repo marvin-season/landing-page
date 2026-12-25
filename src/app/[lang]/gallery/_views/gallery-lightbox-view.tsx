@@ -189,6 +189,7 @@ export function GalleryLightboxView({
                   <video
                     key={item.id}
                     src={item.src}
+                    poster={item.posterSrc}
                     controls
                     autoPlay
                     playsInline
@@ -237,10 +238,14 @@ export function GalleryLightboxView({
                               : "opacity-45 hover:opacity-85",
                           )}
                         >
-                          {thumb.kind === "image" ? (
+                          {thumb.kind === "image" || thumb.posterSrc ? (
                             // biome-ignore lint/performance/noImgElement: lightbox filmstrip thumbnail.
                             <img
-                              src={thumb.src}
+                              src={
+                                thumb.kind === "image"
+                                  ? thumb.src
+                                  : thumb.posterSrc
+                              }
                               alt=""
                               loading="lazy"
                               className="h-full w-full object-cover"

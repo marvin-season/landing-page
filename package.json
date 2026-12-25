@@ -23,6 +23,7 @@
     "lingui:extract": "lingui extract --clean",
     "lingui:compile": "lingui compile",
     "gallery:upload": "node --import tsx scripts/upload-gallery-to-r2.ts",
+    "gallery:upload-videos": "node --import tsx scripts/upload-videos-to-r2.ts",
     "db:push": "prisma db push",
     "postinstall": "prisma generate && pnpm lingui:compile && node scripts/copy-pdf-assets.mjs",
     "prepare": "simple-git-hooks"

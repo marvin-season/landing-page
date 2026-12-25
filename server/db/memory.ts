@@ -34,6 +34,7 @@ const SCHEMA = [
   `CREATE TABLE IF NOT EXISTS gallery_assets (
     id TEXT PRIMARY KEY NOT NULL,
     object_key TEXT NOT NULL UNIQUE,
+    poster_key TEXT,
     album TEXT NOT NULL,
     title TEXT NOT NULL,
     kind TEXT NOT NULL,

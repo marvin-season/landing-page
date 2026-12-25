@@ -45,6 +45,7 @@ model NovelFingerprintQuota {
 model GalleryAsset {
   id        String  @id
   objectKey String  @unique @map("object_key")
+  posterKey String? @map("poster_key")
   album     String
   title     String
   kind      String
