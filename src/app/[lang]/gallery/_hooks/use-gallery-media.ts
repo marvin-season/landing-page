@@ -13,13 +13,18 @@ import {
   filterGalleryItems,
   formatAlbumLabel,
   getExtensionFromPath,
+  getGalleryMediaViewKey,
 } from "@/lib/gallery/media-utils";
 import type {
   GalleryMediaItem,
   GalleryMediaKind,
   GalleryTypeFilter,
 } from "@/lib/gallery/types";
-import type { GallerySourceTab, GallerySourceTabItem } from "../_types";
+import type {
+  GallerySortMode,
+  GallerySourceTab,
+  GallerySourceTabItem,
+} from "../_types";
 
 interface MediaMetadataProbe {
   width?: number;
@@ -108,10 +113,13 @@ export function useGalleryMedia(
   initialStaticItems: GalleryMediaItem[],
 ) {
   const [r2Items, setR2Items] = useState<GalleryMediaItem[]>(initialR2Items);
+  const [staticItems, setStaticItems] =
+    useState<GalleryMediaItem[]>(initialStaticItems);
   const [localItems, setLocalItems] = useState<GalleryMediaItem[]>([]);
   const [selectedSourceTab, setSelectedSourceTab] = useState<GallerySourceTab>(
     initialStaticItems.length > 0 ? "static" : "cloud",
   );
+  const [sortMode, setSortMode] = useState<GallerySortMode>("default");
   const [selectedAlbum, setSelectedAlbum] = useState<string>(ALL_ALBUM_ID);
   const [typeFilter, setTypeFilter] = useState<GalleryTypeFilter>("all");
   const [activeItemId, setActiveItemId] = useState<string | null>(null);
@@ -178,20 +186,20 @@ export function useGalleryMedia(
   }, [hydrateRecord]);
 
   const allItems = useMemo(
-    () => [...localItems, ...r2Items, ...initialStaticItems],
-    [localItems, r2Items, initialStaticItems],
+    () => [...localItems, ...r2Items, ...staticItems],
+    [localItems, r2Items, staticItems],
   );
 
   const sourceTabs = useMemo<GallerySourceTabItem[]>(() => {
     const tabs: GallerySourceTabItem[] = [];
-    if (initialStaticItems.length > 0) {
+    if (staticItems.length > 0) {
       tabs.push({
         id: "static",
         label: "精选",
-        count: initialStaticItems.length,
+        count: staticItems.length,
       });
     }
-    if (r2Items.length > 0 || initialStaticItems.length === 0) {
+    if (r2Items.length > 0 || staticItems.length === 0) {
       tabs.push({
         id: "cloud",
         label: "云端",
@@ -206,7 +214,7 @@ export function useGalleryMedia(
       });
     }
     return tabs;
-  }, [initialStaticItems.length, localItems.length, r2Items.length]);
+  }, [staticItems.length, localItems.length, r2Items.length]);
 
   const activeSourceTab = useMemo<GallerySourceTab>(() => {
     if (sourceTabs.some((tab) => tab.id === selectedSourceTab)) {
@@ -216,10 +224,10 @@ export function useGalleryMedia(
   }, [selectedSourceTab, sourceTabs]);
 
   const sourceScopedItems = useMemo(() => {
-    if (activeSourceTab === "static") return initialStaticItems;
+    if (activeSourceTab === "static") return staticItems;
     if (activeSourceTab === "local") return localItems;
     return r2Items;
-  }, [activeSourceTab, initialStaticItems, localItems, r2Items]);
+  }, [activeSourceTab, staticItems, localItems, r2Items]);
 
   const albums = useMemo(() => buildAlbumSummaries(allItems), [allItems]);
 
@@ -230,14 +238,18 @@ export function useGalleryMedia(
       : ALL_ALBUM_ID;
   }, [albums, selectedAlbum]);
 
-  const filteredItems = useMemo(
-    () =>
-      filterGalleryItems(sourceScopedItems, {
-        album: activeAlbum,
-        typeFilter,
-      }),
-    [sourceScopedItems, activeAlbum, typeFilter],
-  );
+  const filteredItems = useMemo(() => {
+    const filtered = filterGalleryItems(sourceScopedItems, {
+      album: activeAlbum,
+      typeFilter,
+    });
+    if (sortMode !== "popular") return filtered;
+    return [...filtered].sort((a, b) => {
+      const diff = (b.viewCount ?? 0) - (a.viewCount ?? 0);
+      if (diff !== 0) return diff;
+      return (b.lastViewedAt ?? "").localeCompare(a.lastViewedAt ?? "");
+    });
+  }, [sourceScopedItems, activeAlbum, typeFilter, sortMode]);
 
   const activeIndex = useMemo(() => {
     if (!activeItemId) return -1;
@@ -246,9 +258,66 @@ export function useGalleryMedia(
 
   const activeItem = activeIndex >= 0 ? filteredItems[activeIndex] : null;
 
-  const openLightbox = useCallback((id: string) => {
-    setActiveItemId(id);
-  }, []);
+  const applyViewUpdate = useCallback(
+    (itemId: string, viewCount: number, lastViewedAt: string) => {
+      const updater = (items: GalleryMediaItem[]) =>
+        items.map((item) =>
+          item.id === itemId ? { ...item, viewCount, lastViewedAt } : item,
+        );
+      setR2Items(updater);
+      setStaticItems(updater);
+    },
+    [],
+  );
+
+  const trackView = useCallback(
+    (item: GalleryMediaItem | undefined) => {
+      if (!item) return;
+      const mediaKey = getGalleryMediaViewKey(item);
+      if (!mediaKey) return;
+
+      const optimisticCount = (item.viewCount ?? 0) + 1;
+      const optimisticTime = new Date().toISOString();
+      applyViewUpdate(item.id, optimisticCount, optimisticTime);
+
+      void fetch("/api/gallery/views", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          mediaKey,
+          title: item.title,
+          album: item.album,
+          kind: item.kind,
+        }),
+      })
+        .then(async (res) => {
+          if (!res.ok) return;
+          const data = (await res.json()) as {
+            record?: { viewCount: number; lastViewedAt: string };
+          };
+          if (data.record) {
+            applyViewUpdate(
+              item.id,
+              data.record.viewCount,
+              data.record.lastViewedAt,
+            );
+          }
+        })
+        .catch(() => {
+          // Keep optimistic UI non-blocking if network fails.
+        });
+    },
+    [applyViewUpdate],
+  );
+
+  const openLightbox = useCallback(
+    (id: string) => {
+      setActiveItemId(id);
+      const target = filteredItems.find((item) => item.id === id);
+      trackView(target);
+    },
+    [filteredItems, trackView],
+  );
 
   const closeLightbox = useCallback(() => {
     setActiveItemId(null);
@@ -258,14 +327,18 @@ export function useGalleryMedia(
     if (filteredItems.length <= 1 || activeIndex < 0) return;
     const prevIdx =
       (activeIndex - 1 + filteredItems.length) % filteredItems.length;
-    setActiveItemId(filteredItems[prevIdx].id);
-  }, [filteredItems, activeIndex]);
+    const prevItem = filteredItems[prevIdx];
+    setActiveItemId(prevItem.id);
+    trackView(prevItem);
+  }, [filteredItems, activeIndex, trackView]);
 
   const goNext = useCallback(() => {
     if (filteredItems.length <= 1 || activeIndex < 0) return;
     const nextIdx = (activeIndex + 1) % filteredItems.length;
-    setActiveItemId(filteredItems[nextIdx].id);
-  }, [filteredItems, activeIndex]);
+    const nextItem = filteredItems[nextIdx];
+    setActiveItemId(nextItem.id);
+    trackView(nextItem);
+  }, [filteredItems, activeIndex, trackView]);
 
   const importFilesToLocal = useCallback(
     async (
@@ -501,6 +574,8 @@ export function useGalleryMedia(
     sourceTabs,
     activeSourceTab,
     setSelectedSourceTab,
+    sortMode,
+    setSortMode,
     filteredItems,
     selectedAlbum: activeAlbum,
     setSelectedAlbum,

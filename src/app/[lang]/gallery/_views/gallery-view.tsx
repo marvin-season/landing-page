@@ -19,6 +19,8 @@ export function GalleryView({
   sourceTabs,
   activeSourceTab,
   onSourceTabChange,
+  sortMode,
+  onSortModeChange,
   typeFilter,
   onTypeFilterChange,
   density,
@@ -71,36 +73,72 @@ export function GalleryView({
           </p>
         </div>
 
-        {sourceTabs.length > 1 ? (
-          <nav
-            aria-label="资源切换"
-            className="flex items-center gap-6 border-b border-border/60"
+        <div className="flex flex-wrap items-center justify-between gap-4 border-b border-border/60">
+          {sourceTabs.length > 1 ? (
+            <nav aria-label="资源切换" className="flex items-center gap-6">
+              {sourceTabs.map((tab) => {
+                const active = activeSourceTab === tab.id;
+                return (
+                  <Button
+                    key={tab.id}
+                    type="button"
+                    variant="text"
+                    size="sm"
+                    onClick={() => onSourceTabChange(tab.id)}
+                    className={cn(
+                      "-mb-px h-9 rounded-none border-b-2 px-0 text-sm transition-colors",
+                      active
+                        ? "border-foreground font-medium text-foreground"
+                        : "border-transparent font-normal text-muted-foreground hover:text-foreground",
+                    )}
+                  >
+                    <span>{tab.label}</span>
+                    <span className="text-xs text-muted-foreground/80 tabular-nums">
+                      {tab.count}
+                    </span>
+                  </Button>
+                );
+              })}
+            </nav>
+          ) : (
+            <span />
+          )}
+
+          <div
+            className="flex items-center gap-3 pb-2"
+            role="group"
+            aria-label="排序方式"
           >
-            {sourceTabs.map((tab) => {
-              const active = activeSourceTab === tab.id;
-              return (
-                <Button
-                  key={tab.id}
-                  type="button"
-                  variant="text"
-                  size="sm"
-                  onClick={() => onSourceTabChange(tab.id)}
-                  className={cn(
-                    "-mb-px h-9 rounded-none border-b-2 px-0 text-sm transition-colors",
-                    active
-                      ? "border-foreground font-medium text-foreground"
-                      : "border-transparent font-normal text-muted-foreground hover:text-foreground",
-                  )}
-                >
-                  <span>{tab.label}</span>
-                  <span className="text-xs text-muted-foreground/80 tabular-nums">
-                    {tab.count}
-                  </span>
-                </Button>
-              );
-            })}
-          </nav>
-        ) : null}
+            <Button
+              type="button"
+              variant="text"
+              size="sm"
+              onClick={() => onSortModeChange("default")}
+              className={cn(
+                "h-auto rounded-none px-0 py-0 text-xs transition-colors",
+                sortMode === "default"
+                  ? "font-medium text-foreground"
+                  : "font-normal text-muted-foreground hover:text-foreground",
+              )}
+            >
+              默认
+            </Button>
+            <Button
+              type="button"
+              variant="text"
+              size="sm"
+              onClick={() => onSortModeChange("popular")}
+              className={cn(
+                "h-auto rounded-none px-0 py-0 text-xs transition-colors",
+                sortMode === "popular"
+                  ? "font-medium text-foreground"
+                  : "font-normal text-muted-foreground hover:text-foreground",
+              )}
+            >
+              按查看次数
+            </Button>
+          </div>
+        </div>
       </header>
 
       {/* Full-bleed masonry photographic wall */}

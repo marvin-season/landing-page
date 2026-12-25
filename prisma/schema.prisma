@@ -61,3 +61,16 @@ model GalleryAsset {
   @@index([createdAt(sort: Desc)], map: "gallery_assets_created")
   @@map("gallery_assets")
 }
+
+model GalleryMediaView {
+  mediaKey     String @id @map("media_key")
+  title        String
+  album        String
+  kind         String
+  viewCount    Int    @default(0) @map("view_count")
+  lastViewedAt String @map("last_viewed_at")
+  updatedAt    String @map("updated_at")
+
+  @@index([viewCount(sort: Desc), lastViewedAt(sort: Desc)], map: "gallery_media_views_popular")
+  @@map("gallery_media_views")
+}

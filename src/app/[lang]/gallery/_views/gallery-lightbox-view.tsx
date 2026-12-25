@@ -77,6 +77,9 @@ export function GalleryLightboxView({
     }
     if (durationText) metaParts.push(durationText);
     if (sizeText) metaParts.push(sizeText);
+    if (item.viewCount && item.viewCount > 0) {
+      metaParts.push(`${item.viewCount} 次查看`);
+    }
   }
 
   return (

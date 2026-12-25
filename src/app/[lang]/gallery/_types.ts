@@ -8,6 +8,7 @@ import type {
 
 export type GalleryDensity = "comfortable" | "compact";
 export type GallerySourceTab = "static" | "cloud" | "local";
+export type GallerySortMode = "default" | "popular";
 
 export interface GallerySourceTabItem {
   id: GallerySourceTab;
@@ -79,6 +80,8 @@ export interface GalleryViewProps {
   sourceTabs: GallerySourceTabItem[];
   activeSourceTab: GallerySourceTab;
   onSourceTabChange: (tab: GallerySourceTab) => void;
+  sortMode: GallerySortMode;
+  onSortModeChange: (mode: GallerySortMode) => void;
   typeFilter: GalleryTypeFilter;
   onTypeFilterChange: (filter: GalleryTypeFilter) => void;
   density: GalleryDensity;

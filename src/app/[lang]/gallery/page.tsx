@@ -12,7 +12,11 @@ import { sourceLocale } from "@/lib/i18n/locales";
 import { getAuthorizationUrl } from "@/lib/page-auth";
 import { getUserRole } from "~/server/db/auth-users";
 import { isR2Configured } from "~/server/gallery/r2";
-import { loadSignedR2GalleryItems } from "~/server/gallery/service";
+import {
+  attachGalleryViewCounts,
+  loadGalleryViewCountMap,
+  loadSignedR2GalleryItems,
+} from "~/server/gallery/service";
 import { GalleryContainer } from "./_containers/gallery-container";
 
 export const dynamic = "force-dynamic";
@@ -76,10 +80,14 @@ export default async function GalleryPage({ params }: PageLangParam) {
   }
 
   const r2Enabled = isR2Configured();
-  const [r2Items, staticItems] = await Promise.all([
+  const [r2ItemsRaw, staticItemsRaw, viewCountMap] = await Promise.all([
     r2Enabled ? loadSignedR2GalleryItems() : Promise.resolve([]),
     Promise.resolve(scanDefaultStaticGallery()),
+    loadGalleryViewCountMap(),
   ]);
+
+  const r2Items = attachGalleryViewCounts(r2ItemsRaw, viewCountMap);
+  const staticItems = attachGalleryViewCounts(staticItemsRaw, viewCountMap);
 
   return (
     <GalleryContainer

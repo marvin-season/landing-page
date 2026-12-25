@@ -1,9 +1,13 @@
-import { formatAlbumLabel } from "@/lib/gallery/media-utils";
+import {
+  formatAlbumLabel,
+  getGalleryMediaViewKey,
+} from "@/lib/gallery/media-utils";
 import type { GalleryMediaItem } from "@/lib/gallery/types";
 import {
   type GalleryAssetRecord,
   galleryAssetStore,
 } from "../db/gallery-assets";
+import { galleryViewStore } from "../db/gallery-views";
 import { createR2ReadUrl, isR2Configured } from "./r2";
 
 export async function signGalleryAssetRecord(
@@ -49,4 +53,31 @@ export async function loadSignedR2GalleryItems(): Promise<GalleryMediaItem[]> {
     console.warn("[gallery] Failed to load R2 gallery assets:", error);
     return [];
   }
+}
+
+export async function loadGalleryViewCountMap() {
+  try {
+    return await galleryViewStore.getCountMap();
+  } catch (error) {
+    console.warn("[gallery] Failed to load gallery view counts:", error);
+    return new Map<string, { viewCount: number; lastViewedAt: string }>();
+  }
+}
+
+export function attachGalleryViewCounts(
+  items: GalleryMediaItem[],
+  viewMap: Map<string, { viewCount: number; lastViewedAt: string }>,
+): GalleryMediaItem[] {
+  if (viewMap.size === 0) return items;
+  return items.map((item) => {
+    const key = getGalleryMediaViewKey(item);
+    if (!key) return item;
+    const stats = viewMap.get(key);
+    if (!stats) return item;
+    return {
+      ...item,
+      viewCount: stats.viewCount,
+      lastViewedAt: stats.lastViewedAt,
+    };
+  });
 }

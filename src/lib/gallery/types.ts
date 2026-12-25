@@ -24,6 +24,8 @@ export interface GalleryMediaItem {
   duration?: number;
   sizeBytes?: number;
   createdAt?: string;
+  viewCount?: number;
+  lastViewedAt?: string;
 }
 
 export interface GalleryAlbumSummary {

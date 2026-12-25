@@ -8,6 +8,20 @@ import type {
 export const ALL_ALBUM_ID = "__all__";
 export const DEFAULT_LOCAL_ALBUM = "本地导入";
 
+/**
+ * Stable key used to track view statistics in `gallery_media_views`.
+ * Returns null for browser-only temporary IndexedDB items.
+ */
+export function getGalleryMediaViewKey(item: {
+  id: string;
+  source: GalleryMediaItem["source"];
+  objectKey?: string;
+}): string | null {
+  if (item.source === "r2") return item.objectKey ?? item.id;
+  if (item.source === "static") return item.id;
+  return null;
+}
+
 const IMAGE_EXTENSIONS = new Set([
   ".jpg",
   ".jpeg",

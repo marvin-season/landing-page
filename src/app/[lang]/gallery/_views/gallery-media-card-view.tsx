@@ -268,6 +268,9 @@ export function GalleryMediaCardView({
         <figcaption className="pointer-events-none absolute right-2.5 bottom-2.5 left-2.5 z-10 flex items-center justify-between gap-2 opacity-0 transition-opacity duration-200 group-hover:opacity-100 group-focus-within:opacity-100">
           <span className="max-w-full truncate rounded-full bg-background/85 px-2.5 py-1 text-xs font-medium text-foreground shadow-xs backdrop-blur-md">
             {item.title}
+            {item.viewCount && item.viewCount > 0
+              ? ` · ${item.viewCount} 次`
+              : ""}
           </span>
         </figcaption>
       </div>

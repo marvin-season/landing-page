@@ -37,6 +37,8 @@ export function GalleryContainer({
     sourceTabs,
     activeSourceTab,
     setSelectedSourceTab,
+    sortMode,
+    setSortMode,
     filteredItems,
     setSelectedAlbum,
     typeFilter,
@@ -118,8 +120,9 @@ export function GalleryContainer({
   useEffect(() => {
     void typeFilter;
     void activeSourceTab;
+    void sortMode;
     setVisibleCount(INITIAL_VISIBLE_COUNT);
-  }, [typeFilter, activeSourceTab]);
+  }, [typeFilter, activeSourceTab, sortMode]);
 
   useEffect(() => {
     if (!hasMore) return;
@@ -264,6 +267,8 @@ export function GalleryContainer({
           setSelectedAlbum(ALL_ALBUM_ID);
           setTypeFilter("all");
         }}
+        sortMode={sortMode}
+        onSortModeChange={setSortMode}
         typeFilter={typeFilter}
         onTypeFilterChange={setTypeFilter}
         density={density}

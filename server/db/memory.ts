@@ -48,6 +48,16 @@ const SCHEMA = [
   )`,
   `CREATE INDEX IF NOT EXISTS gallery_assets_album_created ON gallery_assets (album, created_at DESC)`,
   `CREATE INDEX IF NOT EXISTS gallery_assets_created ON gallery_assets (created_at DESC)`,
+  `CREATE TABLE IF NOT EXISTS gallery_media_views (
+    media_key TEXT PRIMARY KEY NOT NULL,
+    title TEXT NOT NULL,
+    album TEXT NOT NULL,
+    kind TEXT NOT NULL,
+    view_count INTEGER NOT NULL DEFAULT 0,
+    last_viewed_at TEXT NOT NULL,
+    updated_at TEXT NOT NULL
+  )`,
+  `CREATE INDEX IF NOT EXISTS gallery_media_views_popular ON gallery_media_views (view_count DESC, last_viewed_at DESC)`,
 ];
 
 export async function createMemoryPrisma() {
