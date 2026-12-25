@@ -1,0 +1,248 @@
+"use client";
+
+import { DsIcon, Toaster, toast } from "@landing-page/design-system";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { Link } from "@/components/link/link";
+import {
+  ALL_ALBUM_ID,
+  distributeMasonryColumns,
+} from "@/lib/gallery/media-utils";
+import type { GalleryMediaItem } from "@/lib/gallery/types";
+import { useGalleryMedia } from "../_hooks/use-gallery-media";
+import { useMasonryColumns } from "../_hooks/use-masonry-columns";
+import type { ExternalKindChoice } from "../_types";
+import { GalleryImportDialogView } from "../_views/gallery-import-dialog-view";
+import { GalleryLightboxView } from "../_views/gallery-lightbox-view";
+import { GalleryView } from "../_views/gallery-view";
+
+export interface GalleryContainerProps {
+  initialStaticItems: GalleryMediaItem[];
+}
+
+export function GalleryContainer({
+  initialStaticItems,
+}: GalleryContainerProps) {
+  const {
+    albums,
+    filteredItems,
+    selectedAlbum,
+    setSelectedAlbum,
+    typeFilter,
+    setTypeFilter,
+    activeItem,
+    activeIndex,
+    openLightbox,
+    closeLightbox,
+    goPrev,
+    goNext,
+    importFiles,
+    addExternalUrl,
+    removeLocalItem,
+    importBusy,
+    stats,
+  } = useGalleryMedia(initialStaticItems);
+
+  const { containerRef, columnCount } = useMasonryColumns(3);
+
+  const [zoomed, setZoomed] = useState(false);
+  const [importOpen, setImportOpen] = useState(false);
+  const [importTab, setImportTab] = useState<"file" | "url">("file");
+  const [albumName, setAlbumName] = useState("");
+  const [urlValue, setUrlValue] = useState("");
+  const [urlTitle, setUrlTitle] = useState("");
+  const [urlKind, setUrlKind] = useState<ExternalKindChoice>("auto");
+  const [urlError, setUrlError] = useState<string | null>(null);
+  const [isDraggingFile, setIsDraggingFile] = useState(false);
+
+  const fileInputRef = useRef<HTMLInputElement | null>(null);
+
+  const activeItemId = activeItem?.id ?? null;
+
+  // Reset image zoom whenever the active lightbox item changes.
+  useEffect(() => {
+    void activeItemId;
+    setZoomed(false);
+  }, [activeItemId]);
+
+  // Keyboard navigation while lightbox is open.
+  useEffect(() => {
+    if (!activeItemId) return;
+
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "ArrowLeft") {
+        event.preventDefault();
+        goPrev();
+      } else if (event.key === "ArrowRight") {
+        event.preventDefault();
+        goNext();
+      }
+    };
+
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, [activeItemId, goPrev, goNext]);
+
+  const columns = useMemo(
+    () => distributeMasonryColumns(filteredItems, columnCount),
+    [filteredItems, columnCount],
+  );
+
+  const albumSuggestions = useMemo(
+    () => albums.map((album) => album.id),
+    [albums],
+  );
+
+  const handleFilesSelected = useCallback(
+    async (files: FileList) => {
+      const targetAlbum = albumName.trim() || undefined;
+      try {
+        const result = await importFiles(files, targetAlbum);
+        if (result.imported > 0) {
+          toast.success(
+            result.skipped > 0
+              ? `已导入 ${result.imported} 项媒体，跳过 ${result.skipped} 个不支持的文件`
+              : `已导入 ${result.imported} 项媒体`,
+          );
+          setImportOpen(false);
+        } else {
+          toast.error("未找到受支持的图片或视频文件");
+        }
+      } catch {
+        toast.error("导入失败，请重试");
+      }
+    },
+    [albumName, importFiles],
+  );
+
+  const handleSubmitExternalUrl = useCallback(async () => {
+    setUrlError(null);
+    try {
+      await addExternalUrl({
+        url: urlValue,
+        kind: urlKind === "auto" ? undefined : urlKind,
+        album: albumName.trim() || undefined,
+        title: urlTitle.trim() || undefined,
+      });
+      toast.success("已添加外链媒体");
+      setUrlValue("");
+      setUrlTitle("");
+      setUrlKind("auto");
+      setImportOpen(false);
+    } catch (error) {
+      setUrlError(
+        error instanceof Error ? error.message : "添加失败，请检查链接格式",
+      );
+    }
+  }, [addExternalUrl, albumName, urlKind, urlTitle, urlValue]);
+
+  const handleRemoveItem = useCallback(
+    async (id: string) => {
+      try {
+        await removeLocalItem(id);
+        toast.success("已删除该本地媒体");
+      } catch {
+        toast.error("删除失败，请重试");
+      }
+    },
+    [removeLocalItem],
+  );
+
+  const handleResetFilters = useCallback(() => {
+    setSelectedAlbum(ALL_ALBUM_ID);
+    setTypeFilter("all");
+  }, [setSelectedAlbum, setTypeFilter]);
+
+  return (
+    <>
+      <input
+        ref={fileInputRef}
+        type="file"
+        accept="image/*,video/*"
+        multiple
+        className="hidden"
+        onChange={(event) => {
+          const files = event.target.files;
+          if (files && files.length > 0) {
+            void handleFilesSelected(files);
+          }
+          event.target.value = "";
+        }}
+      />
+
+      <GalleryView
+        backLinkSlot={
+          <Link href="/" className="inline-flex items-center gap-1.5">
+            <DsIcon name="arrow-left" size="sm" />
+            <span>返回首页</span>
+          </Link>
+        }
+        stats={stats}
+        albums={albums}
+        selectedAlbum={selectedAlbum}
+        onSelectAlbum={setSelectedAlbum}
+        typeFilter={typeFilter}
+        onTypeFilterChange={setTypeFilter}
+        columns={columns}
+        totalFilteredCount={filteredItems.length}
+        masonryContainerRef={containerRef}
+        onOpenItem={openLightbox}
+        onRemoveItem={handleRemoveItem}
+        onOpenImportDialog={() => {
+          setUrlError(null);
+          setImportOpen(true);
+        }}
+        onResetFilters={handleResetFilters}
+        lightboxSlot={
+          <GalleryLightboxView
+            item={activeItem}
+            currentIndex={activeIndex}
+            totalCount={filteredItems.length}
+            zoomed={zoomed}
+            onToggleZoom={() => setZoomed((prev) => !prev)}
+            onClose={closeLightbox}
+            onPrev={goPrev}
+            onNext={goNext}
+            onRemove={
+              activeItem && activeItem.source !== "static"
+                ? handleRemoveItem
+                : undefined
+            }
+          />
+        }
+        importDialogSlot={
+          <GalleryImportDialogView
+            open={importOpen}
+            onOpenChange={setImportOpen}
+            activeTab={importTab}
+            onTabChange={setImportTab}
+            busy={importBusy}
+            albumName={albumName}
+            onAlbumNameChange={setAlbumName}
+            albumSuggestions={albumSuggestions}
+            urlValue={urlValue}
+            onUrlValueChange={(value) => {
+              setUrlValue(value);
+              if (urlError) setUrlError(null);
+            }}
+            urlTitle={urlTitle}
+            onUrlTitleChange={setUrlTitle}
+            urlKind={urlKind}
+            onUrlKindChange={setUrlKind}
+            urlError={urlError}
+            isDraggingFile={isDraggingFile}
+            onDragStateChange={setIsDraggingFile}
+            onTriggerFilePicker={() => fileInputRef.current?.click()}
+            onDropFiles={(files) => {
+              void handleFilesSelected(files);
+            }}
+            onSubmitExternalUrl={() => {
+              void handleSubmitExternalUrl();
+            }}
+          />
+        }
+      />
+
+      <Toaster position="bottom-right" />
+    </>
+  );
+}

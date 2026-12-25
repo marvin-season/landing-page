@@ -49,7 +49,7 @@ export async function proxy(request: NextRequest) {
 }
 
 function isPrivateProtectedPage(path: string) {
-  return path === "/resume" || path === "/admin";
+  return path === "/resume" || path === "/admin" || path === "/gallery";
 }
 
 function withPrivateHeaders(response: NextResponse, enabled: boolean) {
@@ -96,10 +96,10 @@ export const config = {
      * - saltline-fable-5.2 (standalone HTML page)
      * - favicon.ico (favicon file)
      * - manifest.json, robots.txt, sitemap.xml (SEO files)
-     * - images - .svg, .png, .jpg, .jpeg, .gif, .webp
+     * - media - .svg, .png, .jpg, .jpeg, .gif, .webp, .avif, .mp4, .webm, .mov, .m4v, .ogv
      * Agent is included so the session gate can run. Auth lives under [lang]
      * and is not a protected page, so the gate does not redirect it.
      */
-    "/((?!saltline-fable-5\\.2(?:/|$)|bbq-pwa(?:/|$)|knowledge/examples(?:/|$)|pdfjs(?:/|$)|_next/static|api|_next/image|favicon.ico|manifest\\.json|robots\\.txt|sitemap\\.xml|.*\\.(?:svg|png|jpg|jpeg|gif|webp|md)$).*)",
+    "/((?!saltline-fable-5\\.2(?:/|$)|bbq-pwa(?:/|$)|knowledge/examples(?:/|$)|pdfjs(?:/|$)|_next/static|api|_next/image|favicon.ico|manifest\\.json|robots\\.txt|sitemap\\.xml|.*\\.(?:svg|png|jpg|jpeg|gif|webp|avif|mp4|webm|mov|m4v|ogv|md)$).*)",
   ],
 };

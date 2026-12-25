@@ -34,6 +34,7 @@ flowchart LR
 | `path` | `locale` | 公开地址 | 说明 |
 |---|---|---|---|
 | `/resume` | `true` | `/resume`，其他语言 `/{lang}/resume` | 简历；未登录不可看 |
+| `/gallery` | `true` | `/gallery`，其他语言 `/{lang}/gallery` | 相册集瀑布流；未登录不可看 |
 | `/admin` | `true` | `/admin`，其他语言 `/{lang}/admin` | 管理入口与子页，旧记账跳转地址除外 |
 | `/agent` | `false` | 只有 `/agent`，无语言前缀 | Agent 对话和工作区，创作首页 `/agent/creation` 除外 |
 
@@ -68,7 +69,7 @@ Locale 规则（与授权无关，但和回跳地址叠在一起）：
 
 `/api`、静态资源不进 matcher，**页面门闩管不到 API**。API 各自再调 `auth()`。
 
-`/resume` 与 `/admin` 的响应会额外带 `Cache-Control: private, no-store` 和 `X-Robots-Tag: noindex, nofollow, noarchive`。`/agent` 不带这组头。
+`/resume`、`/gallery` 与 `/admin` 的响应会额外带 `Cache-Control: private, no-store` 和 `X-Robots-Tag: noindex, nofollow, noarchive`。`/agent` 不带这组头。
 
 本地与线上一样走真实 NextAuth session：未登录会进登录页，退出会清掉 cookie。
 
@@ -104,7 +105,7 @@ NextAuth `pages.signIn` 仍是 `/auth`（英文无前缀）。
 
 - 必须以 `/` 开头，不能是 `//` 或带 `://`。
 - 公开路径、绝对 URL、协议相对 URL 一律变成 `/`。
-- 登录成功后只允许回到 `/resume`、`/admin`、`/agent` 及其合法语言/子路径。
+- 登录成功后只允许回到 `/resume`、`/gallery`、`/admin`、`/agent` 及其合法语言/子路径。
 
 ### 4.3 登录动作
 

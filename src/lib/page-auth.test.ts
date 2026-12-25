@@ -8,11 +8,15 @@ import {
 } from "./page-auth";
 
 describe("isProtectedPath", () => {
-  it("matches resume with and without locale prefix", () => {
+  it("matches resume and gallery with and without locale prefix", () => {
     assert.equal(isProtectedPath("/resume"), true);
     assert.equal(isProtectedPath("/zh/resume"), true);
     assert.equal(isProtectedPath("/en/resume"), true);
     assert.equal(isProtectedPath("/zh/resume/"), true);
+    assert.equal(isProtectedPath("/gallery"), true);
+    assert.equal(isProtectedPath("/zh/gallery"), true);
+    assert.equal(isProtectedPath("/en/gallery"), true);
+    assert.equal(isProtectedPath("/zh/gallery/"), true);
   });
 
   it("matches agent and agent thread paths", () => {
@@ -75,8 +79,9 @@ describe("isProtectedPath", () => {
 });
 
 describe("getProtectedPage", () => {
-  it("returns locale config for resume and not for agent", () => {
+  it("returns locale config for resume, gallery, and admin and not for agent", () => {
     assert.equal(getProtectedPage("/zh/resume")?.locale, true);
+    assert.equal(getProtectedPage("/zh/gallery")?.locale, true);
     assert.equal(getProtectedPage("/agent")?.locale, false);
     assert.equal(getProtectedPage("/admin")?.locale, true);
     assert.equal(getProtectedPage("/zh/admin")?.locale, true);
@@ -88,6 +93,8 @@ describe("getSafeReturnTo", () => {
   it("keeps protected relative paths", () => {
     assert.equal(getSafeReturnTo("/resume"), "/resume");
     assert.equal(getSafeReturnTo("/zh/resume"), "/zh/resume");
+    assert.equal(getSafeReturnTo("/gallery"), "/gallery");
+    assert.equal(getSafeReturnTo("/zh/gallery"), "/zh/gallery");
     assert.equal(getSafeReturnTo("/agent/thread-1"), "/agent/thread-1");
     assert.equal(getSafeReturnTo("/admin"), "/admin");
     assert.equal(getSafeReturnTo("/admin/users"), "/admin/users");
@@ -124,6 +131,10 @@ describe("getAuthorizationUrl", () => {
     assert.equal(
       getAuthorizationUrl("/zh/resume"),
       "/zh/auth?returnTo=%2Fzh%2Fresume",
+    );
+    assert.equal(
+      getAuthorizationUrl("/zh/gallery"),
+      "/zh/auth?returnTo=%2Fzh%2Fgallery",
     );
     assert.equal(
       getAuthorizationUrl("/zh/admin/users"),

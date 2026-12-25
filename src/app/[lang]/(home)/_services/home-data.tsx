@@ -106,6 +106,14 @@ export const navLinks: HomeNavLinkData[] = [
     iconSlot: <DsIcon name="book-open" size="md" />,
   },
   {
+    href: "/gallery",
+    analyticsId: "gallery",
+    title: "相册集",
+    description: "图片与视频瀑布流展览，支持目录自动归类与本地导入",
+    badge: "NEW",
+    iconSlot: <DsIcon name="images" size="md" />,
+  },
+  {
     href: "/resume",
     analyticsId: "resume",
     title: "个人介绍",
