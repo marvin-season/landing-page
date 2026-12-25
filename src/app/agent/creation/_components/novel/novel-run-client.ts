@@ -61,6 +61,8 @@ export class RunHttpError extends Error {
   }
 }
 
+const incrementalTailLength = 16;
+
 async function requestNovelRun(
   request: NovelRunRequest,
   method: "GET" | "POST" | "DELETE",
@@ -68,12 +70,16 @@ async function requestNovelRun(
   fetcher: typeof fetch,
   getFingerprint: () => Promise<string> = getBrowserFingerprint,
   offset = 0,
+  tail = "",
 ) {
   const params = new URLSearchParams({
     roomId: request.roomId,
     runId: request.runId,
   });
-  if (method === "GET" && offset > 0) params.set("offset", String(offset));
+  if (method === "GET" && offset > 0 && tail.length > 0) {
+    params.set("offset", String(offset));
+    params.set("tail", tail);
+  }
   const url = method === "POST" ? "/api/novel" : `/api/novel?${params}`;
   let body: string | undefined;
   if (method === "POST") {
@@ -174,6 +180,7 @@ export async function followNovelRun(
         fetcher,
         getFingerprint,
         accumulatedText.length,
+        accumulatedText.slice(-incrementalTailLength),
       );
       const raw = novelRunStatus.parse(await response.json());
       if (

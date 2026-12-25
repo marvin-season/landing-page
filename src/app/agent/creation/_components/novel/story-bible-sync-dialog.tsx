@@ -22,6 +22,7 @@ import {
   applyStoryBibleUpdates,
   type StoryBibleSuggestion,
 } from "@/lib/creation/story-bible-sync";
+import { getBrowserFingerprint } from "./browser-fingerprint";
 import type { Novel } from "./model";
 
 export function StoryBibleSyncDialog({
@@ -78,12 +79,14 @@ export function StoryBibleSyncDialog({
         setError("所选章节没有可分析的正文。");
         return;
       }
+      const fingerprint = await getBrowserFingerprint().catch(() => undefined);
       const data = await creationRequest<{ suggestion: StoryBibleSuggestion }>(
         `rooms/${room.id}/sync-settings`,
         "POST",
         {
           chapters,
           checkpointSummary: novel.checkpoint?.summary,
+          ...(fingerprint ? { fingerprint } : {}),
         },
         controller.signal,
       );

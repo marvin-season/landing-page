@@ -25,6 +25,7 @@ import { ArrowDown, ArrowUp, GripVertical, Sparkles } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { creationRequest } from "@/lib/creation/client";
 import type { CreationRoom } from "@/lib/creation/model";
+import { getBrowserFingerprint } from "./browser-fingerprint";
 import {
   chapterTitle,
   type Novel,
@@ -70,7 +71,8 @@ export function NovelOutlineDialog({
   const [newBrief, setNewBrief] = useState("");
   const [aiNote, setAiNote] = useState("");
   const [generating, setGenerating] = useState(false);
-  const [savingPlans, setSavingPlans] = useState(false);
+  const [savingPlansCount, setSavingPlansCount] = useState(0);
+  const savingPlans = savingPlansCount > 0;
   const [error, setError] = useState("");
   const abortRef = useRef<AbortController | null>(null);
 
@@ -111,15 +113,30 @@ export function NovelOutlineDialog({
     }
   }
 
+  function plansEqual(
+    a: readonly PlannedChapter[],
+    b: readonly PlannedChapter[],
+  ) {
+    return (
+      a.length === b.length &&
+      a.every(
+        (item, index) =>
+          item.id === b[index]?.id &&
+          item.title === b[index]?.title &&
+          item.brief === b[index]?.brief,
+      )
+    );
+  }
+
   async function commitPlans(next: PlannedChapter[]) {
     setPlans(next);
-    setSavingPlans(true);
+    setSavingPlansCount((count) => count + 1);
     setError("");
     try {
       const ok = await onSavePlannedChapters(next);
       if (!ok) setError("分章细纲未能保存，请重试。");
     } finally {
-      setSavingPlans(false);
+      setSavingPlansCount((count) => Math.max(0, count - 1));
     }
   }
 
@@ -152,6 +169,7 @@ export function NovelOutlineDialog({
           title,
           excerpt: text.length > 2500 ? text.slice(-2500) : text,
         }));
+      const fingerprint = await getBrowserFingerprint().catch(() => undefined);
       const data = await creationRequest<{ chapters: PlannedChapter[] }>(
         `rooms/${room.id}/plan-outline`,
         "POST",
@@ -164,6 +182,7 @@ export function NovelOutlineDialog({
           count: 3,
           nextChapterNumber: novel.chapters.length + plans.length + 1,
           requirements: aiNote.trim(),
+          ...(fingerprint ? { fingerprint } : {}),
         },
         controller.signal,
       );
@@ -377,7 +396,7 @@ export function NovelOutlineDialog({
                           <Input
                             value={plan.title}
                             maxLength={80}
-                            disabled={savingPlans || disabled}
+                            disabled={disabled}
                             aria-label="细纲章名"
                             className="h-8 flex-1 font-medium"
                             onChange={(event) => {
@@ -390,7 +409,13 @@ export function NovelOutlineDialog({
                                 ),
                               );
                             }}
-                            onBlur={() => void commitPlans(plans)}
+                            onBlur={() => {
+                              if (
+                                !plansEqual(plans, novel.plannedChapters ?? [])
+                              ) {
+                                void commitPlans(plans);
+                              }
+                            }}
                           />
                           <Button
                             type="button"
@@ -412,7 +437,7 @@ export function NovelOutlineDialog({
                             className="size-8 shrink-0 text-muted-foreground"
                             data-creation-danger=""
                             aria-label={`删除细纲 ${plan.title}`}
-                            disabled={savingPlans || disabled}
+                            disabled={disabled}
                             onClick={() =>
                               void commitPlans(
                                 plans.filter((item) => item.id !== plan.id),
@@ -425,7 +450,7 @@ export function NovelOutlineDialog({
                         <Textarea
                           rows={2}
                           maxLength={2000}
-                          disabled={savingPlans || disabled}
+                          disabled={disabled}
                           value={plan.brief}
                           aria-label="细纲内容"
                           onChange={(event) => {
@@ -438,7 +463,13 @@ export function NovelOutlineDialog({
                               ),
                             );
                           }}
-                          onBlur={() => void commitPlans(plans)}
+                          onBlur={() => {
+                            if (
+                              !plansEqual(plans, novel.plannedChapters ?? [])
+                            ) {
+                              void commitPlans(plans);
+                            }
+                          }}
                         />
                         <p className="text-[11px] text-muted-foreground tabular-nums">
                           预计第 {novel.chapters.length + index + 1} 章

@@ -7,6 +7,7 @@ import {
   CreationError,
   type CreationRoom,
   idSchema,
+  resolveCreationModel,
 } from "@/lib/creation/model";
 import {
   maxNovelPromptLength,
@@ -148,9 +149,7 @@ async function generateNovel(
 
   const interval = setInterval(() => publish(), snapshotIntervalMs);
   try {
-    const model =
-      room.config.characters.find((character) => character.enabled)?.model ||
-      room.config.characters[0].model;
+    const model = resolveCreationModel(room.config);
     const requestContext = new RequestContext();
     requestContext.set("model", model);
     const agent = agentByTask[task];
@@ -415,6 +414,7 @@ export function createNovelHandlers({
         rawOffset !== null && /^\d+$/.test(rawOffset)
           ? Number(rawOffset)
           : undefined;
+      const rawTail = url.searchParams.get("tail");
       const key: Parameters<NovelRunStore["read"]>[0] = [
         ownerId,
         roomId,
@@ -438,18 +438,23 @@ export function createNovelHandlers({
           { status: 404 },
         );
       }
-      const payload =
+      const canDelta =
         request.method === "GET" &&
         parsedOffset !== undefined &&
         parsedOffset > 0 &&
-        parsedOffset <= run.text.length
-          ? {
-              ...run,
-              text: "",
-              offset: parsedOffset,
-              delta: run.text.slice(parsedOffset),
-            }
-          : run;
+        parsedOffset <= run.text.length &&
+        rawTail !== null &&
+        rawTail.length >= Math.min(16, parsedOffset) &&
+        rawTail.length <= parsedOffset &&
+        run.text.slice(parsedOffset - rawTail.length, parsedOffset) === rawTail;
+      const payload = canDelta
+        ? {
+            ...run,
+            text: "",
+            offset: parsedOffset,
+            delta: run.text.slice(parsedOffset),
+          }
+        : run;
       return Response.json(payload, {
         headers: { "Cache-Control": "private, no-store" },
       });

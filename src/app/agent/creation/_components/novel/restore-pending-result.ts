@@ -18,6 +18,7 @@ export type RestoredPendingRun =
       novel: Novel;
       version: number;
       range?: ChapterTextRange;
+      baseText?: string;
       requirements?: string;
     }
   | {
@@ -50,13 +51,15 @@ export function restorePendingResult(
   if (pending.kind === "selection") {
     const chapter = novel.chapters.find(({ id }) => id === pending.chapterId);
     const { range } = pending;
+    const expectedSavedText = pending.savedText ?? pending.baseText;
+    const rangeBaseText = pending.baseText;
     if (
       !chapter ||
-      chapter.text !== pending.baseText ||
+      chapter.text !== expectedSavedText ||
       (range &&
-        (range.end > chapter.text.length ||
+        (range.end > rangeBaseText.length ||
           range.start >= range.end ||
-          !chapter.text.slice(range.start, range.end).trim()))
+          !rangeBaseText.slice(range.start, range.end).trim()))
     )
       return null;
     return {
@@ -66,6 +69,8 @@ export function restorePendingResult(
         novel,
         version: pending.version,
         range: pending.range,
+        baseText:
+          pending.savedText !== undefined ? pending.baseText : undefined,
         requirements: pending.historyCommit?.question,
       },
       task: "rewrite",

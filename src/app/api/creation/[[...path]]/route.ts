@@ -2,6 +2,8 @@ import { auth } from "@/auth";
 import { createCreationHandlers } from "@/lib/creation/http";
 import { completeText, listModels } from "@/lib/creation/provider";
 import { creationStore } from "@/lib/creation/store";
+import { getUserRole } from "~/server/db/auth-users";
+import { novelQuotaStore } from "~/server/db/novel-quota";
 
 export const runtime = "nodejs";
 const handle = createCreationHandlers({
@@ -9,6 +11,8 @@ const handle = createCreationHandlers({
   complete: completeText,
   models: listModels,
   getUser: async () => (await auth())?.user?.id ?? null,
+  getRole: getUserRole,
+  quota: novelQuotaStore,
 });
 async function route(
   request: Request,

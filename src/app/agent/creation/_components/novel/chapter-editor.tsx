@@ -119,7 +119,9 @@ export function ChapterEditor({
     initialText === undefined ? base : { ...base, text: initialText },
   );
   // 本轮 AI 续写或润色的多版本候稿（最多保留 3 份，切换对比不丢上一稿）。
-  const [candidates, setCandidates] = useState<string[]>([]);
+  const [candidates, setCandidates] = useState<
+    Array<{ id: string; text: string }>
+  >([]);
   const [useGeneratedText, setUseGeneratedText] = useState(
     initialText === undefined,
   );
@@ -361,6 +363,7 @@ export function ChapterEditor({
       const saved = await onSave(currentDraft);
       setSaveFailed(!saved);
       if (saved) {
+        setCandidates([]);
         setDraftConflict(false);
         setAppliedRange(null);
         setShowDiff(false);
@@ -387,6 +390,7 @@ export function ChapterEditor({
       await writeChapterEditorDraft(roomKey, base.id, undefined);
       onDiscardRewrite();
       setDraft(base);
+      setCandidates([]);
       setDraftConflict(false);
       setUseGeneratedText(false);
       setShowDiff(false);
@@ -412,12 +416,18 @@ export function ChapterEditor({
     closeRewrite();
   }
 
-  function stashCandidate(text: string) {
-    const trimmed = text.trim();
-    if (!trimmed) return;
+  function stashCandidate(text: string, preserveId?: string) {
+    if (!text.trim()) return;
     setCandidates((current) => {
-      if (current.includes(text)) return current;
-      return [...current.slice(-2), text];
+      if (current.some((item) => item.text === text)) return current;
+      const nextItem = { id: crypto.randomUUID(), text };
+      if (current.length < 3) return [...current, nextItem];
+      const evictIndex = current.findIndex((item) => item.id !== preserveId);
+      const remaining =
+        evictIndex >= 0
+          ? current.filter((_, index) => index !== evictIndex)
+          : current.slice(1);
+      return [...remaining, nextItem];
     });
   }
 
@@ -643,26 +653,28 @@ export function ChapterEditor({
                 <div className="flex flex-wrap items-center gap-1.5 border-b border-dashed border-(--board-line) px-2 pb-2 text-xs">
                   <span className="text-muted-foreground">本轮候稿：</span>
                   {candidates.map((candidate, index) => {
-                    const active = draftText === candidate;
+                    const active = draftText === candidate.text;
                     return (
                       <Button
-                        key={`cand-${index}-${candidate.length}`}
+                        key={candidate.id}
                         type="button"
                         size="sm"
                         variant={active ? "soft" : "ghost"}
                         className="h-6 px-2 text-xs tabular-nums"
                         onClick={() => {
-                          stashCandidate(draftText);
+                          stashCandidate(draftText, candidate.id);
                           setUseGeneratedText(false);
-                          if (isNewChapter) writer.backupDraftText(candidate);
-                          setDraft({ ...draft, text: candidate });
+                          if (isNewChapter)
+                            writer.backupDraftText(candidate.text);
+                          setDraft({ ...draft, text: candidate.text });
                         }}
                       >
-                        候稿 {index + 1}（{candidate.length}字）
+                        候稿 {index + 1}（{candidate.text.length}字）
                       </Button>
                     );
                   })}
-                  {!candidates.includes(draftText) && draftText.trim() ? (
+                  {!candidates.some((item) => item.text === draftText) &&
+                  draftText.trim() ? (
                     <span className="rounded-md bg-(--board-selected) px-2 py-0.5 text-xs font-medium text-(--board-ink) tabular-nums">
                       当前稿（{draftText.length}字）
                     </span>
@@ -835,7 +847,7 @@ export function ChapterEditor({
                             ? () => {
                                 if (generation.onResume?.(draftText)) {
                                   generatedScrollTop.current = null;
-                                  resetReveal();
+                                  resetReveal(draftText.length);
                                   setUseGeneratedText(true);
                                   setSaveFailed(false);
                                 }

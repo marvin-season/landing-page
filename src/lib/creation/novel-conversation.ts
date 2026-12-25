@@ -23,6 +23,7 @@ const conversationPrompt = z.looseObject({
     .object({ throughChapter: z.number(), summary: z.string() })
     .optional(),
   completedChapters: z.array(confirmedChapter).optional(),
+  targetChapter: z.unknown().optional(),
   previousRewrite: rewriteTurnSchema.optional(),
   task: z.unknown().optional(),
 });
@@ -117,6 +118,10 @@ export function novelConversationMessages(
       if (task === "chapter" && current.completedChapters?.length) {
         prefix.completedChapters = current.completedChapters;
         delete current.completedChapters;
+      }
+      if (task === "rewrite" && current.targetChapter !== undefined) {
+        prefix.targetChapter = current.targetChapter;
+        delete current.targetChapter;
       }
       if (Object.keys(prefix).length) {
         messages.push(

@@ -21,6 +21,7 @@ import type {
   ChapterReviewIssue,
   ChapterReviewReport,
 } from "@/lib/creation/novel-chapter-review";
+import { getBrowserFingerprint } from "./browser-fingerprint";
 import type { Chapter, Novel } from "./model";
 
 const categoryLabel: Record<ChapterReviewIssue["category"], string> = {
@@ -96,6 +97,7 @@ export function ChapterReviewDialog({
     try {
       const previous =
         chapterIndex > 0 ? novel.chapters[chapterIndex - 1] : undefined;
+      const fingerprint = await getBrowserFingerprint().catch(() => undefined);
       const data = await creationRequest<{ report: ChapterReviewReport }>(
         `rooms/${room.id}/review-chapter`,
         "POST",
@@ -114,6 +116,7 @@ export function ChapterReviewDialog({
                 ending: previous.text.slice(-2000),
               }
             : undefined,
+          ...(fingerprint ? { fingerprint } : {}),
         },
         controller.signal,
       );

@@ -1,5 +1,11 @@
 import { z } from "zod";
-import { type CreationConfig, CreationError } from "./model";
+import { novelFingerprintSchema } from "@/lib/novel-quota/fingerprint";
+import { parseModelJson } from "./json";
+import {
+  type CreationConfig,
+  CreationError,
+  resolveCreationModel,
+} from "./model";
 import type { Complete } from "./provider";
 
 export const chapterReviewInputSchema = z.object({
@@ -17,6 +23,7 @@ export const chapterReviewInputSchema = z.object({
       ending: z.string().max(4000),
     })
     .optional(),
+  fingerprint: novelFingerprintSchema.optional(),
 });
 
 export type ChapterReviewInput = z.infer<typeof chapterReviewInputSchema>;
@@ -57,21 +64,12 @@ export type ChapterReviewReport = {
   issues: ChapterReviewIssue[];
 };
 
-function stripJsonFence(text: string) {
-  return text.trim().replace(/^```(?:json)?\s*|\s*```$/g, "");
-}
-
 export function parseChapterReview(rawText: string): ChapterReviewReport {
-  let json: unknown;
-  try {
-    json = JSON.parse(stripJsonFence(rawText));
-  } catch {
-    throw new CreationError(
-      "invalid_review",
-      "模型未返回有效的审稿体检 JSON，请重试。",
-      502,
-    );
-  }
+  const json = parseModelJson(
+    rawText,
+    "invalid_review",
+    "模型未返回有效的审稿体检 JSON，请重试。",
+  );
   const parsed = rawReviewSchema.safeParse(json);
   if (!parsed.success) {
     throw new CreationError(
@@ -96,9 +94,7 @@ export async function reviewNovelChapter(
   signal: AbortSignal,
 ): Promise<ChapterReviewReport> {
   const payload = chapterReviewInputSchema.parse(input);
-  const model =
-    config.characters.find((character) => character.enabled)?.model ||
-    config.characters[0].model;
+  const model = resolveCreationModel(config);
   const result = await complete({
     purpose: "editor",
     model,

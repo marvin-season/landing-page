@@ -1,4 +1,7 @@
 import { z } from "zod";
+import type { UserRole } from "@/lib/auth-users/roles";
+import { isNovelQuotaExempt } from "@/lib/novel-quota/limits";
+import { NovelQuotaError, type NovelQuotaStore } from "~/server/db/novel-quota";
 import { allocateTemplateId } from "./creation-template-model";
 import {
   loadCreationTemplates,
@@ -78,12 +81,50 @@ export function createCreationHandlers({
   complete,
   getUser,
   models,
+  getRole,
+  quota,
 }: {
   store: CreationStore;
   complete: Complete;
   getUser: () => Promise<string | null>;
   models: () => Promise<string[]>;
+  getRole?: (userId: string) => Promise<UserRole | null>;
+  quota?: NovelQuotaStore;
 }) {
+  async function withNovelQuota<T>(
+    ownerId: string,
+    fingerprint: string | undefined,
+    inputChars: number,
+    run: () => Promise<{ result: T; outputChars: number }>,
+  ): Promise<T> {
+    if (!getRole || !quota) {
+      return (await run()).result;
+    }
+    const role = await getRole(ownerId);
+    const quotaExempt = isNovelQuotaExempt(role);
+    if (!quotaExempt && !fingerprint) {
+      throw new CreationError(
+        "quota_fingerprint_required",
+        "缺少浏览器标识，无法校验创作额度",
+        400,
+      );
+    }
+    const billingFingerprint =
+      quotaExempt || !fingerprint ? undefined : fingerprint;
+    if (billingFingerprint) {
+      await quota.reserveInput(billingFingerprint, inputChars);
+    }
+    const { result, outputChars } = await run();
+    if (billingFingerprint && outputChars > 0) {
+      try {
+        await quota.addOutput(billingFingerprint, outputChars);
+      } catch (error) {
+        console.error("Creation quota output write failed", error);
+      }
+    }
+    return result;
+  }
+
   return async function handle(request: Request, path: string[]) {
     const requestId = crypto.randomUUID();
     try {
@@ -196,11 +237,24 @@ export function createCreationHandlers({
         if (room.status === "ended")
           throw new CreationError("ended", "小说已结束", 409);
         const input = storyBibleSyncInputSchema.parse(await body(request));
-        const suggestion = await suggestStoryBibleUpdates(
-          room.config,
-          input,
-          complete,
-          request.signal,
+        const inputChars = JSON.stringify({
+          config: room.config,
+          chapters: input.chapters,
+          checkpointSummary: input.checkpointSummary,
+        }).length;
+        const suggestion = await withNovelQuota(
+          ownerId,
+          input.fingerprint,
+          inputChars,
+          async () => {
+            const result = await suggestStoryBibleUpdates(
+              room.config,
+              input,
+              complete,
+              request.signal,
+            );
+            return { result, outputChars: JSON.stringify(result).length };
+          },
         );
         return json({ suggestion });
       }
@@ -215,11 +269,28 @@ export function createCreationHandlers({
         if (room.status === "ended")
           throw new CreationError("ended", "小说已结束", 409);
         const input = planOutlineInputSchema.parse(await body(request));
-        const chapters = await generatePlannedOutline(
-          room.config,
-          input,
-          complete,
-          request.signal,
+        const inputChars = JSON.stringify({
+          config: room.config,
+          outline: input.outline,
+          style: input.style,
+          checkpointSummary: input.checkpointSummary,
+          recentChapters: input.recentChapters,
+          existingPlans: input.existingPlans,
+          requirements: input.requirements,
+        }).length;
+        const chapters = await withNovelQuota(
+          ownerId,
+          input.fingerprint,
+          inputChars,
+          async () => {
+            const result = await generatePlannedOutline(
+              room.config,
+              input,
+              complete,
+              request.signal,
+            );
+            return { result, outputChars: JSON.stringify(result).length };
+          },
         );
         return json({ chapters });
       }
@@ -234,11 +305,27 @@ export function createCreationHandlers({
         if (room.status === "ended")
           throw new CreationError("ended", "小说已结束", 409);
         const input = chapterReviewInputSchema.parse(await body(request));
-        const report = await reviewNovelChapter(
-          room.config,
-          input,
-          complete,
-          request.signal,
+        const inputChars = JSON.stringify({
+          config: room.config,
+          chapter: input.chapter,
+          style: input.style,
+          outline: input.outline,
+          checkpointSummary: input.checkpointSummary,
+          previousChapter: input.previousChapter,
+        }).length;
+        const report = await withNovelQuota(
+          ownerId,
+          input.fingerprint,
+          inputChars,
+          async () => {
+            const result = await reviewNovelChapter(
+              room.config,
+              input,
+              complete,
+              request.signal,
+            );
+            return { result, outputChars: JSON.stringify(result).length };
+          },
         );
         return json({ report });
       }
@@ -292,6 +379,11 @@ export function createCreationHandlers({
         return json(
           { error: "JSON 格式无效", code: "invalid_input", requestId },
           400,
+        );
+      if (error instanceof NovelQuotaError)
+        return json(
+          { error: error.message, code: "quota_exceeded", requestId },
+          error.status,
         );
       const failure =
         error instanceof CreationError

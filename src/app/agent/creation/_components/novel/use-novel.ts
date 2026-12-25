@@ -78,6 +78,7 @@ export function useNovel(
     useState<NovelBackground | null>(null);
   const input = useRef<NovelRun | null>(null);
   const output = useRef("");
+  const rawOutput = useRef("");
   const generating = useRef(false);
   const currentRoom = useRef(room);
   currentRoom.current = room;
@@ -92,6 +93,7 @@ export function useNovel(
     novel,
     latest,
     update,
+    updateLatest,
     updateChapterGoal,
     renameChapter,
     updateContext,
@@ -193,6 +195,7 @@ export function useNovel(
   }
   function receiveText(text: string) {
     const run = input.current;
+    rawOutput.current = text;
     const fullText = combinedChapterText(run, text);
     if (output.current === fullText) return;
     output.current = fullText;
@@ -219,13 +222,28 @@ export function useNovel(
   }
   function complete(cutShort: boolean, version: number, runId: string) {
     const text = output.current.trim();
+    const hasNewText = Boolean(rawOutput.current.trim());
     const captured = input.current;
     if (captured?.task === "summary" && "batch" in captured) {
       completeCompressionBatchRef.current(captured, text, cutShort, version);
       return;
     }
     end();
-    if (!text) {
+    if (!text || !hasNewText) {
+      if (
+        captured?.task === "chapter" &&
+        !("plot" in captured) &&
+        captured.prefixText
+      ) {
+        output.current = captured.prefixText;
+        backup.flush();
+        setPreview(captured.prefixText);
+        setDraftIncomplete(true);
+        setError(
+          "未能续接新正文，已保留此前的半截草稿，可重试续接或手动补全。",
+        );
+        return;
+      }
       const recovered =
         !text && (recoverEmptyContinuation() || recoverPreviousRewrite());
       backup.flush();
@@ -300,7 +318,7 @@ export function useNovel(
       currentRoom.current.status !== "ended";
     if (
       canRetry &&
-      retryTooLargeRef.current(run, message, Boolean(output.current.trim()))
+      retryTooLargeRef.current(run, message, Boolean(rawOutput.current.trim()))
     ) {
       return;
     }
@@ -344,6 +362,7 @@ export function useNovel(
     setPlotDraft(null);
     if (run.task !== "rewrite" || "plot" in run || !run.previousRewrite)
       pendingBackup.clear();
+    rawOutput.current = "";
     output.current =
       run.task === "chapter" && !("plot" in run) && run.prefixText
         ? run.prefixText
@@ -368,6 +387,9 @@ export function useNovel(
       chapterId: chapter.id,
       chapterTitle: chapter.title,
       baseText: run.baseText ?? chapter.text,
+      ...(run.baseText !== undefined && run.baseText !== chapter.text
+        ? { savedText: chapter.text }
+        : {}),
       range: run.range,
       preview: output.current.trim(),
       version: run.version,
@@ -632,6 +654,7 @@ export function useNovel(
     syncReadFailed,
     conflictedPlot,
     update,
+    updateLatest,
     updateChapterGoal,
     renameChapter,
     updateContext,

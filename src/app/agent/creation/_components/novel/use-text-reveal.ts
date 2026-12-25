@@ -73,6 +73,6 @@ export function useTextReveal({
     visibleLength,
     visibleText,
     revealPending,
-    resetReveal: () => setRevealedLength(0),
+    resetReveal: (initialLength = 0) => setRevealedLength(initialLength),
   };
 }

@@ -64,4 +64,16 @@ test("custom writing skills support create, update, delete, and prompt resolutio
 
   const afterDelete = deleteCustomWritingSkill(updated[0].id, storage);
   assert.equal(afterDelete.length, 0);
+
+  const recreated = saveCustomWritingSkill(
+    {
+      name: "古风白描",
+      description: "重新创建的同名技法",
+      appliesTo: ["chapter"],
+      instructions: "全新的写作指令。",
+    },
+    storage,
+  );
+  assert.equal(recreated.length, 1);
+  assert.notEqual(recreated[0].id, created[0].id);
 });

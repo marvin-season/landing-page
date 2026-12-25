@@ -59,6 +59,14 @@ export const configSchema = z
   });
 export type Character = z.infer<typeof characterSchema>;
 export type CreationConfig = z.infer<typeof configSchema>;
+
+export function resolveCreationModel(config: CreationConfig): string {
+  return (
+    config.characters.find((character) => character.enabled)?.model ||
+    config.characters[0]?.model ||
+    defaultCreationCharacterModel
+  );
+}
 export type CreationRoom = {
   id: string;
   ownerId: string;

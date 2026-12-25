@@ -37,6 +37,8 @@ const pendingSchema = z.discriminatedUnion("kind", [
       })
       .optional(),
     baseText: z.string(),
+    /** 基于未保存手动草稿润色时，记录对应的已保存章节正文，用于刷新后校验与恢复底稿。 */
+    savedText: z.string().optional(),
     preview: z.string().min(1),
     version: z.number().int(),
     incomplete: z.boolean().optional(),

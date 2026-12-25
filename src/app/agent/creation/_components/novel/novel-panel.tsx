@@ -166,10 +166,12 @@ export function NovelPanel({
           chapter: {
             id: pending.chapterId,
             title: pending.chapterTitle,
-            text: pending.baseText,
+            text: pending.savedText ?? pending.baseText,
           },
           mode: "rewrite",
           rewriteRange: pending.range,
+          rewriteBaseText:
+            pending.savedText !== undefined ? pending.baseText : undefined,
           initialText: replaceTextRange(
             pending.baseText,
             pending.preview,

@@ -13,6 +13,7 @@ import {
   templateNovelByteLength,
 } from "./creation-template-model";
 import { listCreationTemplateIds } from "./creation-templates";
+import { parseModelJson } from "./json";
 import {
   CreationError,
   characterSchema,
@@ -82,10 +83,6 @@ export const saveTemplateInputSchema = z.object({
 });
 
 export type SaveTemplateInput = z.infer<typeof saveTemplateInputSchema>;
-
-function stripJsonFence(text: string) {
-  return text.trim().replace(/^```(?:json)?\s*|\s*```$/g, "");
-}
 
 const extractedTextFields = [
   "description",
@@ -174,16 +171,11 @@ export function parseExtractedCreationTemplate(
     reservedIds?: Iterable<string>;
   },
 ): CreationTemplate {
-  let raw: unknown;
-  try {
-    raw = JSON.parse(stripJsonFence(text));
-  } catch {
-    throw new CreationError(
-      "invalid_template",
-      "模型未返回有效的模板 JSON",
-      502,
-    );
-  }
+  const raw = parseModelJson(
+    text,
+    "invalid_template",
+    "模型未返回有效的模板 JSON",
+  );
   const parsed = extractPayloadSchema.safeParse(normalizeExtractedPayload(raw));
   if (!parsed.success) {
     throw new CreationError(

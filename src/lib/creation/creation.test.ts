@@ -1,6 +1,9 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { createClient } from "@libsql/client";
+import type { UserRole } from "@/lib/auth-users/roles";
+import { createMemoryPrisma } from "~/server/db/memory";
+import { createNovelQuotaStore } from "~/server/db/novel-quota";
 import { exampleCreation } from "./creation-templates";
 import { createCreationHandlers } from "./http";
 import { CreationError, type CreationRoom } from "./model";
@@ -184,4 +187,73 @@ test("HTTP handlers enforce authentication, origin, ownership and novel room CRU
   } finally {
     client.close();
   }
+});
+
+test("AI helper endpoints enforce guest fingerprint and daily quota while exempting admins", async (t) => {
+  const { client, store } = memoryStore();
+  const quotaDb = await createMemoryPrisma();
+  t.after(async () => {
+    client.close();
+    await quotaDb.close();
+  });
+  const quota = createNovelQuotaStore(() => quotaDb.prisma);
+  let role: UserRole = "guest";
+  const handle = createCreationHandlers({
+    store,
+    complete: async () => ({
+      text: JSON.stringify({
+        chapters: [{ title: "第1章 开端", brief: "主角出发" }],
+        summary: "整体连贯",
+        issues: [],
+        worldUpdates: [],
+        characterUpdates: [],
+      }),
+    }),
+    models: async () => ["deepseek/deepseek-chat"],
+    getUser: async () => "alice",
+    getRole: async () => role,
+    quota,
+  });
+
+  const room = await store.create("alice", exampleCreation);
+  const postHelper = (action: string, payload: unknown) =>
+    handle(
+      new Request(`http://localhost/api/creation/rooms/${room.id}/${action}`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          origin: "http://localhost",
+        },
+        body: JSON.stringify(payload),
+      }),
+      ["rooms", room.id, action],
+    );
+
+  // Guest without fingerprint is rejected with 400
+  const missingFp = await postHelper("plan-outline", { count: 1 });
+  assert.equal(missingFp.status, 400);
+
+  // Guest with fingerprint succeeds and records usage
+  const okPlan = await postHelper("plan-outline", {
+    count: 1,
+    fingerprint: "fp-helper-guest",
+  });
+  assert.equal(okPlan.status, 200);
+  const usageAfterPlan = await quota.readUsage("fp-helper-guest");
+  assert.ok(usageAfterPlan.used > 0);
+
+  // Exhaust daily quota for this fingerprint
+  await quota.addOutput("fp-helper-guest", 10_000);
+  const overQuotaReview = await postHelper("review-chapter", {
+    chapter: { number: 1, title: "第1章", text: "正文内容" },
+    fingerprint: "fp-helper-guest",
+  });
+  assert.equal(overQuotaReview.status, 429);
+
+  // Admin is exempt even without fingerprint
+  role = "super_admin";
+  const adminSync = await postHelper("sync-settings", {
+    chapters: [{ title: "第1章", text: "正文内容" }],
+  });
+  assert.equal(adminSync.status, 200);
 });

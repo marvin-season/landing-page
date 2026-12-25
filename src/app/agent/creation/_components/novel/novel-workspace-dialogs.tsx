@@ -107,15 +107,11 @@ export function NovelWorkspaceDialogs({
           })
         }
         onSavePlannedChapters={(plannedChapters) =>
-          writer.update(
-            { ...novel, plannedChapters },
-            {
-              persistFirst: true,
-              touch: false,
-              expectedNovel: novel,
-              versionLabel: "更新分章细纲",
-            },
-          )
+          writer.updateLatest((current) => ({ ...current, plannedChapters }), {
+            persistFirst: true,
+            touch: false,
+            versionLabel: "更新分章细纲",
+          })
         }
         onUsePlanForNext={onUsePlanForNext}
       />

@@ -78,12 +78,13 @@ function createCustomSkillId(name: string, existing: Set<string>) {
     .toLowerCase()
     .replace(/[^a-z0-9]+/g, "-")
     .replace(/^-+|-+$/g, "")
-    .slice(0, 24);
-  const base = `custom-${slug || "skill"}`;
-  if (!existing.has(base)) return base;
-  let index = 2;
-  while (existing.has(`${base}-${index}`)) index++;
-  return `${base}-${index}`;
+    .slice(0, 20);
+  const prefix = slug ? `custom-${slug}` : "custom-skill";
+  let id = `${prefix}-${crypto.randomUUID().slice(0, 8)}`;
+  while (existing.has(id)) {
+    id = `${prefix}-${crypto.randomUUID().slice(0, 8)}`;
+  }
+  return id;
 }
 
 export function saveCustomWritingSkill(

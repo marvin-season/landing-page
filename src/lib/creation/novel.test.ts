@@ -231,18 +231,25 @@ test("novel tasks select the right agent and replay ordered conversation turns",
       JSON.parse(messages.at(-1)?.content ?? "").task,
       currentTask,
     );
+    const hasPrefix = "skillCatalog" in prompt || "targetChapter" in prompt;
     assert.deepEqual(
       messages.map(({ role }) => role),
       priorText
-        ? "skillCatalog" in prompt
+        ? hasPrefix
           ? ["system", "user", "assistant", "user", "assistant", "user"]
           : ["system", "user", "assistant", "user"]
         : ["system", "user"],
     );
     if (priorText) {
-      const priorMessage = "skillCatalog" in prompt ? messages[4] : messages[2];
+      const priorMessage = hasPrefix ? messages[4] : messages[2];
       assert.equal(priorMessage?.content, priorText);
       assert.ok(!messages.at(-1)?.content.includes(priorText));
+      if ("targetChapter" in prompt) {
+        assert.deepEqual(
+          JSON.parse(messages[1]?.content ?? "").targetChapter,
+          prompt.targetChapter,
+        );
+      }
     }
     if ("skillCatalog" in prompt) {
       assert.deepEqual(
@@ -473,7 +480,7 @@ test("guest novel runs require fingerprint and enforce daily character quota", a
   assert.match((await over.json()).error, /今日创作额度/);
 });
 
-test("GET /api/novel supports incremental offset deltas and falls back when offset exceeds text", async (t) => {
+test("GET /api/novel supports incremental offset deltas with tail verification and falls back on mismatch", async (t) => {
   const ctx = await fixture(t);
   const saved = room();
   const handle = createNovelHandlers({
@@ -494,7 +501,12 @@ test("GET /api/novel supports incremental offset deltas and falls back when offs
   });
   const deltaResp = await handle(
     new Request(
-      `http://localhost/api/novel?${new URLSearchParams({ roomId: run.roomId, runId: run.runId, offset: "4" })}`,
+      `http://localhost/api/novel?${new URLSearchParams({
+        roomId: run.roomId,
+        runId: run.runId,
+        offset: "4",
+        tail: "第一段。",
+      })}`,
       { headers: { origin: "http://localhost" } },
     ),
   );
@@ -507,9 +519,34 @@ test("GET /api/novel supports incremental offset deltas and falls back when offs
     error: null,
     phase: "writing",
   });
+  // Simulates step 1 tool narration cleared and replaced by longer step 2 prose:
+  // client sends offset=4 with old tail, server detects tail mismatch and returns full text.
+  const mismatchResp = await handle(
+    new Request(
+      `http://localhost/api/novel?${new URLSearchParams({
+        roomId: run.roomId,
+        runId: run.runId,
+        offset: "4",
+        tail: "先查技法",
+      })}`,
+      { headers: { origin: "http://localhost" } },
+    ),
+  );
+  assert.deepEqual(await mismatchResp.json(), {
+    status: "running",
+    text: "第一段。第二段。",
+    incomplete: false,
+    error: null,
+    phase: "writing",
+  });
   const fallbackResp = await handle(
     new Request(
-      `http://localhost/api/novel?${new URLSearchParams({ roomId: run.roomId, runId: run.runId, offset: "999" })}`,
+      `http://localhost/api/novel?${new URLSearchParams({
+        roomId: run.roomId,
+        runId: run.runId,
+        offset: "999",
+        tail: "第一段。",
+      })}`,
       { headers: { origin: "http://localhost" } },
     ),
   );

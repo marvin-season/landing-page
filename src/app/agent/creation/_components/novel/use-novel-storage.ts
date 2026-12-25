@@ -534,10 +534,11 @@ export function useNovelStorage(
       next = { ...next, updatedAt: Date.now() };
     }
     function publish() {
+      const syncedAtChanged = latest.current.syncedAt !== next.syncedAt;
       onUpdate();
       latest.current = next;
       setNovel(next);
-      if (manuscriptEdited || latest.current.syncedAt !== next.syncedAt) {
+      if (manuscriptEdited || syncedAtChanged) {
         publishSync(next);
       }
     }
@@ -558,15 +559,14 @@ export function useNovelStorage(
         }, 400);
       });
     }
-    if (pendingInputWrite.current) {
+    const superseded = pendingInputWrite.current;
+    if (superseded) {
       clearTimeout(inputDebounceTimer.current);
       inputDebounceTimer.current = undefined;
-      const superseded = pendingInputWrite.current;
       pendingInputWrite.current = null;
-      superseded.resolve(true);
     }
     if (!persistFirst) publish();
-    return enqueueWrite(
+    const result = enqueueWrite(
       next,
       {
         persistFirst,
@@ -581,6 +581,39 @@ export function useNovelStorage(
       },
       publish,
     );
+    if (superseded) {
+      void result.then((ok) => {
+        if (ok || !persistFirst) {
+          superseded.resolve(ok);
+          return;
+        }
+        if (!pendingInputWrite.current) {
+          pendingInputWrite.current = superseded;
+          inputDebounceTimer.current = setTimeout(() => {
+            flushDebouncedInputRef.current();
+          }, 400);
+        } else {
+          const currentPending = pendingInputWrite.current;
+          pendingInputWrite.current = {
+            novel: currentPending.novel,
+            resolve: (flushed) => {
+              superseded.resolve(flushed);
+              currentPending.resolve(flushed);
+            },
+          };
+        }
+      });
+    }
+    return result;
+  }
+  function updateLatest(
+    mutator: (current: Novel) => Novel,
+    options: Parameters<typeof update>[1] = {},
+  ) {
+    const current = latest.current;
+    const next = mutator(current);
+    if (next === current) return Promise.resolve(true);
+    return update(next, options);
   }
   function updateChapterGoal(chapterGoal: string) {
     const current = latest.current;
@@ -652,6 +685,7 @@ export function useNovelStorage(
     novel,
     latest,
     update,
+    updateLatest,
     updateChapterGoal,
     renameChapter,
     updateContext,

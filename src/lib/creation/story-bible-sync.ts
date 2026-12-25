@@ -1,5 +1,12 @@
 import { z } from "zod";
-import { type CreationConfig, CreationError, configSchema } from "./model";
+import { novelFingerprintSchema } from "@/lib/novel-quota/fingerprint";
+import { parseModelJson } from "./json";
+import {
+  type CreationConfig,
+  CreationError,
+  configSchema,
+  resolveCreationModel,
+} from "./model";
 import type { Complete } from "./provider";
 
 export const storyBibleSyncInputSchema = z.object({
@@ -13,6 +20,7 @@ export const storyBibleSyncInputSchema = z.object({
     .min(1)
     .max(20),
   checkpointSummary: z.string().max(20000).optional(),
+  fingerprint: novelFingerprintSchema.optional(),
 });
 
 export type StoryBibleSyncInput = z.infer<typeof storyBibleSyncInputSchema>;
@@ -109,24 +117,15 @@ const fieldMaxLength: Record<
   privateInfo: 1200,
 };
 
-function stripJsonFence(text: string) {
-  return text.trim().replace(/^```(?:json)?\s*|\s*```$/g, "");
-}
-
 export function parseStoryBibleSuggestion(
   rawText: string,
   config: CreationConfig,
 ): StoryBibleSuggestion {
-  let json: unknown;
-  try {
-    json = JSON.parse(stripJsonFence(rawText));
-  } catch {
-    throw new CreationError(
-      "invalid_story_bible",
-      "模型未返回有效的设定同步 JSON，请重试。",
-      502,
-    );
-  }
+  const json = parseModelJson(
+    rawText,
+    "invalid_story_bible",
+    "模型未返回有效的设定同步 JSON，请重试。",
+  );
   const parsed = rawSuggestionSchema.safeParse(json);
   if (!parsed.success) {
     throw new CreationError(
@@ -213,9 +212,7 @@ export async function suggestStoryBibleUpdates(
   signal: AbortSignal,
 ): Promise<StoryBibleSuggestion> {
   const payload = storyBibleSyncInputSchema.parse(input);
-  const model =
-    config.characters.find((character) => character.enabled)?.model ||
-    config.characters[0].model;
+  const model = resolveCreationModel(config);
   const totalChars = payload.chapters.reduce(
     (sum, c) => sum + c.text.length,
     0,

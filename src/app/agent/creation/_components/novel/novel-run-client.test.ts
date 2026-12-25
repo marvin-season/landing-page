@@ -89,9 +89,9 @@ test("an expired task never starts a new model request on recovery", async () =>
   );
 });
 
-test("followNovelRun reassembles incremental deltas and allows POST when fingerprint fails", async () => {
+test("followNovelRun reassembles incremental deltas with tail verification and allows POST when fingerprint fails", async () => {
   const received: string[] = [];
-  const offsets: Array<string | null> = [];
+  const queries: Array<{ offset: string | null; tail: string | null }> = [];
   let postedBody: Record<string, unknown> | undefined;
   let reads = 0;
   await followNovelRun(
@@ -110,23 +110,33 @@ test("followNovelRun reassembles incremental deltas and allows POST when fingerp
           postedBody = JSON.parse(String(init.body));
           return new Response(null, { status: 202 });
         }
-        offsets.push(
-          new URL(String(url), "http://localhost").searchParams.get("offset"),
-        );
+        const params = new URL(String(url), "http://localhost").searchParams;
+        queries.push({
+          offset: params.get("offset"),
+          tail: params.get("tail"),
+        });
         reads++;
         if (reads === 1) return status("running", "第一段");
-        return Response.json({
-          status: "completed",
-          text: "",
-          offset: 3,
-          delta: "。第二段",
-          incomplete: false,
-          error: null,
-        });
+        if (reads === 2) {
+          return Response.json({
+            status: "running",
+            text: "",
+            offset: 3,
+            delta: "。第二段",
+            incomplete: false,
+            error: null,
+          });
+        }
+        // Server falls back to full text if a prior step was replaced.
+        return status("completed", "重写后的完整正文");
       },
     },
   );
   assert.equal(postedBody?.fingerprint, undefined);
-  assert.deepEqual(offsets, [null, "3"]);
-  assert.deepEqual(received, ["第一段", "第一段。第二段"]);
+  assert.deepEqual(queries, [
+    { offset: null, tail: null },
+    { offset: "3", tail: "第一段" },
+    { offset: "7", tail: "第一段。第二段" },
+  ]);
+  assert.deepEqual(received, ["第一段", "第一段。第二段", "重写后的完整正文"]);
 });

@@ -1,5 +1,11 @@
 import { z } from "zod";
-import { type CreationConfig, CreationError } from "./model";
+import { novelFingerprintSchema } from "@/lib/novel-quota/fingerprint";
+import { parseModelJson } from "./json";
+import {
+  type CreationConfig,
+  CreationError,
+  resolveCreationModel,
+} from "./model";
 import type { Complete } from "./provider";
 
 export const planOutlineInputSchema = z.object({
@@ -27,6 +33,7 @@ export const planOutlineInputSchema = z.object({
   count: z.number().int().min(1).max(6).default(3),
   nextChapterNumber: z.number().int().min(1).max(10000).default(1),
   requirements: z.string().max(2000).default(""),
+  fingerprint: novelFingerprintSchema.optional(),
 });
 
 export type PlanOutlineInput = z.infer<typeof planOutlineInputSchema>;
@@ -49,21 +56,12 @@ export type PlannedOutlineItem = {
   brief: string;
 };
 
-function stripJsonFence(text: string) {
-  return text.trim().replace(/^```(?:json)?\s*|\s*```$/g, "");
-}
-
 export function parsePlannedOutline(rawText: string): PlannedOutlineItem[] {
-  let json: unknown;
-  try {
-    json = JSON.parse(stripJsonFence(rawText));
-  } catch {
-    throw new CreationError(
-      "invalid_outline",
-      "模型未返回有效的分章细纲 JSON，请重试。",
-      502,
-    );
-  }
+  const json = parseModelJson(
+    rawText,
+    "invalid_outline",
+    "模型未返回有效的分章细纲 JSON，请重试。",
+  );
   const parsed = rawOutlineSchema.safeParse(json);
   if (!parsed.success) {
     throw new CreationError(
@@ -86,9 +84,7 @@ export async function generatePlannedOutline(
   signal: AbortSignal,
 ): Promise<PlannedOutlineItem[]> {
   const payload = planOutlineInputSchema.parse(input);
-  const model =
-    config.characters.find((character) => character.enabled)?.model ||
-    config.characters[0].model;
+  const model = resolveCreationModel(config);
   const result = await complete({
     purpose: "setting-extractor",
     model,

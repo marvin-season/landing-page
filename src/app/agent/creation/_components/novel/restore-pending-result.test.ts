@@ -64,6 +64,34 @@ test("selection pending restores only when the chapter text still matches", () =
   );
 });
 
+test("selection pending from an unsaved manual draft restores via savedText and keeps baseText", () => {
+  const novel = createNovel(config);
+  novel.chapters = [{ id: "c1", title: "第1章", text: "旧已保存正文" }];
+  const unsavedDraft = "手动改写后的更长未保存草稿，用于选段润色";
+  const pending = {
+    kind: "selection" as const,
+    chapterId: "c1",
+    chapterTitle: "第1章",
+    range: { start: 6, end: 14 },
+    baseText: unsavedDraft,
+    savedText: "旧已保存正文",
+    preview: "润色后的片段",
+    version: 1,
+  };
+  const restored = restorePendingResult(pending, novel, config);
+  assert.ok(restored);
+  assert.equal(restored.preview, "润色后的片段");
+  assert.equal(restored.run.task, "rewrite");
+  if ("chapterId" in restored.run) {
+    assert.equal(restored.run.baseText, unsavedDraft);
+  } else {
+    assert.fail("expected chapter rewrite run");
+  }
+  // If saved chapter changes underneath, pending backup should no longer restore.
+  novel.chapters[0].text = "已被其他地方覆盖的正文";
+  assert.equal(restorePendingResult(pending, novel, config), null);
+});
+
 test("a pending AI split restores only if both parts still match the original chapter", () => {
   const novel = createNovel(config);
   novel.chapters = [{ id: "c1", title: "原章", text: "上半章。\n\n下半章。" }];
