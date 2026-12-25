@@ -7,6 +7,7 @@ import { defaultHomeProfile, navLinks } from "../_services/home-data";
 import type { HomeNavCardItem } from "../_types";
 import { HomeNavCardView, HomeView } from "../_views/home-view";
 import { NavigationCarouselViewport } from "./navigation-carousel";
+import { SolarSystemOrrery } from "./solar-system-orrery";
 
 export function HomeContainer() {
   const navItems: HomeNavCardItem[] = navLinks.map((item) => {
@@ -58,12 +59,7 @@ export function HomeContainer() {
             {defaultHomeProfile.action.label}
           </Link>
         ),
-        avatarSlot: (
-          <div
-            aria-hidden="true"
-            className="size-46 rounded-full border border-border/60"
-          />
-        ),
+        avatarSlot: <SolarSystemOrrery />,
       }}
       navigationTitle={<Trans>Navigation</Trans>}
       navigationCarouselSlot={

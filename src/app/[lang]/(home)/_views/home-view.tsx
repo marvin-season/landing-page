@@ -81,7 +81,7 @@ export function HomeView({
           </div>
 
           <div
-            className="home-reveal relative mx-auto flex aspect-square w-full max-w-85 items-center justify-center md:ml-auto"
+            className="home-reveal relative mx-auto flex aspect-square w-full max-w-96 items-center justify-center md:ml-auto"
             style={getRevealStyle(120)}
           >
             {hero.avatarSlot}
