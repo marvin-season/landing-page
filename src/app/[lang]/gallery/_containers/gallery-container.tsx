@@ -13,7 +13,7 @@ import {
   type GalleryDensity,
   useMasonryColumns,
 } from "../_hooks/use-masonry-columns";
-import type { ExternalKindChoice, GalleryUploadDestination } from "../_types";
+import type { GalleryUploadDestination } from "../_types";
 import { GalleryImportDialogView } from "../_views/gallery-import-dialog-view";
 import { GalleryLightboxView } from "../_views/gallery-lightbox-view";
 import { GalleryView } from "../_views/gallery-view";
@@ -41,8 +41,6 @@ export function GalleryContainer({
     setSortMode,
     filteredItems,
     setSelectedAlbum,
-    typeFilter,
-    setTypeFilter,
     activeItem,
     activeIndex,
     openLightbox,
@@ -71,7 +69,6 @@ export function GalleryContainer({
   const [albumName, setAlbumName] = useState("");
   const [urlValue, setUrlValue] = useState("");
   const [urlTitle, setUrlTitle] = useState("");
-  const [urlKind, setUrlKind] = useState<ExternalKindChoice>("auto");
   const [urlError, setUrlError] = useState<string | null>(null);
   const [isDraggingFile, setIsDraggingFile] = useState(false);
 
@@ -118,11 +115,10 @@ export function GalleryContainer({
   }, [filteredItems.length]);
 
   useEffect(() => {
-    void typeFilter;
     void activeSourceTab;
     void sortMode;
     setVisibleCount(INITIAL_VISIBLE_COUNT);
-  }, [typeFilter, activeSourceTab, sortMode]);
+  }, [activeSourceTab, sortMode]);
 
   useEffect(() => {
     if (!hasMore) return;
@@ -164,12 +160,12 @@ export function GalleryContainer({
           setSelectedSourceTab(useCloud ? "cloud" : "local");
           toast.success(
             result.skipped > 0
-              ? `${verb} ${result.imported} 项，跳过 ${result.skipped} 个不支持的文件`
-              : `${verb} ${result.imported} 项`,
+              ? `${verb} ${result.imported} 张，跳过 ${result.skipped} 个非图片文件`
+              : `${verb} ${result.imported} 张图片`,
           );
           setImportOpen(false);
         } else {
-          toast.error("未找到受支持的图片或视频文件");
+          toast.error("未找到受支持的图片文件");
         }
       } catch (error) {
         toast.error(
@@ -192,29 +188,21 @@ export function GalleryContainer({
     try {
       await addExternalUrl({
         url: urlValue,
-        kind: urlKind === "auto" ? undefined : urlKind,
+        kind: "image",
         album: albumName.trim() || undefined,
         title: urlTitle.trim() || undefined,
       });
       setSelectedSourceTab("local");
-      toast.success("已添加外链");
+      toast.success("已添加外链图片");
       setUrlValue("");
       setUrlTitle("");
-      setUrlKind("auto");
       setImportOpen(false);
     } catch (error) {
       setUrlError(
         error instanceof Error ? error.message : "添加失败，请检查链接格式",
       );
     }
-  }, [
-    addExternalUrl,
-    albumName,
-    setSelectedSourceTab,
-    urlKind,
-    urlTitle,
-    urlValue,
-  ]);
+  }, [addExternalUrl, albumName, setSelectedSourceTab, urlTitle, urlValue]);
 
   const handleRemoveItem = useCallback(
     async (id: string) => {
@@ -230,17 +218,12 @@ export function GalleryContainer({
     [removeItem],
   );
 
-  const handleResetFilters = useCallback(() => {
-    setSelectedAlbum(ALL_ALBUM_ID);
-    setTypeFilter("all");
-  }, [setSelectedAlbum, setTypeFilter]);
-
   return (
     <>
       <input
         ref={fileInputRef}
         type="file"
-        accept="image/*,video/*"
+        accept="image/*"
         multiple
         className="hidden"
         onChange={(event) => {
@@ -265,12 +248,9 @@ export function GalleryContainer({
         onSourceTabChange={(tab) => {
           setSelectedSourceTab(tab);
           setSelectedAlbum(ALL_ALBUM_ID);
-          setTypeFilter("all");
         }}
         sortMode={sortMode}
         onSortModeChange={setSortMode}
-        typeFilter={typeFilter}
-        onTypeFilterChange={setTypeFilter}
         density={density}
         onDensityChange={setDensity}
         masked={masked}
@@ -288,7 +268,6 @@ export function GalleryContainer({
           setUrlError(null);
           setImportOpen(true);
         }}
-        onResetFilters={handleResetFilters}
         lightboxSlot={
           <GalleryLightboxView
             item={activeItem}
@@ -328,8 +307,6 @@ export function GalleryContainer({
             }}
             urlTitle={urlTitle}
             onUrlTitleChange={setUrlTitle}
-            urlKind={urlKind}
-            onUrlKindChange={setUrlKind}
             urlError={urlError}
             isDraggingFile={isDraggingFile}
             onDragStateChange={setIsDraggingFile}

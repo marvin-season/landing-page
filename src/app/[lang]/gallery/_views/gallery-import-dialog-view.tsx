@@ -22,7 +22,6 @@ import {
 } from "@landing-page/design-system";
 import { cn } from "@landing-page/utils";
 import type {
-  ExternalKindChoice,
   GalleryImportDialogViewProps,
   GalleryUploadDestination,
 } from "../_types";
@@ -43,8 +42,6 @@ export function GalleryImportDialogView({
   onUrlValueChange,
   urlTitle,
   onUrlTitleChange,
-  urlKind,
-  onUrlKindChange,
   urlError,
   isDraggingFile,
   onDragStateChange,
@@ -56,7 +53,7 @@ export function GalleryImportDialogView({
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-w-md">
         <DialogHeader className="pb-0">
-          <DialogTitle>添加媒体</DialogTitle>
+          <DialogTitle>添加图片</DialogTitle>
           <DialogDescription>
             {r2Enabled
               ? "可直传私有云端存储，或仅保存在当前浏览器。"
@@ -168,17 +165,17 @@ export function GalleryImportDialogView({
                   />
                 )}
                 <p className="text-sm font-medium text-foreground">
-                  {busy ? "正在保存..." : "点击或拖拽图片、视频至此"}
+                  {busy ? "正在保存..." : "点击或拖拽图片至此"}
                 </p>
                 <p className="text-xs text-muted-foreground">
-                  支持常见图片与视频格式，可多选
+                  支持 JPG、PNG、WebP、GIF、AVIF，可多选
                 </p>
               </div>
             </TabsContent>
 
             <TabsContent value="url" className="flex flex-col gap-3.5 pt-2">
               <Field
-                label="链接地址"
+                label="图片链接"
                 htmlFor="gallery-external-url"
                 required
                 error={urlError}
@@ -199,29 +196,6 @@ export function GalleryImportDialogView({
                   value={urlTitle}
                   onChange={(event) => onUrlTitleChange(event.target.value)}
                 />
-              </Field>
-
-              <Field label="类型">
-                <RadioGroup
-                  value={urlKind}
-                  onValueChange={(value) =>
-                    onUrlKindChange(value as ExternalKindChoice)
-                  }
-                  className="flex flex-row flex-wrap gap-4"
-                >
-                  <div className="flex items-center gap-2">
-                    <RadioGroupItem value="auto" id="gallery-kind-auto" />
-                    <Label htmlFor="gallery-kind-auto">自动</Label>
-                  </div>
-                  <div className="flex items-center gap-2">
-                    <RadioGroupItem value="image" id="gallery-kind-image" />
-                    <Label htmlFor="gallery-kind-image">图片</Label>
-                  </div>
-                  <div className="flex items-center gap-2">
-                    <RadioGroupItem value="video" id="gallery-kind-video" />
-                    <Label htmlFor="gallery-kind-video">视频</Label>
-                  </div>
-                </RadioGroup>
               </Field>
             </TabsContent>
           </Tabs>
@@ -259,7 +233,7 @@ export function GalleryImportDialogView({
               onClick={onTriggerFilePicker}
             >
               {busy ? <Spinner size="sm" /> : null}
-              <span>选择文件</span>
+              <span>选择图片</span>
             </Button>
           )}
         </DialogFooter>

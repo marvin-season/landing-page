@@ -30,7 +30,9 @@ describe("scanGalleryDirectories", () => {
   before(() => {
     rootDir = mkdtempSync(join(tmpdir(), "gallery-scanner-test-"));
     mkdirSync(join(rootDir, "gallery", "travel"), { recursive: true });
-    mkdirSync(join(rootDir, "gallery", "clips"), { recursive: true });
+    mkdirSync(join(rootDir, "gallery", "clips", "posters"), {
+      recursive: true,
+    });
     mkdirSync(join(rootDir, "images", "nested", "album"), { recursive: true });
 
     writeFileSync(
@@ -54,6 +56,10 @@ describe("scanGalleryDirectories", () => {
       Buffer.from("fake-mp4"),
     );
     writeFileSync(
+      join(rootDir, "gallery", "clips", "posters", "demo clip.png"),
+      makeFakePngHeader(720, 1280),
+    );
+    writeFileSync(
       join(rootDir, "images", "nested", "album", "01-frame.webp"),
       Buffer.from("not-a-real-webp"),
     );
@@ -67,7 +73,7 @@ describe("scanGalleryDirectories", () => {
     if (rootDir) rmSync(rootDir, { recursive: true, force: true });
   });
 
-  it("scans image and video files, groups by subdirectory, and ignores dotfiles/non-media", () => {
+  it("scans image files, groups by subdirectory, and ignores videos/dotfiles/non-media", () => {
     const items = scanGalleryDirectories([
       {
         dirPath: join(rootDir, "gallery"),
@@ -81,12 +87,11 @@ describe("scanGalleryDirectories", () => {
       },
     ]);
 
-    assert.equal(items.length, 5);
-
-    const video = items.find((i) => i.kind === "video");
-    assert.ok(video);
-    assert.equal(video.album, "clips");
-    assert.equal(video.src, "/gallery/clips/demo%20clip.mp4");
+    assert.equal(items.length, 4);
+    assert.equal(
+      items.some((i) => i.kind === "video"),
+      false,
+    );
 
     const travelItems = items.filter((i) => i.album === "travel");
     assert.deepEqual(

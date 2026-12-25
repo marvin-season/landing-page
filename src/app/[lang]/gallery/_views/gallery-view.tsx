@@ -3,26 +3,16 @@
 import { EmptyState } from "@landing-page/biz-ui";
 import { Button, DsIcon } from "@landing-page/design-system";
 import { cn } from "@landing-page/utils";
-import type { GalleryTypeFilter } from "@/lib/gallery/types";
 import type { GalleryViewProps } from "../_types";
 import { GalleryMediaCardView } from "./gallery-media-card-view";
 
-const TYPE_OPTIONS: Array<{ value: GalleryTypeFilter; label: string }> = [
-  { value: "all", label: "全部" },
-  { value: "image", label: "图片" },
-  { value: "video", label: "视频" },
-];
-
 export function GalleryView({
   backLinkSlot,
-  stats,
   sourceTabs,
   activeSourceTab,
   onSourceTabChange,
   sortMode,
   onSortModeChange,
-  typeFilter,
-  onTypeFilterChange,
   density,
   onDensityChange,
   masked,
@@ -37,11 +27,9 @@ export function GalleryView({
   onOpenItem,
   onRemoveItem,
   onOpenImportDialog,
-  onResetFilters,
   lightboxSlot,
   importDialogSlot,
 }: GalleryViewProps) {
-  const hasFilters = typeFilter !== "all";
   const gridGapClass =
     density === "compact" ? "gap-2.5 sm:gap-3" : "gap-3.5 sm:gap-5";
 
@@ -66,9 +54,7 @@ export function GalleryView({
             相册集
           </h1>
           <p className="text-xs text-muted-foreground tabular-nums">
-            {totalFilteredCount} 件影像
-            {stats.imageCount > 0 ? ` · ${stats.imageCount} 图` : ""}
-            {stats.videoCount > 0 ? ` · ${stats.videoCount} 视频` : ""}
+            {totalFilteredCount} 张图片
             {masked ? " · 探照灯模式" : ""}
           </p>
         </div>
@@ -150,33 +136,18 @@ export function GalleryView({
         {totalFilteredCount === 0 ? (
           <EmptyState
             icon="images"
-            title={hasFilters ? "当前筛选下暂无影像" : "相册集为空"}
-            description={
-              hasFilters
-                ? "切换媒体类型或查看全部影像。"
-                : "可从底部栏直接添加本地文件或外部链接。"
-            }
+            title="相册集为空"
+            description="可从底部栏直接添加本地图片或外部链接。"
             action={
-              hasFilters ? (
-                <Button
-                  type="button"
-                  variant="outline"
-                  size="sm"
-                  onClick={onResetFilters}
-                >
-                  查看全部
-                </Button>
-              ) : (
-                <Button
-                  type="button"
-                  variant="outline"
-                  size="sm"
-                  onClick={onOpenImportDialog}
-                >
-                  <DsIcon name="plus" size="sm" />
-                  <span>添加媒体</span>
-                </Button>
-              )
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                onClick={onOpenImportDialog}
+              >
+                <DsIcon name="plus" size="sm" />
+                <span>添加图片</span>
+              </Button>
             }
           />
         ) : (
@@ -214,7 +185,7 @@ export function GalleryView({
                   onClick={onLoadMore}
                   className="rounded-full shadow-none"
                 >
-                  继续加载（剩余 {remainingCount} 项）
+                  继续加载（剩余 {remainingCount} 张）
                 </Button>
               </div>
             ) : null}
@@ -227,40 +198,8 @@ export function GalleryView({
         <div
           role="toolbar"
           aria-label="图集控制栏"
-          className="pointer-events-auto flex max-w-full items-center gap-0.5 rounded-full border border-border/70 bg-background/85 px-1.5 py-1 shadow-lg backdrop-blur-xl sm:gap-1 sm:px-2 sm:py-1.5"
+          className="pointer-events-auto flex max-w-full items-center gap-1 rounded-full border border-border/70 bg-background/85 px-2 py-1.5 shadow-lg backdrop-blur-xl"
         >
-          <div
-            className="flex items-center gap-0.5"
-            role="group"
-            aria-label="媒体类型"
-          >
-            {TYPE_OPTIONS.map((option) => {
-              const active = typeFilter === option.value;
-              return (
-                <Button
-                  key={option.value}
-                  type="button"
-                  variant="ghost"
-                  size="sm"
-                  onClick={() => onTypeFilterChange(option.value)}
-                  className={cn(
-                    "h-7 rounded-full px-2.5 text-xs transition-colors sm:px-3",
-                    active
-                      ? "bg-foreground text-background hover:bg-foreground/90 hover:text-background"
-                      : "text-muted-foreground hover:bg-muted hover:text-foreground",
-                  )}
-                >
-                  {option.label}
-                </Button>
-              );
-            })}
-          </div>
-
-          <span
-            aria-hidden="true"
-            className="mx-0.5 h-3.5 w-px shrink-0 bg-border/80 sm:mx-1 sm:h-4"
-          />
-
           <Button
             type="button"
             variant="ghost"
@@ -273,12 +212,10 @@ export function GalleryView({
                 density === "comfortable" ? "compact" : "comfortable",
               )
             }
-            className="size-7 shrink-0 gap-1.5 rounded-full p-0 text-xs text-muted-foreground hover:bg-muted hover:text-foreground sm:h-7 sm:w-auto sm:px-2.5"
+            className="h-7 shrink-0 gap-1.5 rounded-full px-2.5 text-xs text-muted-foreground hover:bg-muted hover:text-foreground"
           >
             <DsIcon name="layers" size="xs" />
-            <span className="hidden sm:inline">
-              {density === "comfortable" ? "舒展" : "紧凑"}
-            </span>
+            <span>{density === "comfortable" ? "舒展" : "紧凑"}</span>
           </Button>
 
           <Button
@@ -289,14 +226,14 @@ export function GalleryView({
             aria-pressed={masked}
             onClick={onToggleMasked}
             className={cn(
-              "size-7 shrink-0 gap-1.5 rounded-full p-0 text-xs transition-colors sm:h-7 sm:w-auto sm:px-3",
+              "h-7 shrink-0 gap-1.5 rounded-full px-3 text-xs transition-colors",
               masked
                 ? "bg-foreground text-background hover:bg-foreground/90 hover:text-background"
                 : "text-muted-foreground hover:bg-muted hover:text-foreground",
             )}
           >
             <DsIcon name="sparkles" size="xs" />
-            <span className="hidden sm:inline">探照灯</span>
+            <span>探照灯</span>
           </Button>
 
           <span
@@ -308,12 +245,12 @@ export function GalleryView({
             type="button"
             variant="ghost"
             size="sm"
-            aria-label="添加媒体"
+            aria-label="添加图片"
             onClick={onOpenImportDialog}
-            className="size-7 shrink-0 gap-1.5 rounded-full p-0 text-xs text-foreground hover:bg-muted sm:h-7 sm:w-auto sm:px-2.5"
+            className="h-7 shrink-0 gap-1.5 rounded-full px-2.5 text-xs text-foreground hover:bg-muted"
           >
             <DsIcon name="plus" size="xs" />
-            <span className="hidden sm:inline">添加</span>
+            <span>添加</span>
           </Button>
         </div>
       </div>

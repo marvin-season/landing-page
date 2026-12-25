@@ -15,11 +15,7 @@ import {
   getExtensionFromPath,
   getGalleryMediaViewKey,
 } from "@/lib/gallery/media-utils";
-import type {
-  GalleryMediaItem,
-  GalleryMediaKind,
-  GalleryTypeFilter,
-} from "@/lib/gallery/types";
+import type { GalleryMediaItem, GalleryMediaKind } from "@/lib/gallery/types";
 import type {
   GallerySortMode,
   GallerySourceTab,
@@ -112,16 +108,20 @@ export function useGalleryMedia(
   initialR2Items: GalleryMediaItem[],
   initialStaticItems: GalleryMediaItem[],
 ) {
-  const [r2Items, setR2Items] = useState<GalleryMediaItem[]>(initialR2Items);
-  const [staticItems, setStaticItems] =
-    useState<GalleryMediaItem[]>(initialStaticItems);
+  const [r2Items, setR2Items] = useState<GalleryMediaItem[]>(() =>
+    initialR2Items.filter((item) => item.kind === "image"),
+  );
+  const [staticItems, setStaticItems] = useState<GalleryMediaItem[]>(() =>
+    initialStaticItems.filter((item) => item.kind === "image"),
+  );
   const [localItems, setLocalItems] = useState<GalleryMediaItem[]>([]);
   const [selectedSourceTab, setSelectedSourceTab] = useState<GallerySourceTab>(
-    initialStaticItems.length > 0 ? "static" : "cloud",
+    initialStaticItems.some((item) => item.kind === "image")
+      ? "static"
+      : "cloud",
   );
   const [sortMode, setSortMode] = useState<GallerySortMode>("default");
   const [selectedAlbum, setSelectedAlbum] = useState<string>(ALL_ALBUM_ID);
-  const [typeFilter, setTypeFilter] = useState<GalleryTypeFilter>("all");
   const [activeItemId, setActiveItemId] = useState<string | null>(null);
   const [importBusy, setImportBusy] = useState(false);
 
@@ -168,6 +168,7 @@ export function useGalleryMedia(
       .then((records) => {
         if (cancelled) return;
         const hydrated = records
+          .filter((record) => record.kind === "image")
           .map(hydrateRecord)
           .filter((item): item is GalleryMediaItem => item !== null);
         setLocalItems(hydrated);
@@ -241,7 +242,7 @@ export function useGalleryMedia(
   const filteredItems = useMemo(() => {
     const filtered = filterGalleryItems(sourceScopedItems, {
       album: activeAlbum,
-      typeFilter,
+      typeFilter: "image",
     });
     if (sortMode !== "popular") return filtered;
     return [...filtered].sort((a, b) => {
@@ -249,7 +250,7 @@ export function useGalleryMedia(
       if (diff !== 0) return diff;
       return (b.lastViewedAt ?? "").localeCompare(a.lastViewedAt ?? "");
     });
-  }, [sourceScopedItems, activeAlbum, typeFilter, sortMode]);
+  }, [sourceScopedItems, activeAlbum, sortMode]);
 
   const activeIndex = useMemo(() => {
     if (!activeItemId) return -1;
@@ -357,7 +358,7 @@ export function useGalleryMedia(
           const kind =
             detectMediaKindFromMime(file.type) ??
             detectMediaKindFromPath(file.name);
-          if (!kind) {
+          if (kind !== "image") {
             skipped += 1;
             continue;
           }
@@ -405,7 +406,7 @@ export function useGalleryMedia(
           const kind =
             detectMediaKindFromMime(file.type) ??
             detectMediaKindFromPath(file.name);
-          if (!kind) {
+          if (kind !== "image") {
             skipped += 1;
             continue;
           }
@@ -579,8 +580,6 @@ export function useGalleryMedia(
     filteredItems,
     selectedAlbum: activeAlbum,
     setSelectedAlbum,
-    typeFilter,
-    setTypeFilter,
     activeItem,
     activeIndex,
     openLightbox,

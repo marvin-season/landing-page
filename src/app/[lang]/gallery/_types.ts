@@ -1,10 +1,6 @@
 import type { ReactNode, RefObject } from "react";
 import type { MasonryEntry } from "@/lib/gallery/media-utils";
-import type {
-  GalleryMediaItem,
-  GalleryMediaKind,
-  GalleryTypeFilter,
-} from "@/lib/gallery/types";
+import type { GalleryMediaItem } from "@/lib/gallery/types";
 
 export type GalleryDensity = "comfortable" | "compact";
 export type GallerySourceTab = "static" | "cloud" | "local";
@@ -45,7 +41,6 @@ export interface GalleryLightboxViewProps {
   onRemove?: (id: string) => void;
 }
 
-export type ExternalKindChoice = "auto" | GalleryMediaKind;
 export type GalleryUploadDestination = "r2" | "local";
 
 export interface GalleryImportDialogViewProps {
@@ -64,8 +59,6 @@ export interface GalleryImportDialogViewProps {
   onUrlValueChange: (value: string) => void;
   urlTitle: string;
   onUrlTitleChange: (value: string) => void;
-  urlKind: ExternalKindChoice;
-  onUrlKindChange: (value: ExternalKindChoice) => void;
   urlError: string | null;
   isDraggingFile: boolean;
   onDragStateChange: (dragging: boolean) => void;
@@ -82,8 +75,6 @@ export interface GalleryViewProps {
   onSourceTabChange: (tab: GallerySourceTab) => void;
   sortMode: GallerySortMode;
   onSortModeChange: (mode: GallerySortMode) => void;
-  typeFilter: GalleryTypeFilter;
-  onTypeFilterChange: (filter: GalleryTypeFilter) => void;
   density: GalleryDensity;
   onDensityChange: (density: GalleryDensity) => void;
   masked: boolean;
@@ -98,7 +89,6 @@ export interface GalleryViewProps {
   onOpenItem: (id: string) => void;
   onRemoveItem: (id: string) => void;
   onOpenImportDialog: () => void;
-  onResetFilters: () => void;
   lightboxSlot: ReactNode;
   importDialogSlot: ReactNode;
 }

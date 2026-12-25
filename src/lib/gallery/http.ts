@@ -148,7 +148,9 @@ export function createGalleryHttpHandlers(deps: GalleryHttpDeps) {
           return json({ items: [], r2Enabled: false });
         }
 
-        const records = await deps.store.list();
+        const records = (await deps.store.list()).filter(
+          (record) => record.kind === "image",
+        );
         const items = await Promise.all(records.map(toSignedItem));
         return json({ items, r2Enabled: true });
       } catch (error) {
@@ -169,7 +171,7 @@ export function createGalleryHttpHandlers(deps: GalleryHttpDeps) {
         const kind =
           detectMediaKindFromMime(body.contentType) ??
           detectMediaKindFromPath(body.filename);
-        if (!kind) {
+        if (kind !== "image") {
           return json({ error: "unsupported_media_type" }, 400);
         }
 

@@ -23,7 +23,7 @@ export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
   title: "相册集",
-  description: "图片与视频资源瀑布流展览，支持相册分类与本地导入预览。",
+  description: "图片资源瀑布流展览，支持相册分类与本地导入预览。",
   robots: {
     index: false,
     follow: false,

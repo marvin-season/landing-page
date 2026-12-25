@@ -28,6 +28,7 @@ export interface StaticGalleryRoot {
 }
 
 const HEADER_READ_BYTES = 65_536;
+const POSTER_DIR_NAME = "posters";
 
 function readStaticImageDimensions(
   filePath: string,
@@ -82,6 +83,7 @@ function walkMediaFiles(rootDir: string, currentDir: string, out: string[]) {
     }
 
     if (stat.isDirectory()) {
+      if (name.toLowerCase() === POSTER_DIR_NAME) continue;
       walkMediaFiles(rootDir, fullPath, out);
     } else if (stat.isFile()) {
       out.push(fullPath);
@@ -103,7 +105,7 @@ export function scanGalleryDirectories(
 
     for (const fullPath of files) {
       const kind = detectMediaKindFromPath(fullPath);
-      if (!kind) continue;
+      if (kind !== "image") continue;
 
       const relNative = relative(root.dirPath, fullPath);
       const relPosix = relNative.split(sep).join(posix.sep);
@@ -119,8 +121,7 @@ export function scanGalleryDirectories(
             ? `${root.albumPrefix}/${dirPart}`
             : dirPart;
 
-      const dimensions =
-        kind === "image" ? readStaticImageDimensions(fullPath) : undefined;
+      const dimensions = readStaticImageDimensions(fullPath);
 
       let sizeBytes: number | undefined;
       try {

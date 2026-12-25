@@ -44,7 +44,9 @@ export async function loadSignedR2GalleryItems(): Promise<GalleryMediaItem[]> {
   if (!isR2Configured()) return [];
 
   try {
-    const records = await galleryAssetStore.list();
+    const records = (await galleryAssetStore.list()).filter(
+      (record) => record.kind === "image",
+    );
     if (records.length === 0) return [];
     return await Promise.all(
       records.map((record) => signGalleryAssetRecord(record)),
