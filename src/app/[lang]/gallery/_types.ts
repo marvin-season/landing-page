@@ -7,6 +7,13 @@ import type {
 } from "@/lib/gallery/types";
 
 export type GalleryDensity = "comfortable" | "compact";
+export type GallerySourceTab = "static" | "cloud" | "local";
+
+export interface GallerySourceTabItem {
+  id: GallerySourceTab;
+  label: string;
+  count: number;
+}
 
 export interface GalleryStats {
   totalCount: number;
@@ -18,6 +25,7 @@ export interface GalleryStats {
 export interface GalleryMediaCardViewProps {
   item: GalleryMediaItem;
   masked: boolean;
+  priority?: boolean;
   onOpen: (id: string) => void;
   onRemove?: (id: string) => void;
 }
@@ -68,6 +76,9 @@ export interface GalleryImportDialogViewProps {
 export interface GalleryViewProps {
   backLinkSlot: ReactNode;
   stats: GalleryStats;
+  sourceTabs: GallerySourceTabItem[];
+  activeSourceTab: GallerySourceTab;
+  onSourceTabChange: (tab: GallerySourceTab) => void;
   typeFilter: GalleryTypeFilter;
   onTypeFilterChange: (filter: GalleryTypeFilter) => void;
   density: GalleryDensity;
@@ -76,6 +87,10 @@ export interface GalleryViewProps {
   onToggleMasked: () => void;
   columns: MasonryEntry[][];
   totalFilteredCount: number;
+  hasMore: boolean;
+  remainingCount: number;
+  loadMoreSentinelRef: RefObject<HTMLDivElement | null>;
+  onLoadMore: () => void;
   masonryContainerRef: RefObject<HTMLDivElement | null>;
   onOpenItem: (id: string) => void;
   onRemoveItem: (id: string) => void;

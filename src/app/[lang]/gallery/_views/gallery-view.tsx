@@ -16,6 +16,9 @@ const TYPE_OPTIONS: Array<{ value: GalleryTypeFilter; label: string }> = [
 export function GalleryView({
   backLinkSlot,
   stats,
+  sourceTabs,
+  activeSourceTab,
+  onSourceTabChange,
   typeFilter,
   onTypeFilterChange,
   density,
@@ -24,6 +27,10 @@ export function GalleryView({
   onToggleMasked,
   columns,
   totalFilteredCount,
+  hasMore,
+  remainingCount,
+  loadMoreSentinelRef,
+  onLoadMore,
   masonryContainerRef,
   onOpenItem,
   onRemoveItem,
@@ -63,6 +70,37 @@ export function GalleryView({
             {masked ? " · 探照灯模式" : ""}
           </p>
         </div>
+
+        {sourceTabs.length > 1 ? (
+          <nav
+            aria-label="资源切换"
+            className="flex items-center gap-6 border-b border-border/60"
+          >
+            {sourceTabs.map((tab) => {
+              const active = activeSourceTab === tab.id;
+              return (
+                <Button
+                  key={tab.id}
+                  type="button"
+                  variant="text"
+                  size="sm"
+                  onClick={() => onSourceTabChange(tab.id)}
+                  className={cn(
+                    "-mb-px h-9 rounded-none border-b-2 px-0 text-sm transition-colors",
+                    active
+                      ? "border-foreground font-medium text-foreground"
+                      : "border-transparent font-normal text-muted-foreground hover:text-foreground",
+                  )}
+                >
+                  <span>{tab.label}</span>
+                  <span className="text-xs text-muted-foreground/80 tabular-nums">
+                    {tab.count}
+                  </span>
+                </Button>
+              );
+            })}
+          </nav>
+        ) : null}
       </header>
 
       {/* Full-bleed masonry photographic wall */}
@@ -104,26 +142,45 @@ export function GalleryView({
             }
           />
         ) : (
-          <div className={cn("flex items-start", gridGapClass)}>
-            {columns.map((column, colIndex) => (
+          <>
+            <div className={cn("flex items-start", gridGapClass)}>
+              {columns.map((column, colIndex) => (
+                <div
+                  key={colIndex}
+                  className={cn("flex min-w-0 flex-1 flex-col", gridGapClass)}
+                >
+                  {column.map(({ item, index }) => (
+                    <GalleryMediaCardView
+                      key={item.id}
+                      item={item}
+                      masked={masked}
+                      priority={index < 8}
+                      onOpen={onOpenItem}
+                      onRemove={
+                        item.source !== "static" ? onRemoveItem : undefined
+                      }
+                    />
+                  ))}
+                </div>
+              ))}
+            </div>
+            {hasMore ? (
               <div
-                key={colIndex}
-                className={cn("flex min-w-0 flex-1 flex-col", gridGapClass)}
+                ref={loadMoreSentinelRef}
+                className="flex flex-col items-center justify-center gap-3 pt-10"
               >
-                {column.map(({ item }) => (
-                  <GalleryMediaCardView
-                    key={item.id}
-                    item={item}
-                    masked={masked}
-                    onOpen={onOpenItem}
-                    onRemove={
-                      item.source !== "static" ? onRemoveItem : undefined
-                    }
-                  />
-                ))}
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  onClick={onLoadMore}
+                  className="rounded-full shadow-none"
+                >
+                  继续加载（剩余 {remainingCount} 项）
+                </Button>
               </div>
-            ))}
-          </div>
+            ) : null}
+          </>
         )}
       </section>
 

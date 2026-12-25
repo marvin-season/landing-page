@@ -19,6 +19,7 @@ import type {
   GalleryMediaKind,
   GalleryTypeFilter,
 } from "@/lib/gallery/types";
+import type { GallerySourceTab, GallerySourceTabItem } from "../_types";
 
 interface MediaMetadataProbe {
   width?: number;
@@ -108,6 +109,9 @@ export function useGalleryMedia(
 ) {
   const [r2Items, setR2Items] = useState<GalleryMediaItem[]>(initialR2Items);
   const [localItems, setLocalItems] = useState<GalleryMediaItem[]>([]);
+  const [selectedSourceTab, setSelectedSourceTab] = useState<GallerySourceTab>(
+    initialStaticItems.length > 0 ? "static" : "cloud",
+  );
   const [selectedAlbum, setSelectedAlbum] = useState<string>(ALL_ALBUM_ID);
   const [typeFilter, setTypeFilter] = useState<GalleryTypeFilter>("all");
   const [activeItemId, setActiveItemId] = useState<string | null>(null);
@@ -178,6 +182,45 @@ export function useGalleryMedia(
     [localItems, r2Items, initialStaticItems],
   );
 
+  const sourceTabs = useMemo<GallerySourceTabItem[]>(() => {
+    const tabs: GallerySourceTabItem[] = [];
+    if (initialStaticItems.length > 0) {
+      tabs.push({
+        id: "static",
+        label: "精选",
+        count: initialStaticItems.length,
+      });
+    }
+    if (r2Items.length > 0 || initialStaticItems.length === 0) {
+      tabs.push({
+        id: "cloud",
+        label: "云端",
+        count: r2Items.length,
+      });
+    }
+    if (localItems.length > 0) {
+      tabs.push({
+        id: "local",
+        label: "本机",
+        count: localItems.length,
+      });
+    }
+    return tabs;
+  }, [initialStaticItems.length, localItems.length, r2Items.length]);
+
+  const activeSourceTab = useMemo<GallerySourceTab>(() => {
+    if (sourceTabs.some((tab) => tab.id === selectedSourceTab)) {
+      return selectedSourceTab;
+    }
+    return sourceTabs[0]?.id ?? "cloud";
+  }, [selectedSourceTab, sourceTabs]);
+
+  const sourceScopedItems = useMemo(() => {
+    if (activeSourceTab === "static") return initialStaticItems;
+    if (activeSourceTab === "local") return localItems;
+    return r2Items;
+  }, [activeSourceTab, initialStaticItems, localItems, r2Items]);
+
   const albums = useMemo(() => buildAlbumSummaries(allItems), [allItems]);
 
   const activeAlbum = useMemo(() => {
@@ -189,11 +232,11 @@ export function useGalleryMedia(
 
   const filteredItems = useMemo(
     () =>
-      filterGalleryItems(allItems, {
+      filterGalleryItems(sourceScopedItems, {
         album: activeAlbum,
         typeFilter,
       }),
-    [allItems, activeAlbum, typeFilter],
+    [sourceScopedItems, activeAlbum, typeFilter],
   );
 
   const activeIndex = useMemo(() => {
@@ -440,21 +483,24 @@ export function useGalleryMedia(
   const stats = useMemo(() => {
     let imageCount = 0;
     let videoCount = 0;
-    for (const item of allItems) {
+    for (const item of sourceScopedItems) {
       if (item.kind === "image") imageCount += 1;
       else videoCount += 1;
     }
     return {
-      totalCount: allItems.length,
+      totalCount: sourceScopedItems.length,
       imageCount,
       videoCount,
       localCount: localItems.length,
     };
-  }, [allItems, localItems.length]);
+  }, [sourceScopedItems, localItems.length]);
 
   return {
     allItems,
     albums,
+    sourceTabs,
+    activeSourceTab,
+    setSelectedSourceTab,
     filteredItems,
     selectedAlbum: activeAlbum,
     setSelectedAlbum,

@@ -11,9 +11,11 @@ import {
   DsIcon,
 } from "@landing-page/design-system";
 import { cn } from "@landing-page/utils";
-import { useEffect, useRef } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { formatDuration, formatFileSize } from "@/lib/gallery/media-utils";
 import type { GalleryLightboxViewProps } from "../_types";
+
+const FILMSTRIP_WINDOW_RADIUS = 12;
 
 export function GalleryLightboxView({
   item,
@@ -29,12 +31,23 @@ export function GalleryLightboxView({
   onRemove,
 }: GalleryLightboxViewProps) {
   const activeThumbRef = useRef<HTMLDivElement | null>(null);
+  const mainImgRef = useRef<HTMLImageElement | null>(null);
+  const [imageLoaded, setImageLoaded] = useState(false);
   const open = item !== null;
   const hasSiblings = totalCount > 1;
   const sizeText = item ? formatFileSize(item.sizeBytes) : null;
   const durationText = item ? formatDuration(item.duration) : null;
 
   const activeItemId = item?.id ?? null;
+  const activeItemSrc = item?.src ?? null;
+
+  const windowedThumbs = useMemo(() => {
+    if (items.length <= FILMSTRIP_WINDOW_RADIUS * 2 + 1) return items;
+    const center = Math.max(0, currentIndex);
+    const start = Math.max(0, center - FILMSTRIP_WINDOW_RADIUS);
+    const end = Math.min(items.length, center + FILMSTRIP_WINDOW_RADIUS + 1);
+    return items.slice(start, end);
+  }, [items, currentIndex]);
 
   useEffect(() => {
     if (!activeItemId) return;
@@ -44,6 +57,16 @@ export function GalleryLightboxView({
       block: "nearest",
     });
   }, [activeItemId]);
+
+  useEffect(() => {
+    if (!activeItemSrc) return;
+    const img = mainImgRef.current;
+    if (img?.complete && img.naturalWidth > 0) {
+      setImageLoaded(true);
+    } else {
+      setImageLoaded(false);
+    }
+  }, [activeItemSrc]);
 
   const metaParts: string[] = [];
   if (item) {
@@ -169,16 +192,28 @@ export function GalleryLightboxView({
                       }
                     }}
                     className={cn(
-                      "flex items-center justify-center outline-none",
+                      "relative flex items-center justify-center outline-none",
                       zoomed ? "cursor-zoom-out" : "cursor-zoom-in",
                     )}
                   >
+                    {!imageLoaded ? (
+                      <div
+                        aria-hidden="true"
+                        className="h-80 w-64 animate-pulse rounded-sm bg-muted sm:h-96 sm:w-80"
+                      />
+                    ) : null}
                     {/* biome-ignore lint/performance/noImgElement: supports dynamic scanned paths, IndexedDB blob URLs, and arbitrary external URLs. */}
                     <img
+                      ref={mainImgRef}
                       src={item.src}
                       alt={item.title}
+                      onLoad={() => setImageLoaded(true)}
+                      onError={() => setImageLoaded(true)}
                       className={cn(
-                        "block rounded-sm transition-opacity duration-150",
+                        "block rounded-sm transition-opacity duration-200",
+                        imageLoaded
+                          ? "opacity-100"
+                          : "pointer-events-none absolute opacity-0",
                         zoomed
                           ? "max-w-none"
                           : "max-h-[calc(100dvh-10.5rem)] max-w-[calc(100vw-6rem)] object-contain",
@@ -215,7 +250,7 @@ export function GalleryLightboxView({
               {hasSiblings ? (
                 <footer className="flex shrink-0 justify-center px-4 py-3 sm:px-8">
                   <div className="flex max-w-full items-center gap-1.5 overflow-x-auto px-2 py-1">
-                    {items.map((thumb) => {
+                    {windowedThumbs.map((thumb) => {
                       const isActive = thumb.id === item.id;
                       return (
                         <div

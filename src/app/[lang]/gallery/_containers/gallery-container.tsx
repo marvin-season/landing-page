@@ -24,6 +24,9 @@ export interface GalleryContainerProps {
   r2Enabled: boolean;
 }
 
+const INITIAL_VISIBLE_COUNT = 32;
+const LOAD_MORE_STEP = 32;
+
 export function GalleryContainer({
   initialR2Items,
   initialStaticItems,
@@ -31,6 +34,9 @@ export function GalleryContainer({
 }: GalleryContainerProps) {
   const {
     albums,
+    sourceTabs,
+    activeSourceTab,
+    setSelectedSourceTab,
     filteredItems,
     setSelectedAlbum,
     typeFilter,
@@ -51,7 +57,9 @@ export function GalleryContainer({
 
   const [density, setDensity] = useState<GalleryDensity>("comfortable");
   const [masked, setMasked] = useState(true);
+  const [visibleCount, setVisibleCount] = useState(INITIAL_VISIBLE_COUNT);
   const { containerRef, columnCount } = useMasonryColumns(density, 3);
+  const loadMoreSentinelRef = useRef<HTMLDivElement | null>(null);
 
   const [zoomed, setZoomed] = useState(false);
   const [importOpen, setImportOpen] = useState(false);
@@ -93,9 +101,46 @@ export function GalleryContainer({
     return () => window.removeEventListener("keydown", handleKeyDown);
   }, [activeItemId, goPrev, goNext]);
 
+  const visibleItems = useMemo(
+    () => filteredItems.slice(0, visibleCount),
+    [filteredItems, visibleCount],
+  );
+
+  const hasMore = visibleCount < filteredItems.length;
+  const remainingCount = Math.max(0, filteredItems.length - visibleCount);
+
+  const handleLoadMore = useCallback(() => {
+    setVisibleCount((prev) =>
+      Math.min(prev + LOAD_MORE_STEP, filteredItems.length),
+    );
+  }, [filteredItems.length]);
+
+  useEffect(() => {
+    void typeFilter;
+    void activeSourceTab;
+    setVisibleCount(INITIAL_VISIBLE_COUNT);
+  }, [typeFilter, activeSourceTab]);
+
+  useEffect(() => {
+    if (!hasMore) return;
+    const node = loadMoreSentinelRef.current;
+    if (!node || typeof IntersectionObserver === "undefined") return;
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries[0]?.isIntersecting) {
+          handleLoadMore();
+        }
+      },
+      { rootMargin: "600px 0px" },
+    );
+    observer.observe(node);
+    return () => observer.disconnect();
+  }, [hasMore, handleLoadMore]);
+
   const columns = useMemo(
-    () => distributeMasonryColumns(filteredItems, columnCount),
-    [filteredItems, columnCount],
+    () => distributeMasonryColumns(visibleItems, columnCount),
+    [visibleItems, columnCount],
   );
 
   const albumSuggestions = useMemo(
@@ -113,6 +158,7 @@ export function GalleryContainer({
           : await importFilesToLocal(files, targetAlbum);
         if (result.imported > 0) {
           const verb = useCloud ? "已上传到云端" : "已添加到本机";
+          setSelectedSourceTab(useCloud ? "cloud" : "local");
           toast.success(
             result.skipped > 0
               ? `${verb} ${result.imported} 项，跳过 ${result.skipped} 个不支持的文件`
@@ -132,6 +178,7 @@ export function GalleryContainer({
       albumName,
       importFilesToLocal,
       r2Enabled,
+      setSelectedSourceTab,
       uploadDestination,
       uploadFilesToR2,
     ],
@@ -146,6 +193,7 @@ export function GalleryContainer({
         album: albumName.trim() || undefined,
         title: urlTitle.trim() || undefined,
       });
+      setSelectedSourceTab("local");
       toast.success("已添加外链");
       setUrlValue("");
       setUrlTitle("");
@@ -156,7 +204,14 @@ export function GalleryContainer({
         error instanceof Error ? error.message : "添加失败，请检查链接格式",
       );
     }
-  }, [addExternalUrl, albumName, urlKind, urlTitle, urlValue]);
+  }, [
+    addExternalUrl,
+    albumName,
+    setSelectedSourceTab,
+    urlKind,
+    urlTitle,
+    urlValue,
+  ]);
 
   const handleRemoveItem = useCallback(
     async (id: string) => {
@@ -202,6 +257,13 @@ export function GalleryContainer({
           </Link>
         }
         stats={stats}
+        sourceTabs={sourceTabs}
+        activeSourceTab={activeSourceTab}
+        onSourceTabChange={(tab) => {
+          setSelectedSourceTab(tab);
+          setSelectedAlbum(ALL_ALBUM_ID);
+          setTypeFilter("all");
+        }}
         typeFilter={typeFilter}
         onTypeFilterChange={setTypeFilter}
         density={density}
@@ -210,6 +272,10 @@ export function GalleryContainer({
         onToggleMasked={() => setMasked((prev) => !prev)}
         columns={columns}
         totalFilteredCount={filteredItems.length}
+        hasMore={hasMore}
+        remainingCount={remainingCount}
+        loadMoreSentinelRef={loadMoreSentinelRef}
+        onLoadMore={handleLoadMore}
         masonryContainerRef={containerRef}
         onOpenItem={openLightbox}
         onRemoveItem={handleRemoveItem}

@@ -3,7 +3,7 @@
 import { Button, DsIcon } from "@landing-page/design-system";
 import { cn } from "@landing-page/utils";
 import type { CSSProperties, MouseEvent } from "react";
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { formatDuration } from "@/lib/gallery/media-utils";
 import type { GalleryMediaCardViewProps } from "../_types";
 
@@ -28,22 +28,39 @@ const VIDEO_VEIL_STYLE: CSSProperties = {
 export function GalleryMediaCardView({
   item,
   masked,
+  priority = false,
   onOpen,
   onRemove,
 }: GalleryMediaCardViewProps) {
   const cardRef = useRef<HTMLDivElement | null>(null);
   const spotlightLayerRef = useRef<HTMLDivElement | null>(null);
+  const imgRef = useRef<HTMLImageElement | null>(null);
   const videoRef = useRef<HTMLVideoElement | null>(null);
   const [hovered, setHovered] = useState(false);
+  const [mediaLoaded, setMediaLoaded] = useState(false);
 
   const durationLabel = formatDuration(item.duration);
   const isRemovable = item.source !== "static" && Boolean(onRemove);
   const hasPosterVideo = item.kind === "video" && Boolean(item.posterSrc);
+  const usesImageElement = item.kind === "image" || hasPosterVideo;
+  const posterOrImageSrc =
+    item.kind === "image" ? item.src : (item.posterSrc ?? "");
+
+  // Handle images already decoded in browser cache before hydration.
+  useEffect(() => {
+    if (!usesImageElement || !posterOrImageSrc) return;
+    const img = imgRef.current;
+    if (img?.complete && img.naturalWidth > 0) {
+      setMediaLoaded(true);
+    } else {
+      setMediaLoaded(false);
+    }
+  }, [posterOrImageSrc, usesImageElement]);
 
   const aspectStyle =
     item.width && item.height
       ? { aspectRatio: `${item.width} / ${item.height}` }
-      : undefined;
+      : { aspectRatio: item.kind === "video" ? "4 / 3" : "3 / 4" };
 
   const updateSpotlight = (event: MouseEvent<HTMLDivElement>) => {
     if (!masked) return;
@@ -85,9 +102,6 @@ export function GalleryMediaCardView({
     }
   };
 
-  const posterOrImageSrc =
-    item.kind === "image" ? item.src : (item.posterSrc ?? "");
-
   return (
     <figure className="group relative overflow-hidden rounded-lg bg-muted/60 shadow-xs transition-shadow duration-300 hover:shadow-md">
       <div
@@ -107,19 +121,35 @@ export function GalleryMediaCardView({
         className="relative block w-full cursor-zoom-in overflow-hidden text-left outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
         style={aspectStyle}
       >
-        {item.kind === "image" || hasPosterVideo ? (
+        {/* Skeleton placeholder while media is downloading */}
+        <div
+          aria-hidden="true"
+          className={cn(
+            "pointer-events-none absolute inset-0 flex flex-col justify-end bg-muted p-3 transition-opacity duration-300 motion-reduce:transition-none",
+            mediaLoaded ? "opacity-0" : "animate-pulse opacity-100",
+          )}
+        >
+          <div className="h-2.5 w-16 rounded-full bg-border/70" />
+        </div>
+
+        {usesImageElement ? (
           <>
             {/* Base visual: lightweight image or WebP video poster; translucent Gaussian blur when masked */}
             {/* biome-ignore lint/performance/noImgElement: supports dynamic scanned paths, IndexedDB blob URLs, and signed cloud URLs. */}
             <img
+              ref={imgRef}
               src={posterOrImageSrc}
               alt={item.title}
               width={item.width}
               height={item.height}
-              loading="lazy"
+              loading={priority ? "eager" : "lazy"}
+              fetchPriority={priority ? "high" : "low"}
               decoding="async"
+              onLoad={() => setMediaLoaded(true)}
+              onError={() => setMediaLoaded(true)}
               className={cn(
-                "block h-auto w-full object-cover transition-all duration-300 motion-reduce:transition-none",
+                "block h-full w-full object-cover transition-all duration-300 motion-reduce:transition-none",
+                mediaLoaded ? "opacity-100" : "opacity-0",
                 masked ? "scale-105 blur-lg" : "group-hover:brightness-95",
               )}
             />
@@ -143,7 +173,10 @@ export function GalleryMediaCardView({
                 {/* Whisper-thin tint over Gaussian blur for a translucent, faintly-glimpsed veil */}
                 <div
                   aria-hidden="true"
-                  className="pointer-events-none absolute inset-0 bg-background/15 ring-1 ring-inset ring-border/30"
+                  className={cn(
+                    "pointer-events-none absolute inset-0 bg-background/15 ring-1 ring-inset ring-border/30 transition-opacity duration-300",
+                    mediaLoaded ? "opacity-100" : "opacity-0",
+                  )}
                 />
 
                 {/* Sharp image or live muted video revealed exclusively inside the cursor searchlight cone */}
@@ -153,32 +186,33 @@ export function GalleryMediaCardView({
                   style={SPOTLIGHT_REVEAL_STYLE}
                   className={cn(
                     "pointer-events-none absolute inset-0 transition-opacity duration-300 ease-out motion-reduce:transition-none",
-                    hovered ? "opacity-100" : "opacity-0",
+                    hovered && mediaLoaded ? "opacity-100" : "opacity-0",
                   )}
                 >
-                  {hasPosterVideo && hovered ? (
-                    <video
-                      src={item.src}
-                      poster={item.posterSrc}
-                      autoPlay
-                      muted
-                      loop
-                      playsInline
-                      preload="metadata"
-                      className="block h-full w-full object-cover"
-                    />
-                  ) : (
-                    /* biome-ignore lint/performance/noImgElement: shares cached bitmap with base image for spotlight reveal. */
-                    <img
-                      src={posterOrImageSrc}
-                      alt=""
-                      width={item.width}
-                      height={item.height}
-                      loading="lazy"
-                      decoding="async"
-                      className="block h-full w-full object-cover"
-                    />
-                  )}
+                  {hovered ? (
+                    hasPosterVideo ? (
+                      <video
+                        src={item.src}
+                        poster={item.posterSrc}
+                        autoPlay
+                        muted
+                        loop
+                        playsInline
+                        preload="metadata"
+                        className="block h-full w-full object-cover"
+                      />
+                    ) : (
+                      /* biome-ignore lint/performance/noImgElement: reuses cached bitmap on hover for spotlight reveal without duplicating at rest. */
+                      <img
+                        src={posterOrImageSrc}
+                        alt=""
+                        width={item.width}
+                        height={item.height}
+                        decoding="async"
+                        className="block h-full w-full object-cover"
+                      />
+                    )
+                  ) : null}
                 </div>
               </>
             ) : null}
@@ -192,7 +226,12 @@ export function GalleryMediaCardView({
               loop
               playsInline
               preload="metadata"
-              className="block h-auto w-full object-cover"
+              onLoadedData={() => setMediaLoaded(true)}
+              onError={() => setMediaLoaded(true)}
+              className={cn(
+                "block h-full w-full object-cover transition-opacity duration-300",
+                mediaLoaded ? "opacity-100" : "opacity-0",
+              )}
             />
             {masked ? (
               <>
